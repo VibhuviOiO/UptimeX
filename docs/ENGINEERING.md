@@ -80,7 +80,8 @@ with a rounding change; add a failing test first.
 
 ## 5. Database rules
 
-- SQLite and MariaDB/MySQL are the supported databases today. PostgreSQL is the next milestone.
+- SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL has adapter-level
+  integration coverage; the app-level database matrix is still being expanded.
 - All schema changes go through a new Knex migration under `db/knex_migrations/`.
 - Avoid raw dialect-specific SQL unless it is isolated in a repository and covered by tests.
 - Test new queries against every supported database in CI; a driver in `package.json` is not
@@ -113,8 +114,8 @@ Definition of done for a change:
 
 ## 7. Current priorities
 
-1. **PostgreSQL support** — add the driver, make the query layer portable and prove it with an
-   integration matrix.
+1. **PostgreSQL hardening** — add an explicit CI matrix and browser setup coverage; keep the
+   adapter integration tests green.
 2. **Brand pass** — finish replacing upstream branding in server-side notification defaults and
    documentation.
 3. **Refactor hotspots** — extract socket event groups, monitor scheduling and stats math into

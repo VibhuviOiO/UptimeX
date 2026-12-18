@@ -3,6 +3,7 @@ import type { BetterAuthPlugin } from "better-auth";
 import { randomUUID } from "node:crypto";
 // @ts-ignore
 import * as Database from "./database.js";
+import { quoteIdentifier } from "./database-sql";
 import { genSecret, isDevEnv, log } from "../src/util";
 import { R, type Bean } from "redbean-node";
 import { username } from "better-auth/plugins";
@@ -355,7 +356,7 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
 
     if (!obj) {
         // Disable Auth never signs in, so import the v2 user here
-        const legacyUser = await R.getRow("SELECT * FROM user ORDER BY id LIMIT 1");
+        const legacyUser = await R.getRow(`SELECT * FROM ${quoteIdentifier("user")} ORDER BY id LIMIT 1`);
 
         if (!legacyUser) {
             throw new Error("Unexpected Error: No user found in the database.");
@@ -374,16 +375,16 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
         createdAt: obj.createdAt as Date,
         updatedAt: obj.updatedAt as Date,
         email: obj.email as string,
-        emailVerified: obj.emailVerified === 1,
+        emailVerified: Boolean(obj.emailVerified),
         name: obj.name as string,
         image: obj.image as string | null,
         username: obj.username as string | null,
         displayUsername: obj.displayUsername as string | null,
-        banned: obj.banned === 1,
+        banned: Boolean(obj.banned),
         role: obj.role as string | null,
         banReason: obj.banReason as string | null,
         banExpires: obj.banExpires as Date | null,
-        twoFactorEnabled: obj.twoFactorEnabled === 1,
+        twoFactorEnabled: Boolean(obj.twoFactorEnabled),
     };
 
     return {

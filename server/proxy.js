@@ -7,6 +7,7 @@ const { debug } = require("../src/util");
 const { UptimeKumaServer } = require("./uptime-kuma-server");
 const { CookieJar } = require("tough-cookie");
 const { createCookieAgent } = require("http-cookie-agent/http");
+const { quoteIdentifier } = require("./database-sql");
 
 class Proxy {
     static SUPPORTED_PROXY_PROTOCOLS = ["http", "https", "socks", "socks5", "socks5h", "socks4"];
@@ -40,7 +41,9 @@ class Proxy {
 
         // When proxy is default update deactivate old default proxy
         if (proxy.default) {
-            await R.exec("UPDATE proxy SET `default` = 0 WHERE `default` = 1");
+            await R.exec(
+                `UPDATE proxy SET ${quoteIdentifier("default")} = false WHERE ${quoteIdentifier("default")} = true`
+            );
         }
 
         bean.user_id = userID;

@@ -20,8 +20,8 @@ async function sendNotificationList(socket) {
 
     for (let bean of list) {
         let notificationObject = bean.export();
-        notificationObject.isDefault = notificationObject.isDefault === 1;
-        notificationObject.active = notificationObject.active === 1;
+        notificationObject.isDefault = Boolean(notificationObject.isDefault);
+        notificationObject.active = Boolean(notificationObject.active);
         result.push(notificationObject);
     }
 
@@ -130,7 +130,7 @@ async function sendImportantHeartbeatList(socket, monitorID, toUser = false, ove
         "heartbeat",
         `
         monitor_id = ?
-        AND important = 1
+        AND important = true
         ORDER BY time DESC
         LIMIT 500
     `,

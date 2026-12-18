@@ -1,5 +1,7 @@
 # UptimeX repository harness. Read by the OiO AI Factory agent `uptimex_engineer`.
 # Database tests use Testcontainers and need Docker available.
+# Local development is native Node: `npm run dev` runs Vite + tsx --watch.
+# Set SKIP_TESTCONTAINER=1 for a local test run without Docker.
 repo: uptimex
 client: VibhuviOiO
 project: uptimex

@@ -6,6 +6,7 @@ const path = require("path");
 const Database = require("./database");
 const { allowDevAllOrigin, printServerUrls } = require("./util");
 const mysql = require("mysql2/promise");
+const { Client: PgClient } = require("pg");
 const { isSSL, sslKey, sslCert, sslKeyPassphrase } = require("./config");
 const https = require("https");
 
@@ -179,7 +180,7 @@ class SetupDatabase {
 
                 let dbConfig = request.body.dbConfig;
 
-                let supportedDBTypes = ["mariadb", "sqlite"];
+                let supportedDBTypes = ["mariadb", "sqlite", "postgres"];
 
                 if (this.isEnabledEmbeddedMariaDB()) {
                     supportedDBTypes.push("embedded-mariadb");
@@ -267,6 +268,66 @@ class SetupDatabase {
                         response.status(400).json("Cannot connect to the database: " + e.message);
                         this.runningSetup = false;
                         return;
+                    }
+                } else if (dbConfig.type === "postgres") {
+                    if (!dbConfig.hostname) {
+                        response.status(400).json("Hostname is required");
+                        this.runningSetup = false;
+                        return;
+                    }
+
+                    if (!dbConfig.port) {
+                        response.status(400).json("Port is required");
+                        this.runningSetup = false;
+                        return;
+                    }
+
+                    if (!dbConfig.dbName) {
+                        response.status(400).json("Database name is required");
+                        this.runningSetup = false;
+                        return;
+                    }
+
+                    if (!dbConfig.username) {
+                        response.status(400).json("Username is required");
+                        this.runningSetup = false;
+                        return;
+                    }
+
+                    if (!dbConfig.password) {
+                        response.status(400).json("Password is required");
+                        this.runningSetup = false;
+                        return;
+                    }
+
+                    // Test connection
+                    const connection = new PgClient({
+                        host: dbConfig.hostname,
+                        port: Number(dbConfig.port),
+                        user: dbConfig.username,
+                        password: dbConfig.password,
+                        database: dbConfig.dbName,
+                        connectionTimeoutMillis: 10000,
+                        ...(dbConfig.ssl
+                            ? {
+                                  ssl: {
+                                      rejectUnauthorized: true,
+                                      ...(dbConfig.ca && dbConfig.ca.trim() !== "" ? { ca: [dbConfig.ca] } : {}),
+                                  },
+                              }
+                            : {}),
+                    });
+
+                    try {
+                        log.info("setup-database", "Testing PostgreSQL connection...");
+                        await connection.connect();
+                        await connection.query("SELECT 1");
+                    } catch (e) {
+                        response.status(400).json("Cannot connect to the database: " + e.message);
+                        this.runningSetup = false;
+                        return;
+                    } finally {
+                        await connection.end().catch(() => {});
                     }
                 }
 

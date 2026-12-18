@@ -1687,5 +1687,6 @@
     "HoneycombSubtitle": "A live hex map of every service, coloured by its current state and recent checks.",
     "All": "All",
     "All groups": "All groups",
-    "Paused": "Paused"
+    "Paused": "Paused",
+    "setupDatabasePostgres": "Connect to an external PostgreSQL database. Create the database and user beforehand."
 }

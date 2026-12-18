@@ -7,6 +7,7 @@ import { log } from "../src/util";
 import { loginRateLimiter, apiRateLimiter } from "./rate-limiter";
 import { Settings } from "./settings";
 import { checkPassword, verifyApiKey as verifyBetterAuthAPIKey, getSessionFromHeaders } from "./better-auth";
+import { quoteIdentifier } from "./database-sql";
 // @ts-ignore
 import passwordHash from "./password-hash";
 
@@ -29,12 +30,12 @@ export async function login(username: string, password: string) {
         return null;
     }
 
-    const user: Bean | null = await R.findOne("user", "TRIM(username) = ? AND active = 1 ", [username.trim()]);
+    const user: Bean | null = await R.findOne("user", "TRIM(username) = ? AND active = true ", [username.trim()]);
 
     if (user && passwordHash.verify(password, user.password)) {
         // Upgrade the hash to bcrypt
         if (passwordHash.needRehash(user.password)) {
-            await R.exec("UPDATE `user` SET password = ? WHERE id = ? ", [
+            await R.exec(`UPDATE ${quoteIdentifier("user")} SET password = ? WHERE id = ? `, [
                 await passwordHash.generate(password),
                 user.id,
             ]);

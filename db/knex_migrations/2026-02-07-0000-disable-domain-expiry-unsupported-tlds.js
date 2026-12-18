@@ -66,7 +66,7 @@ exports.up = async function (knex) {
     const supportedTlds = getSupportedTlds();
 
     const monitors = await knex("monitor")
-        .where("domain_expiry_notification", 1)
+        .where("domain_expiry_notification", true)
         .select("id", "type", "url", "hostname", "grpc_url");
 
     const idsToDisable = [];
@@ -78,16 +78,16 @@ exports.up = async function (knex) {
     }
 
     if (idsToDisable.length > 0) {
-        await knex("monitor").whereIn("id", idsToDisable).update("domain_expiry_notification", 0);
+        await knex("monitor").whereIn("id", idsToDisable).update("domain_expiry_notification", false);
     }
 
     await knex.schema.alterTable("monitor", function (table) {
-        table.boolean("domain_expiry_notification").defaultTo(0).alter();
+        table.boolean("domain_expiry_notification").defaultTo(false).alter();
     });
 };
 
 exports.down = async function (knex) {
     await knex.schema.alterTable("monitor", function (table) {
-        table.boolean("domain_expiry_notification").defaultTo(1).alter();
+        table.boolean("domain_expiry_notification").defaultTo(true).alter();
     });
 };

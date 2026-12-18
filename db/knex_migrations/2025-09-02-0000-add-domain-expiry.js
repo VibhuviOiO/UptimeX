@@ -1,7 +1,7 @@
 exports.up = function (knex) {
     return knex.schema
         .alterTable("monitor", function (table) {
-            table.boolean("domain_expiry_notification").defaultTo(1);
+            table.boolean("domain_expiry_notification").defaultTo(true);
         })
         .createTable("domain_expiry", (table) => {
             table.increments("id");

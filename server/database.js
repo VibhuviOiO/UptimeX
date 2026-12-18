@@ -6,6 +6,7 @@ const knex = require("knex");
 const path = require("path");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const mysql = require("mysql2/promise");
+const { Pool: PgPool } = require("pg");
 const { Settings } = require("./settings");
 const { UptimeCalculator } = require("./uptime-calculator");
 const dayjs = require("dayjs");
@@ -14,6 +15,8 @@ const BetterSqlite3Database = require("better-sqlite3");
 const KumaColumnCompiler = require("./utils/knex/lib/dialects/mysql2/schema/mysql2-columncompiler");
 const SqlString = require("sqlstring");
 const { auth } = require("./better-auth");
+const { quoteIdentifier } = require("./database-sql");
+const { createPostgresTypeParsers } = require("./postgres-types");
 
 /**
  * Database & App Data Folder
@@ -69,6 +72,11 @@ class Database {
      * @type {import("mysql2/promise").Pool}
      */
     static authMariaDB = null;
+
+    /**
+     * @type {import("pg").Pool}
+     */
+    static authPostgres = null;
 
     /**
      * SQLite only
@@ -418,6 +426,26 @@ class Database {
                 },
                 pool: mariadbPoolConfig,
             };
+        } else if (dbConfig.type === "postgres") {
+            config = {
+                client: "pg",
+                connection: {
+                    host: dbConfig.hostname,
+                    port: Number(dbConfig.port),
+                    user: dbConfig.username,
+                    password: dbConfig.password,
+                    database: dbConfig.dbName,
+                    options: "-c timezone=UTC",
+                    ...Database.getMariaDBSSLConfig(dbConfig),
+                    types: createPostgresTypeParsers(),
+                },
+                pool: {
+                    min: 0,
+                    max: parsedMaxPoolConnections,
+                    idleTimeoutMillis: 30000,
+                    acquireTimeoutMillis: acquireConnectionTimeout,
+                },
+            };
         } else {
             throw new Error("Unknown Database type: " + dbConfig.type);
         }
@@ -425,6 +453,7 @@ class Database {
         const knexInstance = knex(config);
 
         R.setup(knexInstance);
+        this.patchRedbeanForPostgres();
 
         if (process.env.SQL_LOG === "1") {
             R.debug(true);
@@ -446,6 +475,8 @@ class Database {
             }
         } else if (dbConfig.type.endsWith("mariadb")) {
             await this.initMariaDB();
+        } else if (dbConfig.type === "postgres") {
+            await this.initPostgres();
         }
     }
 
@@ -481,18 +512,86 @@ class Database {
     }
 
     /**
+     * redbean-node builds its own LIMIT clause for getRow()/getCell() with a
+     * Knex "toNative()" fragment. That fragment uses $1 placeholders, which
+     * cannot be mixed with the raw SQL's ? placeholders on PostgreSQL. Replace
+     * the auto-limit path with a plain LIMIT 1 for PostgreSQL only.
+     * @returns {void}
+     */
+    static patchRedbeanForPostgres() {
+        if (R.knex.client.dialect !== "postgresql" || R.__uptimexPostgresPatched) {
+            return;
+        }
+
+        const originalNormalizeRaw = R.normalizeRaw.bind(R);
+        /**
+         * PostgreSQL returns a pg Result object from knex.raw(); redbean
+         * expects an array of rows everywhere else. Unwrap it here.
+         * @param {string} sql Raw SQL
+         * @param {Array} data Bindings
+         * @returns {Promise<Array|object>} Rows, or the original result outside PostgreSQL
+         */
+        R.normalizeRaw = async (sql, data) => {
+            const result = await originalNormalizeRaw(sql, data);
+            if (R.knex.client.dialect === "postgresql" && result && Array.isArray(result.rows)) {
+                return result.rows;
+            }
+            return result;
+        };
+
+        const originalGetRow = R.getRow.bind(R);
+        /**
+         * PostgreSQL-safe wrapper for redbean's getRow().
+         * @param {string} sql Raw SQL using ? placeholders
+         * @param {Array} data Bindings
+         * @param {boolean} autoLimit Append LIMIT 1 when the SQL has no LIMIT
+         * @returns {Promise<object|null>} First row or null
+         */
+        const getRow = async (sql, data = [], autoLimit = false) => {
+            if (R.knex.client.dialect !== "postgresql") {
+                return originalGetRow(sql, data, autoLimit);
+            }
+            if (!autoLimit) {
+                return originalGetRow(sql, data, false);
+            }
+            const limitedSql = /\blimit\b/i.test(sql) ? sql : `${sql}\nLIMIT 1`;
+            const result = await R.knex.raw(limitedSql, data);
+            return result.rows.length > 0 ? result.rows[0] : null;
+        };
+        R.getRow = getRow;
+        R.__uptimexPostgresPatched = true;
+    }
+
+    /**
      * Initialize MariaDB
      * @returns {Promise<void>}
      */
     static async initMariaDB() {
-        log.debug("db", "Checking if MariaDB database exists...");
+        await this.initExternalDatabaseTables();
+    }
+
+    /**
+     * Create the base tables on a fresh PostgreSQL database.
+     * @returns {Promise<void>}
+     */
+    static async initPostgres() {
+        await this.initExternalDatabaseTables();
+    }
+
+    /**
+     * Create the v2 base tables when the external database is empty. The
+     * remaining schema is applied by the Knex migrations.
+     * @returns {Promise<void>}
+     */
+    static async initExternalDatabaseTables() {
+        log.debug("db", "Checking if external database tables exist...");
 
         let hasTable = await R.hasTable("docker_host");
         if (!hasTable) {
             const { createTables } = require("../db/knex_init_db");
             await createTables();
         } else {
-            log.debug("db", "MariaDB database already exists");
+            log.debug("db", "External database already exists");
         }
     }
 
@@ -579,6 +678,17 @@ class Database {
                 ...Database.getMariaDBSSLConfig(dbConfig),
             });
             Database.authMariaDB = database;
+        } else if (dbConfig.type === "postgres") {
+            database = new PgPool({
+                host: dbConfig.hostname,
+                port: Number(dbConfig.port),
+                database: dbConfig.dbName,
+                user: dbConfig.username,
+                password: dbConfig.password,
+                options: "-c timezone=UTC",
+                ...Database.getMariaDBSSLConfig(dbConfig),
+            });
+            Database.authPostgres = database;
         } else if (dbConfig.type === "embedded-mariadb") {
             let embeddedMariaDB = EmbeddedMariaDB.getInstance();
             database = mysql.createPool({
@@ -743,7 +853,9 @@ class Database {
 
             await R.exec("UPDATE incident SET status_page_id = ? WHERE status_page_id IS NULL", [id]);
 
-            await R.exec("UPDATE [group] SET status_page_id = ? WHERE status_page_id IS NULL", [id]);
+            await R.exec(`UPDATE ${quoteIdentifier("group")} SET status_page_id = ? WHERE status_page_id IS NULL`, [
+                id,
+            ]);
 
             await R.exec("DELETE FROM setting WHERE type = 'statusPage'");
 
@@ -863,6 +975,10 @@ class Database {
                 Database.authSQLite.close();
                 Database.authSQLite = null;
             }
+            if (Database.authPostgres) {
+                await Database.authPostgres.end();
+                Database.authPostgres = null;
+            }
 
             await sleep(2000);
 
@@ -912,6 +1028,8 @@ class Database {
     static sqlHourOffset() {
         if (Database.dbConfig.type === "sqlite") {
             return "DATETIME('now', ? || ' hours')";
+        } else if (Database.dbConfig.type === "postgres") {
+            return "CURRENT_TIMESTAMP + (?::int * INTERVAL '1 hour')";
         } else {
             return "DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? HOUR)";
         }
@@ -1074,7 +1192,7 @@ class Database {
                 `
                 DELETE FROM heartbeat
                 WHERE monitor_id = ?
-                AND important = 0
+                AND important = false
                 AND time < ${sqlHourOffset}
                 AND id NOT IN (
                     SELECT id FROM ( -- written this way for Maria's support

@@ -16,9 +16,10 @@
 - **Frontend:** Vue 3, Vite, Bootstrap 5, Socket.IO client, Chart.js, Vue I18n.
 - **Backend:** Node.js >= 26.2, Express 4, Socket.IO 4, Knex + redbean-node,
   Better Auth, monitor types and notification providers.
-- **Databases:** SQLite (`better-sqlite3`) and MariaDB/MySQL (`mysql2`) are
-  supported. PostgreSQL (`pg`) application-database support is the current
-  milestone and must be proven with migrations and the test suite.
+- **Databases:** SQLite (`better-sqlite3`), MariaDB/MySQL (`mysql2`) and
+  PostgreSQL (`pg`) are supported. The PostgreSQL integration test covers
+  bootstrap, migrations, Better Auth and CRUD; the broader app-level matrix is
+  still being expanded.
 - **Tests:** `node:test` unit/integration tests, Testcontainers for database
   tests, and Playwright for browser flows.
 
@@ -55,8 +56,9 @@ call them.
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
 - The `/honeycomb` service board is implemented with search, group and status
   filters, light/dark themes and a Playwright spec.
-- In-progress database milestone: PostgreSQL connection, schema bootstrap,
-  migrations, Better Auth pool and dialect-portable SQL.
+- Database support includes PostgreSQL connection, schema bootstrap,
+  migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
+  integration test.
 - Existing Uptime Kuma features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.
@@ -77,6 +79,10 @@ npm run test-e2e
 Database integration tests need Docker. A PostgreSQL change is not done until
 the testcontainer migration/auth/CRUD test passes and SQLite/MariaDB remain
 green.
+
+Local development does not need Docker or a container: `npm run dev` runs the
+Vite frontend and the backend under `tsx --watch` for hot reload. Docker is
+only a CI/integration-test and release-image dependency.
 
 ## Contract rules
 

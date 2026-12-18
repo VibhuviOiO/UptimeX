@@ -20,6 +20,7 @@ const { z } = require("zod");
 const { createDocument } = require("zod-openapi");
 const { apiReference } = require("@scalar/express-api-reference");
 const checkVersion = require("../check-version");
+const { quoteIdentifier } = require("../database-sql");
 
 const apiPaths = {};
 
@@ -389,7 +390,7 @@ router.all("/api/push/:pushToken", async (request, response) => {
             throw new Error(`Invalid ping value. Must be between 0 and ${MAX_PING_MS} ms.`);
         }
 
-        let monitor = await R.findOne("monitor", " push_token = ? AND active = 1 ", [pushToken]);
+        let monitor = await R.findOne("monitor", " push_token = ? AND active = true ", [pushToken]);
 
         if (!monitor) {
             throw new Error("Monitor not found or not active.");
@@ -992,10 +993,10 @@ function determineStatus(status, previousHeartbeat, maxretries, isUpsideDown, be
 async function isMonitorPublic(monitorID) {
     let publicMonitor = await R.getRow(
         `
-            SELECT monitor_group.monitor_id FROM monitor_group, \`group\`
-            WHERE monitor_group.group_id = \`group\`.id
+            SELECT monitor_group.monitor_id FROM monitor_group, ${quoteIdentifier("group")} g
+            WHERE monitor_group.group_id = g.id
             AND monitor_group.monitor_id = ?
-            AND public = 1
+            AND g.public = true
         `,
         [monitorID]
     );

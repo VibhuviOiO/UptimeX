@@ -15,8 +15,8 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 - **Honeycomb service view** — a live hex map of every service, coloured by state and recent
   checks, with search, group and status filters. See the [screenshot](./docs/assets/honeycomb-light.png).
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
-- **Multi-database roadmap** — SQLite and MariaDB/MySQL are supported today (inherited from
-  upstream). PostgreSQL is the next database milestone.
+- **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
+  has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.
 - **Engineering guardrails** — pure math modules with tests, a lightweight CI, and the rules in
   [docs/ENGINEERING.md](./docs/ENGINEERING.md).
 
@@ -32,7 +32,7 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 - Notification support for 90+ services (Telegram, Discord, Slack, email, webhooks, …).
 - Status pages, maintenance windows, incidents, tags, groups, badges and metrics.
 - Built-in authentication with 2FA, API keys, and user management.
-- SQLite and MariaDB/MySQL storage; PostgreSQL planned.
+- SQLite, MariaDB/MySQL and PostgreSQL storage.
 - Localisation into 60+ languages.
 - Modern Vue 3 + Vite frontend and Node.js/Express backend.
 
@@ -52,11 +52,17 @@ for small installs) or MariaDB.
 ### Development
 
 ```bash
-npm run dev            # frontend Vite server + backend with auto-reload
+npm run dev            # Vite frontend + tsx --watch backend (hot reload)
 npm run lint           # ESLint + Stylelint
 npm run test-backend   # unit and integration tests (node:test)
 npm run test-e2e       # Playwright browser tests (build first)
 ```
+
+Local development is native Node.js and does **not** need Docker. Use SQLite
+for day-to-day work; only the optional database integration tests use
+Testcontainers/Docker. Skip them with `SKIP_TESTCONTAINER=1` when Docker is not
+available. Docker is a deployment/release convenience, not a local build
+requirement.
 
 ## Databases
 
@@ -64,14 +70,14 @@ npm run test-e2e       # Playwright browser tests (build first)
 |---|---|
 | SQLite | Supported |
 | MariaDB / MySQL | Supported |
-| PostgreSQL | Planned (next milestone) |
+| PostgreSQL | Supported (integration-tested) |
 
 The database layer is Knex based. New dialects must be covered by the same integration tests, not
 just a driver entry in `package.json`.
 
 ## Roadmap
 
-1. PostgreSQL support and a multi-database CI matrix.
+1. Expand the multi-database CI matrix and add browser setup coverage for PostgreSQL.
 2. Complete the UptimeX brand pass across server notifications and docs.
 3. Extract remaining logic from the legacy hotspots into testable modules.
 4. Expand unit coverage for uptime, latency and chart calculations.

@@ -56,6 +56,16 @@
                     <label class="btn btn-outline-primary" for="btnradio2">MariaDB/MySQL</label>
 
                     <input
+                        id="btnradio4"
+                        v-model="dbConfig.type"
+                        type="radio"
+                        class="btn-check"
+                        autocomplete="off"
+                        value="postgres"
+                    />
+                    <label class="btn btn-outline-primary" for="btnradio4">PostgreSQL</label>
+
+                    <input
                         id="btnradio1"
                         v-model="dbConfig.type"
                         type="radio"
@@ -74,12 +84,16 @@
                     {{ $t("setupDatabaseMariaDB") }}
                 </div>
 
+                <div v-if="dbConfig.type === 'postgres'" class="mt-3 short">
+                    {{ $t("setupDatabasePostgres") }}
+                </div>
+
                 <div v-if="dbConfig.type === 'sqlite'" class="mt-3 short">
                     {{ $t("setupDatabaseSQLite") }}
                 </div>
 
-                <template v-if="dbConfig.type === 'mariadb'">
-                    <div v-if="!isProvidedMariaDBSocket" class="form-floating mt-3 short">
+                <template v-if="dbConfig.type === 'mariadb' || dbConfig.type === 'postgres'">
+                    <div v-if="!isProvidedMariaDBSocket || dbConfig.type === 'postgres'" class="form-floating mt-3 short">
                         <input
                             id="floatingInput"
                             v-model="dbConfig.hostname"
@@ -90,18 +104,24 @@
                         <label for="floatingInput">{{ $t("Hostname") }}</label>
                     </div>
 
-                    <div v-if="!isProvidedMariaDBSocket" class="form-floating mt-3 short">
+                    <div v-if="!isProvidedMariaDBSocket || dbConfig.type === 'postgres'" class="form-floating mt-3 short">
                         <input id="floatingInput" v-model="dbConfig.port" type="text" class="form-control" required />
                         <label for="floatingInput">{{ $t("Port") }}</label>
                     </div>
 
-                    <div v-if="isProvidedMariaDBSocket" class="mt-1 short text-start">
+                    <div
+                        v-if="isProvidedMariaDBSocket && dbConfig.type === 'mariadb'"
+                        class="mt-1 short text-start"
+                    >
                         <i18n-t keypath="mariadbSocketPathDetectedHelptext" tag="div" class="form-text">
                             <code>UPTIME_KUMA_DB_SOCKET</code>
                         </i18n-t>
                     </div>
 
-                    <hr v-if="isProvidedMariaDBSocket" class="mt-3 mb-2 short" />
+                    <hr
+                        v-if="isProvidedMariaDBSocket && dbConfig.type === 'mariadb'"
+                        class="mt-3 mb-2 short"
+                    />
 
                     <div class="form-floating mt-3 short">
                         <input
@@ -208,6 +228,15 @@ export default {
         },
         isProvidedMariaDBSocket() {
             return this.info.isEnabledMariaDBSocket;
+        },
+    },
+    watch: {
+        "dbConfig.type"(type) {
+            if (type === "postgres") {
+                this.dbConfig.port = 5432;
+            } else if (type === "mariadb") {
+                this.dbConfig.port = 3306;
+            }
         },
     },
     async mounted() {

@@ -1,4 +1,5 @@
 const { R } = require("redbean-node");
+const { quoteIdentifier } = require("./database-sql");
 
 class Settings {
     /**
@@ -44,7 +45,10 @@ class Settings {
             return v;
         }
 
-        let value = await R.getCell("SELECT `value` FROM setting WHERE `key` = ? ", [key]);
+        let value = await R.getCell(
+            `SELECT ${quoteIdentifier("value")} FROM setting WHERE ${quoteIdentifier("key")} = ? `,
+            [key]
+        );
 
         try {
             const v = JSON.parse(value);
@@ -68,7 +72,7 @@ class Settings {
      * @returns {Promise<void>}
      */
     static async set(key, value, type = null) {
-        let bean = await R.findOne("setting", " `key` = ? ", [key]);
+        let bean = await R.findOne("setting", ` ${quoteIdentifier("key")} = ? `, [key]);
         if (!bean) {
             bean = R.dispense("setting");
             bean.key = key;
@@ -86,7 +90,10 @@ class Settings {
      * @returns {Promise<Bean>} Settings
      */
     static async getSettings(type) {
-        let list = await R.getAll("SELECT `key`, `value` FROM setting WHERE `type` = ? ", [type]);
+        let list = await R.getAll(
+            `SELECT ${quoteIdentifier("key")}, ${quoteIdentifier("value")} FROM setting WHERE ${quoteIdentifier("type")} = ? `,
+            [type]
+        );
 
         let result = {};
 
@@ -113,7 +120,7 @@ class Settings {
         let promiseList = [];
 
         for (let key of keyList) {
-            let bean = await R.findOne("setting", " `key` = ? ", [key]);
+            let bean = await R.findOne("setting", ` ${quoteIdentifier("key")} = ? `, [key]);
 
             if (bean == null) {
                 bean = R.dispense("setting");

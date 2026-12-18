@@ -1096,9 +1096,9 @@ app.use(function (req, res, next) {
 
                 let count;
                 if (monitorID == null) {
-                    count = await R.count("heartbeat", "important = 1");
+                    count = await R.count("heartbeat", "important = true");
                 } else {
-                    count = await R.count("heartbeat", "monitor_id = ? AND important = 1", [monitorID]);
+                    count = await R.count("heartbeat", "monitor_id = ? AND important = true", [monitorID]);
                 }
 
                 callback({
@@ -1122,7 +1122,7 @@ app.use(function (req, res, next) {
                     list = await R.find(
                         "heartbeat",
                         `
-                        important = 1
+                        important = true
                         ORDER BY time DESC
                         LIMIT ?
                         OFFSET ?
@@ -1134,7 +1134,7 @@ app.use(function (req, res, next) {
                         "heartbeat",
                         `
                         monitor_id = ?
-                        AND important = 1
+                        AND important = true
                         ORDER BY time DESC
                         LIMIT ?
                         OFFSET ?
@@ -1351,7 +1351,7 @@ app.use(function (req, res, next) {
 
                 log.info("manage", `Clear Events Monitor: ${monitorID} User ID: ${socket.userID}`);
 
-                await R.exec("UPDATE heartbeat SET msg = ?, important = ? WHERE monitor_id = ? ", ["", "0", monitorID]);
+                await R.exec("UPDATE heartbeat SET msg = ?, important = false WHERE monitor_id = ? ", ["", monitorID]);
 
                 callback({
                     ok: true,
@@ -1593,7 +1593,7 @@ async function initDatabase(testMode = false) {
 async function startMonitor(userID, monitorID) {
     log.info("manage", `Resume Monitor: ${monitorID} User ID: ${userID}`);
 
-    await R.exec("UPDATE monitor SET active = 1 WHERE id = ? ", [monitorID]);
+    await R.exec("UPDATE monitor SET active = true WHERE id = ? ", [monitorID]);
 
     let monitor = await R.findOne("monitor", " id = ? ", [monitorID]);
 
@@ -1624,11 +1624,11 @@ async function restartMonitor(userID, monitorID) {
 async function pauseMonitor(userID, monitorID) {
     log.info("manage", `Pause Monitor: ${monitorID} User ID: ${userID}`);
 
-    await R.exec("UPDATE monitor SET active = 0 WHERE id = ? ", [monitorID]);
+    await R.exec("UPDATE monitor SET active = false WHERE id = ? ", [monitorID]);
 
     if (monitorID in server.monitorList) {
         await server.monitorList[monitorID].stop();
-        server.monitorList[monitorID].active = 0;
+        server.monitorList[monitorID].active = false;
     }
 }
 
@@ -1637,7 +1637,7 @@ async function pauseMonitor(userID, monitorID) {
  * @returns {Promise<void>}
  */
 async function startMonitors() {
-    let list = await R.find("monitor", " active = 1 ");
+    let list = await R.find("monitor", " active = true ");
 
     for (let monitor of list) {
         server.monitorList[monitor.id] = monitor;

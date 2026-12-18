@@ -8,8 +8,13 @@ const { log } = require("../src/util");
  * @returns {Promise<void>}
  */
 async function createTables() {
-    log.info("mariadb", "Creating basic tables for MariaDB");
+    log.info("db", "Creating basic tables");
     const knex = R.knex;
+    const isPostgres = knex.client.dialect === "postgresql";
+    // MySQL/MariaDB compare strings case-insensitively by default. PostgreSQL
+    // has no per-column collation with the same spelling, so keep the default
+    // collation there and add lower() unique indexes at the end instead.
+    const withDefaultCollation = (column) => (isPostgres ? column : column.collate("utf8_general_ci"));
 
     // TODO: Should check later if it is really the final patch sql file.
 
@@ -53,7 +58,7 @@ async function createTables() {
     // user
     await knex.schema.createTable("user", (table) => {
         table.increments("id");
-        table.string("username", 255).notNullable().unique().collate("utf8_general_ci");
+        withDefaultCollation(table.string("username", 255).notNullable().unique());
         table.string("password", 255);
         table.boolean("active").notNullable().defaultTo(true);
         table.string("timezone", 150);
@@ -184,7 +189,7 @@ async function createTables() {
     // status_page
     await knex.schema.createTable("status_page", (table) => {
         table.increments("id");
-        table.string("slug", 255).notNullable().unique().collate("utf8_general_ci");
+        withDefaultCollation(table.string("slug", 255).notNullable().unique());
         table.string("title", 255).notNullable();
         table.text("description");
         table.string("icon", 255).notNullable();
@@ -382,7 +387,7 @@ async function createTables() {
     // setting
     await knex.schema.createTable("setting", (table) => {
         table.increments("id");
-        table.string("key", 200).notNullable().unique().collate("utf8_general_ci");
+        withDefaultCollation(table.string("key", 200).notNullable().unique());
         table.text("value");
         table.string("type", 20);
     });
@@ -397,7 +402,7 @@ async function createTables() {
             .inTable("status_page")
             .onDelete("CASCADE")
             .onUpdate("CASCADE");
-        table.string("domain").notNullable().unique().collate("utf8_general_ci");
+        withDefaultCollation(table.string("domain").notNullable().unique());
     });
 
     /*********************
@@ -452,7 +457,7 @@ async function createTables() {
             .onDelete("CASCADE")
             .onUpdate("CASCADE");
         table.dateTime("created_date").defaultTo(knex.fn.now()).notNullable();
-        table.boolean("active").defaultTo(1).notNullable();
+        table.boolean("active").defaultTo(true).notNullable();
         table.dateTime("expires").defaultTo(null);
     });
 
@@ -502,7 +507,7 @@ async function createTables() {
         ADD invert_keyword BOOLEAN default 0 not null;
      */
     await knex.schema.table("monitor", function (table) {
-        table.boolean("invert_keyword").defaultTo(0).notNullable();
+        table.boolean("invert_keyword").defaultTo(false).notNullable();
     });
 
     /*
@@ -544,8 +549,8 @@ ALTER TABLE monitor
         table.text("kafka_producer_brokers");
 
         // patch-fix-kafka-producer-booleans.sql
-        table.boolean("kafka_producer_ssl").defaultTo(0).notNullable();
-        table.boolean("kafka_producer_allow_auto_topic_creation").defaultTo(0).notNullable();
+        table.boolean("kafka_producer_ssl").defaultTo(false).notNullable();
+        table.boolean("kafka_producer_allow_auto_topic_creation").defaultTo(false).notNullable();
 
         table.text("kafka_producer_sasl_options");
         table.text("kafka_producer_message");
@@ -557,7 +562,7 @@ ALTER TABLE monitor
     ADD show_certificate_expiry BOOLEAN default 0 NOT NULL;
      */
     await knex.schema.table("status_page", function (table) {
-        table.boolean("show_certificate_expiry").defaultTo(0).notNullable();
+        table.boolean("show_certificate_expiry").defaultTo(false).notNullable();
     });
 
     /*
@@ -600,10 +605,24 @@ ALTER TABLE monitor
     ADD gamedig_given_port_only BOOLEAN default 1 not null;
      */
     await knex.schema.table("monitor", function (table) {
-        table.boolean("gamedig_given_port_only").defaultTo(1).notNullable();
+        table.boolean("gamedig_given_port_only").defaultTo(true).notNullable();
     });
 
-    log.info("mariadb", "Created basic tables for MariaDB");
+    if (isPostgres) {
+        // Preserve the case-insensitive uniqueness the MySQL collation gave
+        // these columns. Index names are explicit so a fresh database and a
+        // restored one can never disagree.
+        await knex.schema.raw('CREATE UNIQUE INDEX user_username_lower_unique ON "user" (lower("username"))');
+        await knex.schema.raw(
+            'CREATE UNIQUE INDEX status_page_slug_lower_unique ON status_page (lower("slug"))'
+        );
+        await knex.schema.raw('CREATE UNIQUE INDEX setting_key_lower_unique ON setting (lower("key"))');
+        await knex.schema.raw(
+            'CREATE UNIQUE INDEX status_page_cname_domain_lower_unique ON status_page_cname (lower("domain"))'
+        );
+    }
+
+    log.info("db", "Created basic tables");
 }
 
 module.exports = {

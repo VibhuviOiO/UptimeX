@@ -320,7 +320,7 @@ class StatusPage extends BeanModel {
         // All active incidents
         let incidents = await R.find(
             "incident",
-            "pin = 1 AND active = 1 AND status_page_id = ? ORDER BY created_date DESC",
+            "pin = true AND active = true AND status_page_id = ? ORDER BY created_date DESC",
             [statusPage.id]
         );
         incidents = incidents.map((i) => i.toPublicJSON());
@@ -331,7 +331,7 @@ class StatusPage extends BeanModel {
         const publicGroupList = [];
         const showTags = !!statusPage.show_tags;
 
-        const list = await R.find("group", "public = 1 AND status_page_id = ? ORDER BY weight", [statusPage.id]);
+        const list = await R.find("group", "public = true AND status_page_id = ? ORDER BY weight", [statusPage.id]);
 
         for (let groupBean of list) {
             let monitorGroup = await groupBean.toPublicJSON(showTags, config?.showCertificateExpiry);

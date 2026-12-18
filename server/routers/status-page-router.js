@@ -7,6 +7,7 @@ const { R } = require("redbean-node");
 const { badgeConstants } = require("../../src/util");
 const { makeBadge } = require("badge-maker");
 const { UptimeCalculator } = require("../uptime-calculator");
+const { quoteIdentifier } = require("../database-sql");
 
 let router = express.Router();
 
@@ -74,10 +75,10 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
 
         let monitorIDList = await R.getCol(
             `
-            SELECT monitor_group.monitor_id FROM monitor_group, \`group\`
-            WHERE monitor_group.group_id = \`group\`.id
-            AND public = 1
-            AND \`group\`.status_page_id = ?
+            SELECT monitor_group.monitor_id FROM monitor_group, ${quoteIdentifier("group")} g
+            WHERE monitor_group.group_id = g.id
+            AND g.public = true
+            AND g.status_page_id = ?
         `,
             [statusPageID]
         );
@@ -185,10 +186,10 @@ router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, r
     try {
         let monitorIDList = await R.getCol(
             `
-            SELECT monitor_group.monitor_id FROM monitor_group, \`group\`
-            WHERE monitor_group.group_id = \`group\`.id
-            AND public = 1
-            AND \`group\`.status_page_id = ?
+            SELECT monitor_group.monitor_id FROM monitor_group, ${quoteIdentifier("group")} g
+            WHERE monitor_group.group_id = g.id
+            AND g.public = true
+            AND g.status_page_id = ?
         `,
             [statusPageID]
         );

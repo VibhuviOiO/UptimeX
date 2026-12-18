@@ -1396,7 +1396,7 @@ class Monitor extends BeanModel {
     static async isActive(monitorID, active) {
         const parentActive = await Monitor.isParentActive(monitorID);
 
-        return active === 1 && parentActive;
+        return Boolean(active) && parentActive;
     }
 
     /**
@@ -1567,10 +1567,10 @@ class Monitor extends BeanModel {
             // This makes downtime information available to all notification providers
             if (bean.status === UP && monitor.id) {
                 try {
-                    // Filter by important = 1 to get the state transition heartbeat (e.g. UP→DOWN),
+                    // Filter by important = true to get the state transition heartbeat (e.g. UP→DOWN),
                     // not the most recent DOWN heartbeat which would be the last check before recovery.
                     const lastDownHeartbeat = await R.getRow(
-                        "SELECT time FROM heartbeat WHERE monitor_id = ? AND status = ? AND important = 1 ORDER BY time DESC LIMIT 1",
+                        "SELECT time FROM heartbeat WHERE monitor_id = ? AND status = ? AND important = true ORDER BY time DESC LIMIT 1",
                         [monitor.id, DOWN]
                     );
 
@@ -1968,7 +1968,7 @@ class Monitor extends BeanModel {
                 }
                 const node = byId.get(id);
                 const parent = node?.parent ? byId.get(node.parent) : null;
-                const result = !parent ? true : parent.active === 1 && isParentActive(parent.id);
+                const result = !parent ? true : Boolean(parent.active) && isParentActive(parent.id);
                 parentActiveCache.set(id, result);
                 return result;
             };
@@ -2055,7 +2055,7 @@ class Monitor extends BeanModel {
                 const parentActive = isParentActive(monitor.id);
                 maintenanceStatusMap.set(monitor.id, await Monitor.isUnderMaintenance(monitor.id, maintenanceSnapshot));
                 childrenIDsMap.set(monitor.id, allChildrenIDs(monitor.id));
-                activeStatusMap.set(monitor.id, monitor.active === 1 && parentActive);
+                activeStatusMap.set(monitor.id, Boolean(monitor.active) && parentActive);
                 forceInactiveMap.set(monitor.id, !parentActive);
                 pathsMap.set(monitor.id, pathOf(monitor.id));
             }
@@ -2154,7 +2154,7 @@ class Monitor extends BeanModel {
      * @returns {Promise<void>}
      */
     static async unlinkAllChildren(groupID) {
-        return await R.exec("UPDATE `monitor` SET parent = ? WHERE parent = ? ", [null, groupID]);
+        return await R.exec("UPDATE monitor SET parent = ? WHERE parent = ? ", [null, groupID]);
     }
 
     /**
@@ -2211,7 +2211,7 @@ class Monitor extends BeanModel {
         }
 
         const parentActive = await Monitor.isParentActive(parent.id);
-        return parent.active === 1 && parentActive;
+        return Boolean(parent.active) && parentActive;
     }
 
     /**

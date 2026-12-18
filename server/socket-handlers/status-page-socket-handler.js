@@ -8,6 +8,7 @@ const apicache = require("../utils/response-cache");
 const StatusPage = require("../model/status_page");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
 const { Settings } = require("../settings");
+const { quoteIdentifier } = require("../database-sql");
 
 /**
  * Validates incident data
@@ -87,7 +88,7 @@ module.exports.statusPageSocketHandler = (socket) => {
 
             let statusPageID = await StatusPage.slugToID(slug);
 
-            await R.exec("UPDATE incident SET pin = 0 WHERE pin = 1 AND status_page_id = ? ", [statusPageID]);
+            await R.exec("UPDATE incident SET pin = false WHERE pin = true AND status_page_id = ? ", [statusPageID]);
 
             callback({
                 ok: true,
@@ -358,7 +359,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             for (let group of publicGroupList) {
                 let groupBean;
                 if (group.id) {
-                    groupBean = await R.findOne("group", " id = ? AND public = 1 AND status_page_id = ? ", [
+                    groupBean = await R.findOne("group", " id = ? AND public = true AND status_page_id = ? ", [
                         group.id,
                         statusPage.id,
                     ]);
@@ -401,12 +402,15 @@ module.exports.statusPageSocketHandler = (socket) => {
             // Delete groups that are not in the list
             log.debug("socket", "Delete groups that are not in the list");
             if (groupIDList.length === 0) {
-                await R.exec("DELETE FROM `group` WHERE status_page_id = ?", [statusPage.id]);
+                await R.exec(`DELETE FROM ${quoteIdentifier("group")} WHERE status_page_id = ?`, [statusPage.id]);
             } else {
                 const slots = groupIDList.map(() => "?").join(",");
 
                 const data = [...groupIDList, statusPage.id];
-                await R.exec(`DELETE FROM \`group\` WHERE id NOT IN (${slots}) AND status_page_id = ?`, data);
+                await R.exec(
+                    `DELETE FROM ${quoteIdentifier("group")} WHERE id NOT IN (${slots}) AND status_page_id = ?`,
+                    data
+                );
             }
 
             const server = UptimeKumaServer.getInstance();
@@ -502,7 +506,7 @@ module.exports.statusPageSocketHandler = (socket) => {
                 await R.exec("DELETE FROM incident WHERE status_page_id = ? ", [statusPageID]);
 
                 // Delete group
-                await R.exec("DELETE FROM `group` WHERE status_page_id = ? ", [statusPageID]);
+                await R.exec(`DELETE FROM ${quoteIdentifier("group")} WHERE status_page_id = ? `, [statusPageID]);
 
                 // Delete status_page
                 await R.exec("DELETE FROM status_page WHERE id = ? ", [statusPageID]);
