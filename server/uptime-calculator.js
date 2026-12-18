@@ -244,44 +244,12 @@ class UptimeCalculator {
             hourlyData.up += 1;
             dailyData.up += 1;
 
-            // Only UP status can update the ping
-            if (!isNaN(ping)) {
-                // Add avg ping
-                // The first beat of the minute, the ping is the current ping
-                if (minutelyData.up === 1) {
-                    minutelyData.avgPing = ping;
-                    minutelyData.minPing = ping;
-                    minutelyData.maxPing = ping;
-                } else {
-                    minutelyData.avgPing = (minutelyData.avgPing * (minutelyData.up - 1) + ping) / minutelyData.up;
-                    minutelyData.minPing = Math.min(minutelyData.minPing, ping);
-                    minutelyData.maxPing = Math.max(minutelyData.maxPing, ping);
-                }
-
-                // Add avg ping
-                // The first beat of the hour, the ping is the current ping
-                if (hourlyData.up === 1) {
-                    hourlyData.avgPing = ping;
-                    hourlyData.minPing = ping;
-                    hourlyData.maxPing = ping;
-                } else {
-                    hourlyData.avgPing = (hourlyData.avgPing * (hourlyData.up - 1) + ping) / hourlyData.up;
-                    hourlyData.minPing = Math.min(hourlyData.minPing, ping);
-                    hourlyData.maxPing = Math.max(hourlyData.maxPing, ping);
-                }
-
-                // Add avg ping (daily)
-                // The first beat of the day, the ping is the current ping
-                if (dailyData.up === 1) {
-                    dailyData.avgPing = ping;
-                    dailyData.minPing = ping;
-                    dailyData.maxPing = ping;
-                } else {
-                    dailyData.avgPing = (dailyData.avgPing * (dailyData.up - 1) + ping) / dailyData.up;
-                    dailyData.minPing = Math.min(dailyData.minPing, ping);
-                    dailyData.maxPing = Math.max(dailyData.maxPing, ping);
-                }
-            }
+            // Only UP status can update the ping. Track how many pings were
+            // actually sampled: an UP beat without a latency (NaN) must not
+            // dilute the average or the min/max values.
+            this.addPingSample(minutelyData, ping);
+            this.addPingSample(hourlyData, ping);
+            this.addPingSample(dailyData, ping);
         } else if (flatStatus === DOWN) {
             minutelyData.down += 1;
             hourlyData.down += 1;
@@ -353,6 +321,37 @@ class UptimeCalculator {
         } else {
             list.push(key, data);
         }
+    }
+
+    /**
+     * Add one latency sample to a bucket. The bucket's `up` count has already
+     * been incremented; `pingCount` is the number of actual ping samples in the
+     * bucket, which can be smaller when an UP beat has no finite latency.
+     * Legacy buckets have no `pingCount`; infer their samples from the UP
+     * count, which was the old convention.
+     * @param {object} data Bucket data
+     * @param {number} ping Latency in milliseconds
+     * @returns {void}
+     */
+    addPingSample(data, ping) {
+        if (data.pingCount === undefined) {
+            data.pingCount = Math.max(0, data.up - 1);
+        }
+        if (!Number.isFinite(ping)) {
+            return;
+        }
+
+        const count = data.pingCount;
+        if (count === 0) {
+            data.avgPing = ping;
+            data.minPing = ping;
+            data.maxPing = ping;
+        } else {
+            data.avgPing = (data.avgPing * count + ping) / (count + 1);
+            data.minPing = Math.min(data.minPing, ping);
+            data.maxPing = Math.max(data.maxPing, ping);
+        }
+        data.pingCount = count + 1;
     }
 
     /**
@@ -448,6 +447,7 @@ class UptimeCalculator {
                 avgPing: 0,
                 minPing: 0,
                 maxPing: 0,
+                pingCount: 0,
             });
         }
 
@@ -474,6 +474,7 @@ class UptimeCalculator {
                 avgPing: 0,
                 minPing: 0,
                 maxPing: 0,
+                pingCount: 0,
             });
         }
 
@@ -499,6 +500,7 @@ class UptimeCalculator {
                 avgPing: 0,
                 minPing: 0,
                 maxPing: 0,
+                pingCount: 0,
             });
         }
 
@@ -568,6 +570,7 @@ class UptimeCalculator {
         };
 
         let totalPing = 0;
+        let totalPingCount = 0;
         let endTimestamp;
 
         // Get the earliest timestamp of the required period based on the type
@@ -606,7 +609,9 @@ class UptimeCalculator {
             if (data) {
                 total.up += data.up;
                 total.down += data.down;
-                totalPing += data.avgPing * data.up;
+                const pingCount = data.pingCount ?? data.up;
+                totalPing += data.avgPing * pingCount;
+                totalPingCount += pingCount;
             }
 
             // Set key to the previous time period
@@ -631,7 +636,9 @@ class UptimeCalculator {
                 case "day":
                     if (this.lastDailyUptimeData) {
                         total = this.lastDailyUptimeData;
-                        totalPing = total.avgPing * total.up;
+                        const pingCount = total.pingCount ?? total.up;
+                        totalPing = total.avgPing * pingCount;
+                        totalPingCount = pingCount;
                     } else {
                         return new UptimeDataResult();
                     }
@@ -639,7 +646,9 @@ class UptimeCalculator {
                 case "hour":
                     if (this.lastHourlyUptimeData) {
                         total = this.lastHourlyUptimeData;
-                        totalPing = total.avgPing * total.up;
+                        const pingCount = total.pingCount ?? total.up;
+                        totalPing = total.avgPing * pingCount;
+                        totalPingCount = pingCount;
                     } else {
                         return new UptimeDataResult();
                     }
@@ -647,7 +656,9 @@ class UptimeCalculator {
                 case "minute":
                     if (this.lastUptimeData) {
                         total = this.lastUptimeData;
-                        totalPing = total.avgPing * total.up;
+                        const pingCount = total.pingCount ?? total.up;
+                        totalPing = total.avgPing * pingCount;
+                        totalPingCount = pingCount;
                     } else {
                         return new UptimeDataResult();
                     }
@@ -657,7 +668,7 @@ class UptimeCalculator {
             }
         }
 
-        return UptimeDataResult.fromTotals(total.up, total.down, totalPing);
+        return UptimeDataResult.fromTotals(total.up, total.down, totalPing, totalPingCount);
     }
 
     /**
@@ -862,12 +873,13 @@ class UptimeDataResult {
      * @param {number} up Up count
      * @param {number} down Down count
      * @param {number} pingSum Sum of ping * up, defaults to 0
+     * @param {number} pingCount Number of actual ping samples, defaults to the UP count
      * @returns {UptimeDataResult} Result
      */
-    static fromTotals(up, down, pingSum = 0) {
+    static fromTotals(up, down, pingSum = 0, pingCount = up) {
         const result = new UptimeDataResult();
         result.uptime = up + down === 0 ? 0 : up / (up + down);
-        result.avgPing = up === 0 ? null : pingSum / up;
+        result.avgPing = pingCount === 0 ? null : pingSum / pingCount;
         return result;
     }
 }

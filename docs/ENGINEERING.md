@@ -60,6 +60,7 @@ Concrete rules that follow:
 |---|---|
 | Uptime ratio | `0..1`, displayed as `ratio * 100` with two decimals, clamped to `0..100`. Missing data shows `—`. |
 | Latency | Stored in milliseconds. Round only at display time. |
+| Ping average | Weighted by the number of actual ping samples (`pingCount` in the bucket), not by UP beats. An UP beat with no finite latency still counts toward uptime but not toward latency. |
 | Honeycomb geometry | Pointy-top hexagons with height `width * 2 / sqrt(3)`. Rows alternate `N` and `N-1` tiles and are centred, which creates the half-tile offset. |
 | Honeycomb sizing | Columns are limited by container width, tile count and a maximum row length. See `computeHoneycombLayout`. |
 | Status counts | Computed from `lastBeatRaw` on the throttled `heartbeatVersion` trigger, not on every heartbeat, so a dashboard with thousands of monitors stays responsive. |

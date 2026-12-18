@@ -3,12 +3,13 @@ const assert = require("node:assert");
 
 /**
  * Extracts the ping value filtering logic from PingChart.vue pushDatapoint().
- * This mirrors the condition: datapoint.up > 0 && datapoint.avgPing != null
- * @param {object} datapoint Datapoint with up, avgPing, minPing, maxPing
+ * This mirrors the condition: (pingCount ?? up) > 0 && avgPing != null
+ * @param {object} datapoint Datapoint with up, avgPing, minPing, maxPing, pingCount
  * @returns {number|null} The avgPing value or null if filtered out
  */
 function filterPingValue(datapoint) {
-    return datapoint.up > 0 && datapoint.avgPing != null ? datapoint.avgPing : null;
+    const pingCount = datapoint.pingCount ?? datapoint.up;
+    return pingCount > 0 && datapoint.avgPing != null ? datapoint.avgPing : null;
 }
 
 describe("PingChart pushDatapoint filtering", () => {
@@ -46,5 +47,11 @@ describe("PingChart pushDatapoint filtering", () => {
         const datapoint = { up: 3, down: 0, avgPing: 42, minPing: 30, maxPing: 55 };
         const result = filterPingValue(datapoint);
         assert.strictEqual(result, 42);
+    });
+
+    test("UP beats with zero ping samples should be filtered out", () => {
+        const datapoint = { up: 3, down: 0, avgPing: 0, minPing: 0, maxPing: 0, pingCount: 0 };
+        const result = filterPingValue(datapoint);
+        assert.strictEqual(result, null);
     });
 });

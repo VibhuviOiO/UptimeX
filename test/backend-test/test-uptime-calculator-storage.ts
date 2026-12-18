@@ -308,4 +308,42 @@ describe("UptimeCalculator.update() storage", () => {
         assert.strictEqual(tables.filter((table) => table === "stat_hourly").length, 2);
         assert.strictEqual(tables.filter((table) => table === "stat_daily").length, 2);
     });
+
+    test("persists the ping sample count with the bucket", async () => {
+        delete process.env.TEST_BACKEND;
+        UptimeCalculator.currentDate = dayjs.utc("2024-01-01T10:00:00Z");
+
+        const rows = [];
+        Object.defineProperty(R, "knex", {
+            configurable: true,
+            writable: true,
+            value: (table) => ({
+                insert(row) {
+                    rows.push({ table, row });
+                    return {
+                        onConflict() {
+                            return {
+                                merge() {
+                                    return Promise.resolve();
+                                },
+                            };
+                        },
+                    };
+                },
+            }),
+        });
+        R.exec = async () => {};
+
+        const calc = calculator();
+        calc.currentBucketsLoaded = true;
+        calc.historyLoaded = true;
+
+        await calc.update(UP, 100);
+        await calc.update(UP, 200);
+
+        const minutelyRows = rows.filter((item) => item.table === "stat_minutely");
+        const last = minutelyRows[minutelyRows.length - 1].row;
+        assert.deepStrictEqual(JSON.parse(last.extras), { pingCount: 2 });
+        assert.strictEqual(last.ping, 150);
+    });
 });

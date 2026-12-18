@@ -346,6 +346,76 @@ describe("Uptime Calculator", () => {
         assert.strictEqual(c2.get24Hour().avgPing, 0.25);
     });
 
+    test("average ping ignores UP beats without a finite latency", async () => {
+        UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
+
+        const c2 = createCalculator();
+        await c2.update(UP, Number.NaN);
+        await c2.update(UP, 100);
+        await c2.update(UP, Number.NaN);
+        await c2.update(UP, 200);
+
+        const data = c2.get24Hour();
+        assert.strictEqual(data.uptime, 1);
+        assert.strictEqual(data.avgPing, 150);
+    });
+
+    test("average ping is null when no UP beat has a latency", async () => {
+        UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
+
+        const c2 = createCalculator();
+        await c2.update(UP, Number.NaN);
+        await c2.update(UP, Number.NaN);
+
+        const data = c2.get24Hour();
+        assert.strictEqual(data.uptime, 1);
+        assert.strictEqual(data.avgPing, null);
+    });
+
+    test("legacy buckets without pingCount keep a correct running average", async () => {
+        UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
+
+        const c2 = createCalculator();
+        c2.minutelyUptimeDataList.push(dayjs.utc("2023-08-12 20:46:00").unix(), {
+            up: 2,
+            down: 0,
+            avgPing: 50,
+            minPing: 40,
+            maxPing: 60,
+        });
+
+        await c2.update(UP, 100);
+
+        assert.strictEqual(c2.get24Hour().avgPing, 200 / 3);
+        assert.strictEqual(c2.minutelyUptimeDataList[dayjs.utc("2023-08-12 20:46:00").unix()].pingCount, 3);
+    });
+
+    test("aggregates average ping over actual ping samples across buckets", () => {
+        UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
+
+        const c2 = createCalculator();
+        c2.minutelyUptimeDataList.push(dayjs.utc("2023-08-12 20:45:00").unix(), {
+            up: 1,
+            down: 0,
+            avgPing: 100,
+            minPing: 100,
+            maxPing: 100,
+            pingCount: 1,
+        });
+        c2.minutelyUptimeDataList.push(dayjs.utc("2023-08-12 20:46:00").unix(), {
+            up: 1,
+            down: 0,
+            avgPing: 0,
+            minPing: 0,
+            maxPing: 0,
+            pingCount: 0,
+        });
+
+        const data = c2.get24Hour();
+        assert.strictEqual(data.uptime, 1);
+        assert.strictEqual(data.avgPing, 100);
+    });
+
     test("get7Day() calculates 7-day uptime correctly", async () => {
         UptimeCalculator.currentDate = dayjs.utc("2023-08-12 20:46:59");
 

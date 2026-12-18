@@ -34,6 +34,8 @@ For UI flows, also run the relevant Playwright spec after `npm run build`.
 - Uptime is stored as a ratio in `[0, 1]`; display clamps it to `[0, 100]` and formats two
   decimals. Unknown values display as an em dash.
 - Latency is stored in milliseconds and rounded only at display time.
+- Average latency is weighted by the number of actual ping samples; an UP beat without a
+  finite latency still counts toward uptime but must not dilute the average.
 - Every new formula needs a unit test under `test/frontend-test` or `test/backend-test`.
 - Honeycomb orientation, gaps and row offsets are defined by
   [src/honeycomb-layout.ts](./src/honeycomb-layout.ts) and covered by tests; do not re-derive the

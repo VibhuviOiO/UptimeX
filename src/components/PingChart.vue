@@ -45,6 +45,7 @@ import {
 import "chartjs-adapter-dayjs-4";
 import { Line } from "vue-chartjs";
 import { UP, DOWN, PENDING, MAINTENANCE } from "../util.ts";
+import { hasPingSample, weightedAveragePing } from "../ping-chart-model.ts";
 
 Chart.register(
     LineController,
@@ -306,19 +307,20 @@ export default {
         // push datapoint to chartData
         pushDatapoint(datapoint, avgPingData, minPingData, maxPingData, downData, colorData) {
             const x = this.$root.unixToDateTime(datapoint.timestamp);
+            const hasPing = hasPingSample(datapoint);
 
             // Show ping values if it was up in this period
             avgPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.avgPing : null,
+                y: hasPing ? datapoint.avgPing : null,
             });
             minPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.minPing : null,
+                y: hasPing ? datapoint.minPing : null,
             });
             maxPingData.push({
                 x,
-                y: datapoint.up > 0 && datapoint.avgPing != null ? datapoint.maxPing : null,
+                y: hasPing ? datapoint.maxPing : null,
             });
             downData.push({
                 x,
@@ -332,7 +334,6 @@ export default {
             const totalUp = datapoints.reduce((total, current) => total + current.up, 0);
             const totalDown = datapoints.reduce((total, current) => total + current.down, 0);
             const totalMaintenance = datapoints.reduce((total, current) => total + (current.maintenance || 0), 0);
-            const totalPing = datapoints.reduce((total, current) => total + current.avgPing * current.up, 0);
             const minPing = datapoints.reduce((min, current) => Math.min(min, current.minPing), Infinity);
             const maxPing = datapoints.reduce((max, current) => Math.max(max, current.maxPing), 0);
 
@@ -344,7 +345,7 @@ export default {
                 up: totalUp,
                 down: totalDown,
                 maintenance: totalMaintenance > 0 ? totalMaintenance : undefined,
-                avgPing: totalUp > 0 ? totalPing / totalUp : 0,
+                avgPing: weightedAveragePing(datapoints),
                 minPing,
                 maxPing,
             };
