@@ -1,6 +1,11 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
-import { claimHeartbeatHistory, releaseHeartbeatHistory, shouldRequestHistory } from "../../src/heartbeat-history";
+import {
+    claimHeartbeatHistory,
+    releaseHeartbeatHistory,
+    requestHeartbeatHistory,
+    shouldRequestHistory,
+} from "../../src/heartbeat-history";
 
 describe("heartbeat history requests", () => {
     test("claims a monitor once", () => {
@@ -46,5 +51,59 @@ describe("shouldRequestHistory()", () => {
         assert.strictEqual(shouldRequestHistory(null), false);
         assert.strictEqual(shouldRequestHistory([]), false);
         assert.strictEqual(shouldRequestHistory([{ id: 1 }, { id: 2 }]), false);
+    });
+});
+
+describe("requestHeartbeatHistory()", () => {
+    /**
+     * Build a minimal root state for the history request.
+     * @param emit Callback used by the fake socket.
+     * @param beats Initial heartbeat list.
+     * @returns Fake root state and the emitted requests.
+     */
+    function createRoot(emit, beats = [{ id: 1 }]) {
+        const requests = [];
+        const root = {
+            heartbeatList: { 5: beats },
+            heartbeatHistoryRequested: new Set(),
+            getSocket: () => ({
+                emit(event, monitorId, callback) {
+                    requests.push({ event, monitorId });
+                    emit(callback);
+                },
+            }),
+        };
+        return { root, requests };
+    }
+
+    test("fills the history once even when two tiles ask", () => {
+        const { root, requests } = createRoot((callback) =>
+            callback({ ok: true, data: [{ id: 2 }, { id: 3 }] })
+        );
+
+        requestHeartbeatHistory(root, 5);
+        requestHeartbeatHistory(root, 5);
+
+        assert.deepStrictEqual(requests, [{ event: "getHeartbeatHistory", monitorId: 5 }]);
+        assert.deepStrictEqual(root.heartbeatList[5], [{ id: 2 }, { id: 3 }]);
+    });
+
+    test("does not request a history that is already loaded", () => {
+        const { root, requests } = createRoot(() => {
+            throw new Error("should not be called");
+        }, [{ id: 1 }, { id: 2 }]);
+
+        requestHeartbeatHistory(root, 5);
+
+        assert.deepStrictEqual(requests, []);
+    });
+
+    test("releases the claim so a failed request can be retried", () => {
+        const { root } = createRoot((callback) => callback({ ok: false, msg: "failed" }));
+
+        requestHeartbeatHistory(root, 5);
+
+        assert.strictEqual(root.heartbeatHistoryRequested.has(5), false);
+        assert.deepStrictEqual(root.heartbeatList[5], [{ id: 1 }]);
     });
 });

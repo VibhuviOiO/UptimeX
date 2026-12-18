@@ -577,7 +577,7 @@ export class UptimeKumaServer {
      * @returns {string} User-Agent
      */
     getUserAgent() {
-        return "Uptime-Kuma/" + packageJson.version;
+        return "UptimeX/" + packageJson.version;
     }
 
     /**

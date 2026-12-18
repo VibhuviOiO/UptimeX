@@ -17,7 +17,7 @@ export async function initAdminFromEnv() {
 
     // Ignore the variables once a user exists, even if their config is now invalid
     if (await hasUser(true)) {
-        log.info("auth", "Uptime Kuma is already initialized, ignoring UK_INITIAL_ADMIN_* environment variables.");
+        log.info("auth", "UptimeX is already initialized, ignoring UK_INITIAL_ADMIN_* environment variables.");
         return false;
     }
 

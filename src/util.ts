@@ -4,6 +4,7 @@
 */
 
 import dayjs from "dayjs";
+import { BRAND } from "./brand";
 
 /**
  * Check if NODE_ENV is development
@@ -22,7 +23,7 @@ export const devOriginList = [
     "http://localhost:3001",
 ];
 
-export const appName = "Uptime Kuma";
+export const appName = BRAND.name;
 export const DOWN = 0;
 export const UP = 1;
 export const PENDING = 2;

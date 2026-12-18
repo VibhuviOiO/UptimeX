@@ -2,7 +2,8 @@
     <div class="d-flex justify-content-center align-items-center">
         <div class="logo d-flex flex-column justify-content-center align-items-center">
             <object class="my-4" width="200" height="200" data="/icon.svg" />
-            <div class="fs-4 fw-bold">Uptime Kuma</div>
+            <div class="fs-4 fw-bold">{{ brand.name }}</div>
+            <div class="small text-secondary">{{ brand.description }}</div>
             <div>{{ $t("versionIs", { version: $root.info.version }) }}</div>
             <div class="frontend-version">{{ $t("frontendVersionIs", { version: $root.frontendVersion }) }}</div>
 
@@ -11,9 +12,14 @@
             </div>
 
             <div class="my-3 update-link">
-                <a href="https://github.com/louislam/uptime-kuma/releases" target="_blank" rel="noopener">
+                <a :href="brand.releasesUrl" target="_blank" rel="noopener">
                     {{ $t("Check Update On GitHub") }}
                 </a>
+            </div>
+
+            <div class="small text-secondary">
+                Based on
+                <a :href="brand.upstreamUrl" target="_blank" rel="noopener">{{ brand.upstreamName }}</a>
             </div>
 
             <div class="mt-1">
@@ -47,7 +53,14 @@
 </template>
 
 <script>
+import { BRAND } from "../../brand";
+
 export default {
+    data() {
+        return {
+            brand: BRAND,
+        };
+    },
     computed: {
         settings() {
             return this.$parent.$parent.$parent.settings;

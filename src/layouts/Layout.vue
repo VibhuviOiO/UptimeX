@@ -19,13 +19,13 @@
                 class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
             >
                 <object class="bi me-2 ms-4" width="40" height="40" data="/icon.svg" />
-                <span class="fs-4 title">{{ $t("Uptime Kuma") }}</span>
+                <span class="fs-4 title">{{ $root.appName }}</span>
             </router-link>
 
             <a
                 v-if="hasNewVersion"
                 target="_blank"
-                href="https://github.com/louislam/uptime-kuma/releases"
+                :href="brand.releasesUrl"
                 class="btn btn-primary me-3"
             >
                 <font-awesome-icon icon="arrow-alt-circle-up" />
@@ -43,6 +43,12 @@
                     <router-link to="/dashboard" class="nav-link">
                         <font-awesome-icon icon="tachometer-alt" />
                         {{ $t("Dashboard") }}
+                    </router-link>
+                </li>
+                <li v-if="$root.loggedIn" class="nav-item me-2">
+                    <router-link to="/honeycomb" class="nav-link">
+                        <font-awesome-icon icon="th" />
+                        {{ $t("Honeycomb") }}
                     </router-link>
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item">
@@ -121,7 +127,7 @@
         <header v-else class="d-flex flex-wrap justify-content-center pt-2 pb-2 mb-3">
             <router-link to="/dashboard" class="d-flex align-items-center text-dark text-decoration-none">
                 <object class="bi" width="40" height="40" data="/icon.svg" />
-                <span class="fs-4 title ms-2">Uptime Kuma</span>
+                <span class="fs-4 title ms-2">{{ $root.appName }}</span>
             </router-link>
         </header>
 
@@ -141,6 +147,11 @@
             <router-link to="/list" class="nav-link">
                 <div><font-awesome-icon icon="list" /></div>
                 {{ $t("List") }}
+            </router-link>
+
+            <router-link to="/honeycomb" class="nav-link">
+                <div><font-awesome-icon icon="th" /></div>
+                {{ $t("Honeycomb") }}
             </router-link>
 
             <router-link to="/add" class="nav-link">
@@ -168,6 +179,7 @@
 <script>
 import Login from "../components/Login.vue";
 import compareVersions from "compare-versions";
+import { BRAND } from "../brand";
 import { useToast } from "vue-toastification";
 const toast = useToast();
 
@@ -178,6 +190,7 @@ export default {
 
     data() {
         return {
+            brand: BRAND,
             toastContainer: null,
             numActiveToasts: 0,
             toastContainerObserver: null,
@@ -278,7 +291,7 @@ export default {
 
     a {
         text-align: center;
-        width: 25%;
+        width: 20%;
         display: inline-block;
         height: 100%;
         padding: 8px 10px 0;

@@ -19,6 +19,7 @@ import DockerHosts from "./components/settings/Docker.vue";
 import ManageMaintenance from "./pages/ManageMaintenance.vue";
 import APIKeys from "./components/settings/APIKeys.vue";
 import SetupDatabase from "./pages/SetupDatabase.vue";
+import Honeycomb from "./pages/Honeycomb.vue";
 
 // Settings - Sub Pages
 import Appearance from "./components/settings/Appearance.vue";
@@ -162,6 +163,10 @@ const routes = [
                         component: EditMaintenance,
                     },
                 ],
+            },
+            {
+                path: "/honeycomb",
+                component: Honeycomb,
             },
         ],
     },
