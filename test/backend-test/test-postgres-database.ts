@@ -61,12 +61,15 @@ test(
             const hourAgo = await R.getCell("SELECT " + Database.sqlHourOffset(), [-24]);
             assert.ok(hourAgo);
 
-            await R.knex("monitor").insert({
-                name: "postgres-model",
-                type: "http",
-                url: "https://example.com",
-                active: true,
-            });
+            const monitorBean = R.dispense("monitor");
+            monitorBean.name = "postgres-model";
+            monitorBean.type = "http";
+            monitorBean.url = "https://example.com";
+            monitorBean.active = true;
+            const monitorID = await R.store(monitorBean);
+            assert.ok(Number.isInteger(Number(monitorID)), "redbean must return the new monitor id");
+            assert.strictEqual(Number(monitorBean.id), Number(monitorID));
+
             const monitor = await R.findOne("monitor", " name = ? ", ["postgres-model"]);
             assert.ok(monitor);
             assert.strictEqual(monitor.active, 1);

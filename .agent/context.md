@@ -58,7 +58,8 @@ call them.
   filters, light/dark themes and a Playwright spec.
 - Database support includes PostgreSQL connection, schema bootstrap,
   migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
-  integration test.
+  integration test. An app-level smoke (setup page, admin creation, HTTP
+  monitor, heartbeat and honeycomb view) also passed on PostgreSQL.
 - Existing Uptime Kuma features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.

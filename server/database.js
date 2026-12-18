@@ -559,6 +559,44 @@ class Database {
             return result.rows.length > 0 ? result.rows[0] : null;
         };
         R.getRow = getRow;
+
+        const originalStoreCore = R.storeCore.bind(R);
+        /**
+         * PostgreSQL only returns an inserted id when the insert asks for it
+         * with RETURNING. redbean-node expects result[0] to be the id (the
+         * SQLite/MySQL shape), so new beans would be stored with an undefined
+         * id. Use RETURNING for new PostgreSQL beans and reuse the original
+         * implementation for updates and other dialects.
+         * @param {import("redbean-node").Bean} bean Bean to store
+         * @param {boolean} changedFieldsOnly Update only changed fields
+         * @returns {Promise<number|string>} Stored bean id
+         */
+        const storeCore = async (bean, changedFieldsOnly = true) => {
+            if (R.knex.client.dialect !== "postgresql" || bean.id) {
+                return originalStoreCore(bean, changedFieldsOnly);
+            }
+
+            await bean.storeTypeBeanList();
+            if (typeof bean.onUpdate === "function") {
+                bean.onUpdate();
+            }
+            if (!R._freeze) {
+                await R.updateTableSchema(bean);
+            }
+
+            const obj = bean.export(false);
+            delete obj.id;
+            const result = await R.knex(bean.getType()).insert(obj).returning("id");
+            bean.id = result[0]?.id ?? result[0];
+            await bean.storeSharedList();
+            await bean.storeOwnList();
+            bean.beanMeta.old = {};
+            if (typeof bean.onAfterUpdate === "function") {
+                bean.onAfterUpdate();
+            }
+            return bean.id;
+        };
+        R.storeCore = storeCore;
         R.__uptimexPostgresPatched = true;
     }
 
