@@ -1,0 +1,15 @@
+# UptimeX repository harness. Read by the OiO AI Factory agent `uptimex_engineer`.
+# Database tests use Testcontainers and need Docker available.
+repo: uptimex
+client: VibhuviOiO
+project: uptimex
+
+build:
+  - npm ci
+  - npm run build
+
+validate:
+  - npm run lint
+  - node --import=tsx --import=./test/setup.ts --test test/frontend-test/*.ts
+  - npm run test-backend
+  - npm run test-e2e

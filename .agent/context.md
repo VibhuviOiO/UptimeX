@@ -1,0 +1,98 @@
+# UptimeX repository context
+
+## Identity
+
+- **Product:** UptimeX, an open-source, self-hosted uptime monitoring tool.
+- **Origin:** independent MIT-licensed fork of
+  [Uptime Kuma](https://github.com/louislam/uptime-kuma), owned by
+  `VibhuviOiO/UptimeX`.
+- **Attribution:** keep the upstream copyright and permission notice in
+  `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
+- **AI Factory owner:** `uptimex_engineer`. All UptimeX requests in the OiO
+  workspace are routed to that agent.
+
+## Stack
+
+- **Frontend:** Vue 3, Vite, Bootstrap 5, Socket.IO client, Chart.js, Vue I18n.
+- **Backend:** Node.js >= 26.2, Express 4, Socket.IO 4, Knex + redbean-node,
+  Better Auth, monitor types and notification providers.
+- **Databases:** SQLite (`better-sqlite3`) and MariaDB/MySQL (`mysql2`) are
+  supported. PostgreSQL (`pg`) application-database support is the current
+  milestone and must be proven with migrations and the test suite.
+- **Tests:** `node:test` unit/integration tests, Testcontainers for database
+  tests, and Playwright for browser flows.
+
+## Repository map
+
+```text
+src/                       Vue 3 SPA
+  pages/                   routed screens (Dashboard, Honeycomb, Setup, …)
+  components/              shared components, including HoneycombTile.vue
+  mixins/socket.js         realtime/session state (legacy hotspot)
+  honeycomb-layout.ts      pure hex geometry
+  honeycomb-model.ts       pure status/uptime/ping helpers
+  brand.ts                 product identity and repository links
+server/                    Node/Express/Socket.IO backend
+  monitor-types/           one monitor type per class
+  notification-providers/  one provider per service
+  model/                   persistence models
+  routers/                 REST routes
+  socket-handlers/         socket handlers
+  database.js              connection, Knex, auth DB and migrations
+db/knex_migrations/        versioned schema migrations
+test/                      frontend-test, backend-test, e2e
+docs/ENGINEERING.md        SOLID, math, UI and database rules
+docs/assets/               product screenshots
+```
+
+Legacy hotspots: `server/server.js`, `server/client.js`,
+`server/database.js`, `server/uptime-calculator.js` and
+`src/mixins/socket.js`. Add new logic in focused modules and make the hotspots
+call them.
+
+## Product state
+
+- Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
+- The `/honeycomb` service board is implemented with search, group and status
+  filters, light/dark themes and a Playwright spec.
+- In-progress database milestone: PostgreSQL connection, schema bootstrap,
+  migrations, Better Auth pool and dialect-portable SQL.
+- Existing Uptime Kuma features must remain available: monitor types,
+  notifications, status pages, maintenance, incidents, tags, badges, metrics,
+  2FA/API keys.
+
+## Verification
+
+The source of truth is `.agent/harness.yaml`:
+
+```bash
+npm ci
+npm run build
+npm run lint
+node --import=tsx --import=./test/setup.ts --test test/frontend-test/*.ts
+npm run test-backend
+npm run test-e2e
+```
+
+Database integration tests need Docker. A PostgreSQL change is not done until
+the testcontainer migration/auth/CRUD test passes and SQLite/MariaDB remain
+green.
+
+## Contract rules
+
+1. Socket.IO event names/payloads/acks, REST route paths, cookie semantics and
+   schema migration order are contracts. Do not change them to make an
+   implementation easier; raise the E2E/upgrade impact instead.
+2. Keep MIT attribution and upstream license notices.
+3. Never send generated contributions to the upstream repository on the
+   owner's behalf.
+4. Use `src/brand.ts` for identity; do not scatter product strings in new code.
+5. New pure logic (`*-model.ts`, `*-layout.ts`) gets unit tests.
+6. SQL changes must be reviewed for SQLite, MariaDB/MySQL and PostgreSQL.
+
+## Working method
+
+1. Load `product-profile` and the relevant `uptimex-*` skill.
+2. Search durable memory and DSH session recall for earlier UptimeX decisions.
+3. Read the real files and cite `file:line`; this file is context, not evidence.
+4. For a change: FINDINGS → DECISION → PATCH PLAN → VERIFICATION → RISKS.
