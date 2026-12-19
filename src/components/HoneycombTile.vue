@@ -167,8 +167,8 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
         filter 160ms ease;
 
     &.is-up {
-        --hc-accent: #22c55e;
-        --hc-accent-soft: rgba(34, 197, 94, 0.14);
+        --hc-accent: #19a337;
+        --hc-accent-soft: rgba(25, 163, 55, 0.16);
         --hc-accent-ink: #15803d;
     }
 
@@ -291,7 +291,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     }
 
     &.beat-up {
-        background: #22c55e;
+        background: #19a337;
     }
 
     &.beat-down {

@@ -2,7 +2,7 @@
     "name": "UptimeX",
     "short_name": "UptimeX",
     "description": "UptimeX is an open-source, self-hosted uptime monitoring tool.",
-    "theme_color": "#5cdd8b",
+    "theme_color": "#19a337",
     "start_url": "/",
     "background_color": "#fff",
     "display": "standalone",

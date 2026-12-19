@@ -346,7 +346,7 @@ export default {
     }
 
     &.chip-up {
-        --chip-color: #22c55e;
+        --chip-color: #19a337;
     }
 
     &.chip-down {

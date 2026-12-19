@@ -127,20 +127,53 @@ optgroup {
 }
 
 .btn-primary {
-    color: white;
+    color: $primary-contrast;
 
     &:hover,
     &:active,
     &:focus,
     &.active {
-        color: white;
+        color: $primary-contrast;
         background-color: $highlight;
         border-color: $highlight;
     }
 
     .dark & {
-        color: $dark-font-color2;
+        color: $primary-contrast;
     }
+}
+
+.btn-outline-primary {
+    color: $primary;
+    border-color: $primary;
+
+    &:hover,
+    &:active,
+    &:focus,
+    &.active {
+        color: $primary-contrast;
+        background-color: $primary;
+        border-color: $primary;
+    }
+
+    .dark & {
+        color: $primary;
+    }
+
+    .dark &:hover,
+    .dark &:active,
+    .dark &:focus,
+    .dark &.active {
+        color: $primary-contrast;
+    }
+}
+
+.btn-check:checked + .btn-outline-primary,
+.btn-check:active + .btn-outline-primary,
+.btn-check:hover + .btn-outline-primary {
+    color: $primary-contrast;
+    background-color: $primary;
+    border-color: $primary;
 }
 
 .btn-normal {
@@ -526,7 +559,7 @@ optgroup {
 }
 
 .alert-success {
-    color: #122f21;
+    color: $primary-contrast;
     background-color: $primary;
     border-color: $primary;
 }

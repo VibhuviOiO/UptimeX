@@ -9,8 +9,8 @@
     --dp-hover-color: #484848;
     --dp-hover-text-color: #ffffff;
     --dp-hover-icon-color: #959595;
-    --dp-primary-color: #{#5cdd8b};
-    --dp-primary-text-color: #ffffff;
+    --dp-primary-color: #{$primary};
+    --dp-primary-text-color: #{$primary-contrast};
     --dp-secondary-color: #494949;
     --dp-border-color: #{$dark-border-color};
     --dp-menu-border-color: #2d2d2d;

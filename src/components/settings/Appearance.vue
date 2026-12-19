@@ -161,10 +161,10 @@ export default {};
 .btn-check:active + .btn-outline-primary,
 .btn-check:checked + .btn-outline-primary,
 .btn-check:hover + .btn-outline-primary {
-    color: #fff;
+    color: $primary-contrast;
 
     .dark & {
-        color: #000;
+        color: $primary-contrast;
     }
 }
 
