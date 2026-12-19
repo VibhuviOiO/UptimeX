@@ -283,7 +283,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 
 .hex-surface {
     position: absolute;
-    inset: 3px;
+    inset: 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
