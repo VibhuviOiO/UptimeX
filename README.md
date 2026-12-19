@@ -12,8 +12,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
 ## What is different
 
-- **Honeycomb service view** — a live hex map of every service, coloured by state and recent
-  checks, with search, group and status filters. See the [screenshot](./docs/assets/honeycomb-light.png).
+- **Honeycomb service view** — a live hex map of every service, grouped into colour-coded
+  clusters and scaled to fit the screen, with search, group and status filters. See the
+  [screenshot](./docs/assets/honeycomb-light.png).
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.
@@ -70,8 +71,8 @@ available. It is not required to run or build the app locally.
 
 ### Local demo data
 
-Lightweight HTTP and HTTPS target containers are available for testing the
-Honeycomb view and monitor checks:
+Lightweight HTTP, HTTPS and Redis target containers are available for testing
+the Honeycomb view and monitor checks:
 
 ```bash
 npm run test-targets:up
@@ -92,7 +93,8 @@ The targets are:
 The seed creates four groups: **Local test targets**, **Port checks**,
 **Network checks** and **Public websites**. It covers HTTP, HTTP keyword, JSON
 query, HTTPS, TCP port, Redis, ping, DNS and public HTTPS domain monitors.
-Re-running the seed skips existing names. Stop the targets with:
+Re-running the seed skips existing names and resumes demo groups that were
+paused. Stop the targets with:
 
 ```bash
 npm run test-targets:down
@@ -124,6 +126,11 @@ just a driver entry in `package.json`.
 
 Read [docs/ENGINEERING.md](./docs/ENGINEERING.md) before changing code. It defines the SOLID
 boundaries, the pure-math modules, and the verification commands expected for every change.
+
+## Credits
+
+- Hive icon from [Google Material Icons](https://fonts.google.com/icons), licensed under the
+  Apache License 2.0.
 
 ## License
 

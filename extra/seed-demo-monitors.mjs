@@ -356,6 +356,26 @@ async function addMonitor(socket, monitor) {
 }
 
 /**
+ * Resume a paused monitor/group so its children become active again.
+ * @param {import("socket.io-client").Socket} socket Authenticated socket
+ * @param {number} monitorID Monitor id
+ * @returns {Promise<void>}
+ */
+async function resumeMonitor(socket, monitorID) {
+    return await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error(`Timed out resuming monitor #${monitorID}`)), 15000);
+        socket.emit("resumeMonitor", monitorID, (result) => {
+            clearTimeout(timer);
+            if (result?.ok) {
+                resolve();
+            } else {
+                reject(new Error(result?.msg || `Could not resume monitor #${monitorID}`));
+            }
+        });
+    });
+}
+
+/**
  * Seed the demo groups and monitors.
  * @returns {Promise<void>}
  */
@@ -393,12 +413,16 @@ async function main() {
                 groupID = groupMonitor.id;
                 skipped++;
                 console.log(`Skip existing group: ${group.name}`);
+                if (groupMonitor.active === false) {
+                    await resumeMonitor(socket, groupID);
+                    console.log(`  Resumed group: ${group.name}`);
+                }
             } else {
                 groupID = await addMonitor(socket, {
                     ...monitorDefaults,
                     type: "group",
                     name: group.name,
-                    active: false,
+                    active: true,
                     interval: 60,
                     parent: null,
                 });

@@ -30,6 +30,14 @@ export interface HoneycombLayout {
     gap: number;
 }
 
+/** Layout options for the group-cluster grid. */
+export interface HoneycombClusterGridOptions {
+    /** Narrowest cluster card width in CSS pixels. */
+    minCardWidth?: number;
+    /** Gap between cluster cards in CSS pixels. */
+    gap?: number;
+}
+
 const HEX_HEIGHT_RATIO = 2 / Math.sqrt(3);
 
 /**
@@ -66,6 +74,60 @@ export function computeHoneycombLayout(
         cellHeight: cellWidth * HEX_HEIGHT_RATIO,
         gap,
     };
+}
+
+/**
+ * Choose how many cluster cards fit in a row.
+ * @param containerWidth Width of the cluster area in CSS pixels
+ * @param clusterCount Number of visible clusters
+ * @param options Card sizing options
+ * @returns Number of columns to use (at least one)
+ */
+export function computeHoneycombClusterColumns(
+    containerWidth: number,
+    clusterCount: number,
+    options: HoneycombClusterGridOptions = {}
+): number {
+    const minCardWidth = options.minCardWidth ?? 300;
+    const gap = options.gap ?? 14;
+    const count = Math.max(1, clusterCount);
+    if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
+        return 1;
+    }
+    const fittingColumns = Math.floor((containerWidth + gap) / (minCardWidth + gap));
+    return Math.max(1, Math.min(count, fittingColumns));
+}
+
+/**
+ * Scale cluster content down just enough to fit the available stage.
+ *
+ * The result never exceeds 1, so small boards are not stretched. Zero or
+ * unmeasured dimensions are treated as "not ready" and return 1.
+ * @param containerWidth Available stage width in CSS pixels
+ * @param containerHeight Available stage height in CSS pixels
+ * @param contentWidth Natural content width in CSS pixels
+ * @param contentHeight Natural content height in CSS pixels
+ * @returns Scale factor in the range (0, 1]
+ */
+export function computeHoneycombFitScale(
+    containerWidth: number,
+    containerHeight: number,
+    contentWidth: number,
+    contentHeight: number
+): number {
+    if (
+        !Number.isFinite(containerWidth) ||
+        !Number.isFinite(containerHeight) ||
+        !Number.isFinite(contentWidth) ||
+        !Number.isFinite(contentHeight) ||
+        containerWidth <= 0 ||
+        containerHeight <= 0 ||
+        contentWidth <= 0 ||
+        contentHeight <= 0
+    ) {
+        return 1;
+    }
+    return Math.min(1, containerWidth / contentWidth, containerHeight / contentHeight);
 }
 
 /**

@@ -159,7 +159,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     height: 100%;
     position: relative;
     box-sizing: border-box;
-    background: var(--hc-accent);
+    background: var(--hc-group-color, var(--hc-accent));
     clip-path: $hex-shape;
     pointer-events: auto;
     transition:

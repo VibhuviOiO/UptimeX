@@ -32,6 +32,11 @@
                     </option>
                 </select>
 
+                <router-link to="/add" class="btn btn-primary add-button">
+                    <font-awesome-icon icon="plus" />
+                    {{ $t("Add New Monitor") }}
+                </router-link>
+
                 <router-link
                     to="/dashboard"
                     class="btn btn-outline-primary icon-button"
@@ -40,11 +45,6 @@
                     data-testid="honeycomb-back-button"
                 >
                     <font-awesome-icon icon="list" />
-                </router-link>
-
-                <router-link to="/add" class="btn btn-primary add-button">
-                    <font-awesome-icon icon="plus" />
-                    {{ $t("Add New Monitor") }}
                 </router-link>
             </div>
         </div>
@@ -66,7 +66,7 @@
             </button>
         </div>
 
-        <div ref="board" class="honeycomb-canvas" :style="boardStyle">
+        <div ref="stage" class="honeycomb-canvas" :style="stageStyle">
             <div v-if="!$root.monitorListLoaded" class="honeycomb-state" aria-busy="true">
                 <font-awesome-icon icon="spinner" spin />
                 {{ $t("Loading...") }}
@@ -81,18 +81,22 @@
                 {{ $t("No monitors found") }}
             </div>
 
-            <template v-else>
-                <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="hex-row">
-                    <HoneycombTile v-for="monitor in row" :key="monitor.id" :monitor="monitor" />
-                </div>
-            </template>
+            <div
+                v-show="$root.monitorListLoaded && clusters.length > 0"
+                ref="clusterGrid"
+                class="honeycomb-clusters"
+                :style="clusterGridStyle"
+            >
+                <HoneycombCluster v-for="cluster in clusters" :key="cluster.key" :cluster="cluster" />
+            </div>
         </div>
     </div>
 </template>
 
 <script>
-import HoneycombTile from "../components/HoneycombTile.vue";
-import { computeHoneycombLayout, splitIntoHoneycombRows } from "../honeycomb-layout";
+import HoneycombCluster from "../components/HoneycombCluster.vue";
+import { computeHoneycombClusterColumns, computeHoneycombFitScale } from "../honeycomb-layout";
+import { buildHoneycombClusters } from "../honeycomb-groups";
 import { getHoneycombStatus } from "../honeycomb-model";
 
 const STATUS_FILTERS = [
@@ -108,15 +112,18 @@ const STATUS_FILTERS = [
 export default {
     name: "Honeycomb",
     components: {
-        HoneycombTile,
+        HoneycombCluster,
     },
     data() {
         return {
             searchText: "",
             selectedGroup: "all",
             selectedStatus: "all",
-            boardWidth: 0,
-            resizeObserver: null,
+            stageHeight: null,
+            clusterColumns: 1,
+            fitScale: 1,
+            gridResizeObserver: null,
+            measureFrame: null,
         };
     },
     computed: {
@@ -193,41 +200,93 @@ export default {
                 (monitor) => getHoneycombStatus(monitor, raw[monitor.id]) === this.selectedStatus
             );
         },
-        layout() {
-            return computeHoneycombLayout(this.boardWidth, this.visibleMonitors.length);
+        clusters() {
+            return buildHoneycombClusters(this.visibleMonitors, this.groups, this.$t("Ungrouped"));
         },
-        rows() {
-            return splitIntoHoneycombRows(this.visibleMonitors, this.layout.columns);
+        clusterCount() {
+            return this.clusters.length;
         },
-        boardStyle() {
+        groupCount() {
+            return this.groups.length;
+        },
+        stageStyle() {
             return {
-                "--hex-w": `${this.layout.cellWidth}px`,
-                "--hex-h": `${this.layout.cellHeight}px`,
-                "--hex-gap": `${this.layout.gap}px`,
+                height: this.stageHeight ? `${this.stageHeight}px` : undefined,
+            };
+        },
+        clusterGridStyle() {
+            return {
+                gridTemplateColumns: `repeat(${this.clusterColumns}, minmax(0, 1fr))`,
+                transform: `scale(${this.fitScale})`,
             };
         },
     },
+    watch: {
+        clusterCount() {
+            this.scheduleMeasure();
+        },
+        groupCount() {
+            this.scheduleMeasure();
+        },
+    },
     mounted() {
-        this.observeBoard();
+        window.addEventListener("resize", this.handleResize);
+        this.$nextTick(() => {
+            const grid = this.$refs.clusterGrid;
+            if (grid && typeof ResizeObserver !== "undefined") {
+                this.gridResizeObserver = new ResizeObserver(() => this.fitGrid());
+                this.gridResizeObserver.observe(grid);
+            }
+            this.scheduleMeasure();
+        });
     },
     beforeUnmount() {
-        this.resizeObserver?.disconnect();
+        window.removeEventListener("resize", this.handleResize);
+        this.gridResizeObserver?.disconnect();
+        if (this.measureFrame != null) {
+            cancelAnimationFrame(this.measureFrame);
+        }
     },
     methods: {
-        observeBoard() {
-            const board = this.$refs.board;
-            if (!board) {
+        handleResize() {
+            this.scheduleMeasure();
+        },
+        scheduleMeasure() {
+            if (this.measureFrame != null) {
                 return;
             }
-            this.boardWidth = board.clientWidth;
-            if (typeof ResizeObserver !== "undefined") {
-                this.resizeObserver = new ResizeObserver((entries) => {
-                    const entry = entries[0];
-                    if (entry) {
-                        this.boardWidth = entry.contentRect.width;
-                    }
-                });
-                this.resizeObserver.observe(board);
+            this.measureFrame = requestAnimationFrame(() => {
+                this.measureFrame = null;
+                this.measureStage();
+            });
+        },
+        measureStage() {
+            const stage = this.$refs.stage;
+            if (!stage) {
+                return;
+            }
+
+            const stageTop = stage.getBoundingClientRect().top;
+            const bottomInset = this.$root.isMobile ? 104 : 40;
+            this.stageHeight = Math.max(220, Math.floor(window.innerHeight - stageTop - bottomInset));
+            this.clusterColumns = computeHoneycombClusterColumns(stage.clientWidth, this.clusters.length);
+            this.$nextTick(() => this.fitGrid());
+        },
+        fitGrid() {
+            const stage = this.$refs.stage;
+            const grid = this.$refs.clusterGrid;
+            if (!stage || !grid) {
+                return;
+            }
+
+            const scale = computeHoneycombFitScale(
+                stage.clientWidth,
+                stage.clientHeight,
+                grid.offsetWidth,
+                grid.offsetHeight
+            );
+            if (Math.abs(scale - this.fitScale) > 0.0005) {
+                this.fitScale = scale;
             }
         },
     },
@@ -393,7 +452,20 @@ export default {
 }
 
 .honeycomb-canvas {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 220px;
+    overflow: hidden;
+}
+
+.honeycomb-clusters {
+    display: grid;
+    align-items: start;
+    gap: 14px;
+    width: 100%;
+    transform-origin: center center;
 }
 
 .honeycomb-state {
@@ -401,22 +473,13 @@ export default {
     align-items: center;
     justify-content: center;
     gap: 8px;
+    width: 100%;
     min-height: 220px;
     padding: 32px;
     border: 1px dashed var(--hc-page-border);
     border-radius: 18px;
     color: var(--hc-page-muted);
     text-align: center;
-}
-
-.hex-row {
-    display: flex;
-    justify-content: center;
-    gap: var(--hex-gap);
-}
-
-.hex-row + .hex-row {
-    margin-top: calc(var(--hex-h) * -0.25 + var(--hex-gap));
 }
 
 @media (max-width: 600px) {

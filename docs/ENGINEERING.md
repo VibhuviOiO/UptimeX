@@ -12,6 +12,7 @@ src/                     Vue 3 SPA
   mixins/socket.js       the socket state shared by the SPA (legacy hotspot)
   *-model.ts             pure domain/model helpers
   *-layout.ts            pure geometry helpers
+  honeycomb-groups.ts    pure cluster grouping and color assignment
   brand.ts               product identity
 server/                  Node.js + Express + Socket.IO backend
   monitor-types/         one class per monitor type

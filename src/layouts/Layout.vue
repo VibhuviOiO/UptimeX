@@ -144,7 +144,7 @@
             </router-link>
 
             <router-link to="/honeycomb" class="nav-link">
-                <div><font-awesome-icon icon="th" /></div>
+                <div><HoneycombIcon /></div>
                 {{ $t("Honeycomb") }}
             </router-link>
 
@@ -172,6 +172,7 @@
 
 <script>
 import Login from "../components/Login.vue";
+import HoneycombIcon from "../components/HoneycombIcon.vue";
 import compareVersions from "compare-versions";
 import { BRAND } from "../brand";
 import { useToast } from "vue-toastification";
@@ -180,6 +181,7 @@ const toast = useToast();
 export default {
     components: {
         Login,
+        HoneycombIcon,
     },
 
     data() {

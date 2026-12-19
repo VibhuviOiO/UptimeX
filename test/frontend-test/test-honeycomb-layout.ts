@@ -1,6 +1,11 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
-import { computeHoneycombLayout, splitIntoHoneycombRows } from "../../src/honeycomb-layout";
+import {
+    computeHoneycombClusterColumns,
+    computeHoneycombFitScale,
+    computeHoneycombLayout,
+    splitIntoHoneycombRows,
+} from "../../src/honeycomb-layout";
 
 describe("computeHoneycombLayout()", () => {
     test("fits the requested number of tiles into the container", () => {
@@ -80,5 +85,39 @@ describe("splitIntoHoneycombRows()", () => {
 
     test("returns no rows for no items", () => {
         assert.deepStrictEqual(splitIntoHoneycombRows([], 5), []);
+    });
+});
+
+describe("computeHoneycombClusterColumns()", () => {
+    test("fits as many cards as the width allows without exceeding the cluster count", () => {
+        assert.strictEqual(computeHoneycombClusterColumns(1400, 6), 4);
+        assert.strictEqual(computeHoneycombClusterColumns(1400, 2), 2);
+    });
+
+    test("uses one column on narrow screens and before measurement", () => {
+        assert.strictEqual(computeHoneycombClusterColumns(320, 4), 1);
+        assert.strictEqual(computeHoneycombClusterColumns(0, 4), 1);
+    });
+
+    test("keeps at least one column for a positive width", () => {
+        assert.strictEqual(computeHoneycombClusterColumns(100, 4), 1);
+        assert.strictEqual(computeHoneycombClusterColumns(1400, 0), 1);
+    });
+});
+
+describe("computeHoneycombFitScale()", () => {
+    test("returns 1 when the content already fits", () => {
+        assert.strictEqual(computeHoneycombFitScale(1400, 800, 1000, 500), 1);
+    });
+
+    test("shrinks by height and width independently", () => {
+        assert.strictEqual(computeHoneycombFitScale(1400, 800, 1400, 1600), 0.5);
+        assert.strictEqual(computeHoneycombFitScale(1000, 800, 2000, 400), 0.5);
+        assert.strictEqual(computeHoneycombFitScale(1000, 800, 2000, 1600), 0.5);
+    });
+
+    test("does not try to scale unmeasured or hidden content", () => {
+        assert.strictEqual(computeHoneycombFitScale(1400, 800, 0, 0), 1);
+        assert.strictEqual(computeHoneycombFitScale(0, 800, 1000, 1000), 1);
     });
 });
