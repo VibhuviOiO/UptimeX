@@ -1,13 +1,71 @@
 /** Monitors whose 100-beat history was already requested */
 export type RequestedHistory = Set<number>;
 
+/** Number of beats returned by the history endpoint. */
+export const HEARTBEAT_HISTORY_LIMIT = 100;
+
+/** Keep the local history at the same cap as live heartbeat ingestion. */
+const MAX_HEARTBEATS = 150;
+
 /**
- * Whether a list holds only the login's single beat, so the history is still missing.
+ * Whether a list may still be missing its older heartbeat history.
  * @param beats Heartbeats of one monitor
  * @returns True when the 100-beat history should be requested
  */
 export function shouldRequestHistory(beats: unknown[] | null | undefined): boolean {
-    return Array.isArray(beats) && beats.length === 1;
+    return (
+        Array.isArray(beats) &&
+        beats.length > 0 &&
+        beats.length < HEARTBEAT_HISTORY_LIMIT
+    );
+}
+
+/**
+ * Stable key for deduplicating live beats and fetched history.
+ * @param beat Heartbeat object
+ * @returns Key identifying the beat
+ */
+function beatKey(beat: any): string {
+    if (beat?.id != null) {
+        return `id:${beat.id}`;
+    }
+    return `time:${beat?.time ?? ""}:${beat?.status ?? ""}:${beat?.msg ?? ""}`;
+}
+
+/**
+ * Merge live heartbeats with fetched history without losing either.
+ * @param current Current live beats
+ * @param history Older beats returned by the server
+ * @returns Beats sorted oldest first and deduplicated
+ */
+export function mergeHeartbeatHistory(current: unknown[], history: unknown[]): unknown[] {
+    const byKey = new Map<string, any>();
+    for (const beat of history ?? []) {
+        if (beat) {
+            byKey.set(beatKey(beat), beat);
+        }
+    }
+    for (const beat of current ?? []) {
+        if (beat) {
+            byKey.set(beatKey(beat), beat);
+        }
+    }
+
+    const merged = [...byKey.values()];
+    merged.sort((a, b) => {
+        const aTime = typeof a?.time === "string" ? a.time : "";
+        const bTime = typeof b?.time === "string" ? b.time : "";
+        if (aTime && bTime && aTime !== bTime) {
+            return aTime.localeCompare(bTime);
+        }
+        const aID = Number(a?.id);
+        const bID = Number(b?.id);
+        if (Number.isFinite(aID) && Number.isFinite(bID)) {
+            return aID - bID;
+        }
+        return 0;
+    });
+    return merged.slice(-MAX_HEARTBEATS);
 }
 
 /**
@@ -45,14 +103,16 @@ export interface HeartbeatHistoryRoot {
  *
  * The login payload only contains the latest beat per monitor. Every visible
  * tile or row asks for its own history; the shared claim set makes sure the
- * request is sent once. The caller is responsible for checking that there is
- * no explicit heartbeatList prop that should take precedence.
+ * request is sent once. Live beats received before a lazy row mounts are merged
+ * with the fetched history rather than causing the history request to be
+ * skipped. The caller is responsible for checking that there is no explicit
+ * heartbeatList prop that should take precedence.
  * @param root Root Vue state.
  * @param monitorId Monitor id.
  */
 export function requestHeartbeatHistory(root: HeartbeatHistoryRoot, monitorId: number): void {
     const beats = root.heartbeatList[monitorId];
-    if (Array.isArray(beats) && beats.length > 1) {
+    if (Array.isArray(beats) && beats.length >= HEARTBEAT_HISTORY_LIMIT) {
         return;
     }
     if (!claimHeartbeatHistory(root.heartbeatHistoryRequested, monitorId)) {
@@ -68,11 +128,9 @@ export function requestHeartbeatHistory(root: HeartbeatHistoryRoot, monitorId: n
     }
 
     socket.emit("getHeartbeatHistory", monitorId, (res) => {
-        if (res?.ok) {
+        if (res?.ok && Array.isArray(res.data)) {
             const current = root.heartbeatList[monitorId] ?? [];
-            if (current.length <= 1) {
-                root.heartbeatList[monitorId] = res.data;
-            }
+            root.heartbeatList[monitorId] = mergeHeartbeatHistory(current, res.data);
         } else {
             releaseHeartbeatHistory(root.heartbeatHistoryRequested, monitorId);
         }

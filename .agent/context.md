@@ -117,6 +117,9 @@ call them.
   the bulk toolbar offers Pause, Resume and Delete. All filter buttons use the
   same compact pill sizing, including the Tags dropdown. The table virtualizes
   each flat row, so group expand/collapse updates the visible list immediately.
+  Heartbeat history requests still run when a lazy row/drawer mounts after live
+  beats have accumulated; live beats are merged with the fetched history
+  instead of causing the history request to be skipped.
   The list icon on Monitors opens this page. The legacy Dashboard route is kept
   for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS

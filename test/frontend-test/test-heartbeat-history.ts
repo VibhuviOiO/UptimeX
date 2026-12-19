@@ -2,6 +2,8 @@ import { describe, test } from "node:test";
 import assert from "node:assert";
 import {
     claimHeartbeatHistory,
+    HEARTBEAT_HISTORY_LIMIT,
+    mergeHeartbeatHistory,
     releaseHeartbeatHistory,
     requestHeartbeatHistory,
     shouldRequestHistory,
@@ -42,15 +44,62 @@ describe("heartbeat history requests", () => {
 });
 
 describe("shouldRequestHistory()", () => {
-    test("requests when only the login beat is present", () => {
+    test("requests when the loaded list is shorter than the full history", () => {
         assert.strictEqual(shouldRequestHistory([{ id: 1 }]), true);
+        assert.strictEqual(shouldRequestHistory([{ id: 1 }, { id: 2 }]), true);
     });
 
-    test("does not request when the list is empty, missing or already loaded", () => {
+    test("does not request when the list is empty, missing or already full", () => {
         assert.strictEqual(shouldRequestHistory(undefined), false);
         assert.strictEqual(shouldRequestHistory(null), false);
         assert.strictEqual(shouldRequestHistory([]), false);
-        assert.strictEqual(shouldRequestHistory([{ id: 1 }, { id: 2 }]), false);
+        assert.strictEqual(
+            shouldRequestHistory(Array.from({ length: HEARTBEAT_HISTORY_LIMIT }, (_, id) => ({ id }))),
+            false
+        );
+    });
+});
+
+describe("mergeHeartbeatHistory()", () => {
+    test("keeps live beats and older history sorted together", () => {
+        const merged = mergeHeartbeatHistory(
+            [
+                { id: 8, time: "2026-01-01 00:08:00.000", status: 1 },
+                { id: 9, time: "2026-01-01 00:09:00.000", status: 0 },
+            ],
+            [
+                { id: 1, time: "2026-01-01 00:01:00.000", status: 1 },
+                { id: 2, time: "2026-01-01 00:02:00.000", status: 1 },
+            ]
+        );
+
+        assert.deepStrictEqual(
+            merged.map((beat: any) => beat.id),
+            [1, 2, 8, 9]
+        );
+    });
+
+    test("deduplicates the same beat in live data and history", () => {
+        const merged = mergeHeartbeatHistory(
+            [{ id: 3, time: "2026-01-01 00:03:00.000", status: 1 }],
+            [
+                { id: 2, time: "2026-01-01 00:02:00.000", status: 1 },
+                { id: 3, time: "2026-01-01 00:03:00.000", status: 1 },
+            ]
+        );
+
+        assert.deepStrictEqual(
+            merged.map((beat: any) => beat.id),
+            [2, 3]
+        );
+    });
+
+    test("does not keep more than the local heartbeat cap", () => {
+        const beats = Array.from({ length: 200 }, (_, id) => ({ id }));
+        const merged = mergeHeartbeatHistory(beats, []);
+
+        assert.strictEqual(merged.length, 150);
+        assert.strictEqual((merged[0] as any).id, 50);
     });
 });
 
@@ -85,17 +134,42 @@ describe("requestHeartbeatHistory()", () => {
         requestHeartbeatHistory(root, 5);
 
         assert.deepStrictEqual(requests, [{ event: "getHeartbeatHistory", monitorId: 5 }]);
-        assert.deepStrictEqual(root.heartbeatList[5], [{ id: 2 }, { id: 3 }]);
+        assert.deepStrictEqual(root.heartbeatList[5], [{ id: 1 }, { id: 2 }, { id: 3 }]);
     });
 
     test("does not request a history that is already loaded", () => {
         const { root, requests } = createRoot(() => {
             throw new Error("should not be called");
-        }, [{ id: 1 }, { id: 2 }]);
+        }, Array.from({ length: HEARTBEAT_HISTORY_LIMIT }, (_, id) => ({ id })));
 
         requestHeartbeatHistory(root, 5);
 
         assert.deepStrictEqual(requests, []);
+    });
+
+    test("merges older history into beats that arrived before the row mounted", () => {
+        const liveBeats = Array.from({ length: 7 }, (_, id) => ({
+            id: id + 101,
+            time: `2026-01-01 00:0${id}:00.000`,
+        }));
+        const { root } = createRoot(
+            (callback) =>
+                callback({
+                    ok: true,
+                    data: Array.from({ length: 100 }, (_, id) => ({
+                        id: id + 1,
+                        time: `2025-12-31 23:${String(id).padStart(2, "0")}:00.000`,
+                    })),
+                }),
+            liveBeats
+        );
+
+        requestHeartbeatHistory(root, 5);
+
+        assert.strictEqual(root.heartbeatList[5].length, 107);
+        assert.deepStrictEqual(root.heartbeatList[5].slice(-7).map((beat: any) => beat.id), [
+            101, 102, 103, 104, 105, 106, 107,
+        ]);
     });
 
     test("releases the claim so a failed request can be retried", () => {

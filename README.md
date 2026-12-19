@@ -31,7 +31,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   24h uptime, average ping and the full heartbeat bar, and open the same stats
   drawer as the honeycomb, while modified clicks still follow the detail-page
   link. The **checkbox** left of the Name column enables bulk
-  pause/resume/delete with group-to-service selection cascading.
+  pause/resume/delete with group-to-service selection cascading. Live beats
+  received before a lazy row mounts are merged with the fetched heartbeat
+  history, so the bar does not shrink to only recent live beats.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.
