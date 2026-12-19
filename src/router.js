@@ -206,12 +206,13 @@ const routes = [
                 component: List,
             },
             {
+                // Compatibility URL for the home page; "/" is canonical.
                 path: "/monitors",
                 component: Honeycomb,
             },
             {
                 path: "/honeycomb",
-                redirect: "/monitors",
+                redirect: "/",
             },
         ],
     },

@@ -118,7 +118,7 @@ test.describe("Monitor list actions", () => {
         await openDetails(page, "Group B");
         await page.getByRole("button", { name: "Delete" }).click();
         await confirmDialog(page);
-        await page.waitForURL(/\/monitors$/);
+        await page.waitForURL(/\/$/);
 
         const list = await openDashboard(page);
         await expect(list).not.toContainText("Group B");
@@ -133,7 +133,7 @@ test.describe("Monitor list actions", () => {
         await page.getByRole("button", { name: "Delete" }).click();
         await page.locator("#delete-children-checkbox").check();
         await confirmDialog(page);
-        await page.waitForURL(/\/monitors$/);
+        await page.waitForURL(/\/$/);
 
         await page.goto("./dashboard");
         // Nothing is left, so the list shows the empty state instead of rows

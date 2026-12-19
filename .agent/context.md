@@ -58,7 +58,8 @@ call them.
 ## Product state
 
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
-- The `/monitors` route is the default home and is titled **Monitors**. It
+- The `/` route is the default home and is titled **Monitors**; `/monitors`
+  remains as a compatibility URL for the same page. It
   renders every service on one honeycomb-style board. Group membership is shown only by the colour of each
   tile; there are no group headings or group cards. The board chooses its
   column count and tile size against both the available width and height;
@@ -91,7 +92,7 @@ call them.
   the same side padding as the navbar. Its status filter chips are also the
   service KPI list, so they count the 55 service tiles rather than group
   containers; they sit beside the multi-select group filter. The navbar has a
-  Home icon and the brand logo both returning to `/monitors`; Events is not a
+  Home icon and the brand logo both returning to `/`; Events is not a
   navbar item because the alerts bell's "View all events" opens the global
   events drawer. Status Pages is in the profile menu before Maintenance, not
   the top navbar. The list icon sits to the left of the Monitors title. The
@@ -100,7 +101,7 @@ call them.
   automation; it no longer lays out a monitor-list sidebar. The hidden
   `/dashboard` page renders the legacy monitor list full-width for automation,
   while monitor detail/edit pages use the full content width. `/honeycomb`
-  redirects to `/monitors`. The navbar bell sits
+  redirects to `/`. The navbar bell sits
   beside the profile menu and shows the current down-service count (matching
   the favicon and Down filter, with paused and group containers excluded)
   plus a recent-alerts dropdown that can open the full events drawer, not

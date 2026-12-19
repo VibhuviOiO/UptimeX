@@ -92,6 +92,8 @@ describe("DashboardProgress", () => {
     test("marks the dashboard route with a small step only once", () => {
         const progress = new DashboardProgress();
 
+        assert.strictEqual(progress.routeProgress("/", 0), ROUTE_PROGRESS);
+        assert.strictEqual(progress.routeProgress("/", ROUTE_PROGRESS), ROUTE_PROGRESS);
         assert.strictEqual(progress.routeProgress("/monitors", 0), ROUTE_PROGRESS);
         assert.strictEqual(progress.routeProgress("/monitors", ROUTE_PROGRESS), ROUTE_PROGRESS);
         assert.strictEqual(progress.routeProgress("/dashboard", 0), ROUTE_PROGRESS);

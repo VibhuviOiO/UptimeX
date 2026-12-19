@@ -29,10 +29,10 @@ test.describe("Monitors view", () => {
         await expect(page.getByText("No monitors found.")).toBeVisible();
     });
 
-    test("uses the Monitors view as the default home page", async ({ page }) => {
+    test("uses the Monitors view as the root home page", async ({ page }) => {
         await page.goto("./");
         await login(page);
-        await expect(page).toHaveURL(/\/monitors$/);
+        await expect(page).toHaveURL(/\/$/);
         await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
     });
 });

@@ -1,20 +1,28 @@
 <template>
     <div>
         <StatusPage v-if="statusPageSlug" :override-slug="statusPageSlug" />
+        <Layout v-else-if="showHome">
+            <Honeycomb />
+        </Layout>
     </div>
 </template>
 
 <script>
 import axios from "axios";
+import Layout from "../layouts/Layout.vue";
+import Honeycomb from "./Honeycomb.vue";
 import StatusPage from "./StatusPage.vue";
 
 export default {
     components: {
+        Layout,
+        Honeycomb,
         StatusPage,
     },
     data() {
         return {
             statusPageSlug: null,
+            showHome: false,
         };
     },
     async mounted() {
@@ -35,13 +43,12 @@ export default {
                 if (entryPage?.startsWith("statusPage-")) {
                     this.$router.push("/status/" + entryPage.replace("statusPage-", ""));
                 } else {
-                    // should the old setting style still exist here?
-                    this.$router.push("/monitors");
+                    this.showHome = true;
                 }
             } else if (res.type === "setup-database") {
                 this.$router.push("/setup-database");
             } else {
-                this.$router.push("/monitors");
+                this.showHome = true;
             }
         } catch (e) {
             alert("Cannot connect to the backend server. Did you start the backend server? (npm run start-server-dev)");

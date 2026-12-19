@@ -26,7 +26,7 @@ export default {
     },
     data() {
         return {
-            backgroundPath: "/monitors",
+            backgroundPath: "/",
         };
     },
     computed: {
@@ -48,8 +48,9 @@ export default {
         },
     },
     created() {
-        if (this.$route.query.from === "/list") {
-            this.backgroundPath = "/list";
+        const from = this.$route.query.from;
+        if (from === "/list" || from === "/monitors") {
+            this.backgroundPath = from;
         }
     },
     methods: {

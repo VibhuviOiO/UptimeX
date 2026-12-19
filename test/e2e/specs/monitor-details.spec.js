@@ -72,7 +72,7 @@ test.describe("Monitor details", () => {
 
         await page.getByRole("button", { name: "Delete" }).click();
         await confirmDialog(page);
-        await page.waitForURL(/\/monitors$/);
+        await page.waitForURL(/\/$/);
 
         await page.goto("./dashboard");
         const list = page.getByTestId("monitor-list");

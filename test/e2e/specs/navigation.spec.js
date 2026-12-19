@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("Navigation", () => {
-    test("Home icon and brand both return to Monitors and Events is not a nav item", async ({ page }) => {
+    test("Home icon and brand both return to Home and Events is not a nav item", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
 
@@ -17,12 +17,12 @@ test.describe("Navigation", () => {
         await page.goto("./list");
         await page.getByTestId("monitor-list-page").waitFor();
         await page.getByTestId("nav-home").click();
-        await expect(page).toHaveURL(/\/monitors$/);
+        await expect(page).toHaveURL(/\/$/);
 
         await page.goto("./list");
         await page.getByTestId("monitor-list-page").waitFor();
         await page.locator("header .title").click();
-        await expect(page).toHaveURL(/\/monitors$/);
+        await expect(page).toHaveURL(/\/$/);
     });
 
     test("Profile menu lists Status Pages before Maintenance and opens its slider", async ({ page }) => {

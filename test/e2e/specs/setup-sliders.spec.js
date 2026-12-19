@@ -142,7 +142,7 @@ test.describe("Setup and settings sliders", () => {
         await expect(dialog).toBeHidden();
 
         await settingsSlider.locator(".form-slider-close").click();
-        await expect(page).toHaveURL(/\/monitors$/);
+        await expect(page).toHaveURL(/\/$/);
     });
 
     test("About shows version 1.0.0 and keeps upstream attribution", async ({ page }) => {

@@ -14,7 +14,7 @@ Product page: [vibhuvioio.com/uptimex](https://vibhuvioio.com/uptimex/)
 
 ## What is different
 
-- **Monitors home** — the default `/monitors` page shows a live hex map of every service on one board, with group
+- **Monitors home** — the default `/` page (also served at `/monitors`) shows a live hex map of every service on one board, with group
   membership shown by colour, fitted to the screen and filterable by search, multiple
   groups and status. The alerts bell opens the full alert-history drawer; clicking
   a tile opens a full stats drawer with monitor details, actions, dense range-selectable

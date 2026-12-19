@@ -763,7 +763,7 @@ export default {
             this.$root.deleteMonitor(this.monitor.id, this.deleteChildrenMonitors, (res) => {
                 this.$root.toastRes(res);
                 if (res.ok) {
-                    this.$router.push("/monitors");
+                    this.$router.push("/");
                 }
             });
         },

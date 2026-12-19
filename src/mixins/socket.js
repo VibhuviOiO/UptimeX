@@ -18,7 +18,6 @@ let disconnectTimeout;
 const noSocketIOPages = [
     /^\/status-page$/, //  /status-page
     /^\/status/, // /status**
-    /^\/$/, //  /
 ];
 
 const favicon = new Favico({

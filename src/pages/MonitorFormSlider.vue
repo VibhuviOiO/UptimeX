@@ -31,7 +31,8 @@ export default {
             return this.$route.query.from === "/list" ? "List" : "Honeycomb";
         },
         backgroundPath() {
-            return this.$route.query.from === "/list" ? "/list" : "/monitors";
+            const from = this.$route.query.from;
+            return from === "/list" || from === "/monitors" ? from : "/";
         },
     },
     methods: {

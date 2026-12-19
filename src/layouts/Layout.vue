@@ -15,7 +15,7 @@
         <!-- Desktop header -->
         <header v-if="!$root.isMobile" class="d-flex flex-wrap justify-content-center py-3 mb-3 border-bottom">
             <router-link
-                to="/monitors"
+                to="/"
                 class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-dark text-decoration-none"
             >
                 <object class="bi me-2 ms-4" width="40" height="40" data="/icon.svg" />
@@ -35,7 +35,7 @@
             <ul class="nav nav-pills">
                 <li class="nav-item me-2">
                     <router-link
-                        to="/monitors"
+                        to="/"
                         class="nav-link"
                         :title="$t('Home')"
                         :aria-label="$t('Home')"
@@ -143,7 +143,7 @@
 
         <!-- Mobile header -->
         <header v-else class="d-flex align-items-center justify-content-between pt-2 pb-2 mb-3 px-3">
-            <router-link to="/monitors" class="d-flex align-items-center text-dark text-decoration-none">
+            <router-link to="/" class="d-flex align-items-center text-dark text-decoration-none">
                 <object class="bi" width="40" height="40" data="/icon.svg" />
                 <span class="fs-4 title ms-2">{{ $root.appName }}</span>
             </router-link>
@@ -153,14 +153,17 @@
         </header>
 
         <main>
-            <router-view v-if="$root.loggedIn" />
+            <template v-if="$root.loggedIn">
+                <slot v-if="$slots.default" />
+                <router-view v-else />
+            </template>
             <Login v-if="!$root.loggedIn && $root.allowLoginDialog" />
         </main>
 
         <!-- Mobile Only -->
         <div v-if="$root.isMobile" style="width: 100%; height: calc(60px + env(safe-area-inset-bottom))" />
         <nav v-if="$root.isMobile && $root.loggedIn" class="bottom-nav">
-            <router-link to="/monitors" class="nav-link">
+            <router-link to="/" class="nav-link">
                 <div><HoneycombIcon /></div>
                 {{ $t("MonitorsView") }}
             </router-link>
