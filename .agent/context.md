@@ -57,8 +57,10 @@ call them.
 - The `/honeycomb` route is titled **Monitors** and renders every service on
   one honeycomb board. Group membership is shown only by the colour of each
   tile; there are no group headings or group cards. The board chooses its
-  column count and tile size against both the available width and height. It
-  keeps search, group/status filters and light/dark themes. Hovering a tile
+  column count and tile size against both the available width and height;
+  partial rows reserve invisible slots so the half-tile row offset never
+  collides with the row above. It keeps search, group/status filters and
+  light/dark themes. Hovering a tile
   opens a white tooltip with the group, status, 24h uptime and average ping.
   Its toggle sits at the right edge of the Add New Monitor row in the
   Dashboard sidebar; the Monitors header has a list icon back to the

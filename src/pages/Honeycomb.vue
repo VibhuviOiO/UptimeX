@@ -82,13 +82,18 @@
 
             <div v-else class="honeycomb-board" :style="boardStyle">
                 <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="hex-row">
-                    <HoneycombTile
-                        v-for="tile in row"
-                        :key="tile.monitor.id"
-                        :monitor="tile.monitor"
-                        :group-color="tile.groupColor"
-                        :compact="layout.cellWidth < 150"
-                    />
+                    <template
+                        v-for="(tile, tileIndex) in row"
+                        :key="tile ? tile.monitor.id : 'gap-' + rowIndex + '-' + tileIndex"
+                    >
+                        <span v-if="!tile" class="hex-slot" aria-hidden="true"></span>
+                        <HoneycombTile
+                            v-else
+                            :monitor="tile.monitor"
+                            :group-color="tile.groupColor"
+                            :compact="layout.cellWidth < 150"
+                        />
+                    </template>
                 </div>
             </div>
         </div>
@@ -97,7 +102,11 @@
 
 <script>
 import HoneycombTile from "../components/HoneycombTile.vue";
-import { computeHoneycombFitLayout, splitIntoHoneycombRows } from "../honeycomb-layout";
+import {
+    computeHoneycombFitLayout,
+    padHoneycombRows,
+    splitIntoHoneycombRows,
+} from "../honeycomb-layout";
 import { buildHoneycombClusters } from "../honeycomb-groups";
 import { getHoneycombStatus } from "../honeycomb-model";
 
@@ -227,7 +236,10 @@ export default {
             );
         },
         rows() {
-            return splitIntoHoneycombRows(this.tiles, this.layout.columns);
+            return padHoneycombRows(
+                splitIntoHoneycombRows(this.tiles, this.layout.columns),
+                this.layout.columns
+            );
         },
         boardStyle() {
             return {
@@ -457,6 +469,13 @@ export default {
 
 .hex-row + .hex-row {
     margin-top: calc(var(--hex-h) * -0.25 + var(--hex-gap));
+}
+
+.hex-slot {
+    flex: 0 0 var(--hex-w);
+    width: var(--hex-w);
+    height: var(--hex-h);
+    pointer-events: none;
 }
 
 .honeycomb-state {

@@ -185,3 +185,32 @@ export function splitIntoHoneycombRows<T>(items: T[], columns: number): T[][] {
 
     return rows;
 }
+
+/**
+ * Pad partial rows with empty slots so every row keeps its honeycomb offset.
+ *
+ * Centering a short final row by its visible tile count can align it with the
+ * row above instead of half a tile across. Padding the row symmetrically to
+ * its nominal wide/narrow capacity keeps the hexagonal tessellation intact
+ * while the empty slots stay invisible.
+ * @param rows Rows produced by {@link splitIntoHoneycombRows}
+ * @param columns Number of tiles in a wide row
+ * @returns Rows padded with null slots
+ */
+export function padHoneycombRows<T>(rows: T[][], columns: number): Array<Array<T | null>> {
+    const wide = Math.max(1, Math.floor(columns));
+    const narrow = Math.max(1, wide - 1);
+    return rows.map((row, index) => {
+        const capacity = index % 2 === 0 ? wide : narrow;
+        const missing = Math.max(0, capacity - row.length);
+        if (missing === 0) {
+            return row;
+        }
+        const left = Math.floor(missing / 2);
+        return [
+            ...Array.from({ length: left }, () => null),
+            ...row,
+            ...Array.from({ length: missing - left }, () => null),
+        ];
+    });
+}

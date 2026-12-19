@@ -4,6 +4,7 @@ import {
     computeHoneycombFitLayout,
     computeHoneycombLayout,
     getHoneycombRowCount,
+    padHoneycombRows,
     splitIntoHoneycombRows,
 } from "../../src/honeycomb-layout";
 
@@ -98,6 +99,59 @@ describe("getHoneycombRowCount()", () => {
                 );
             }
         }
+    });
+});
+
+describe("padHoneycombRows()", () => {
+    test("pads a partial wide row so it keeps the half-tile offset", () => {
+        const itemCount = 55;
+        const columns = 12;
+        const rows = padHoneycombRows(
+            splitIntoHoneycombRows(
+                Array.from({ length: itemCount }, (_, index) => index),
+                columns
+            ),
+            columns
+        );
+
+        assert.deepStrictEqual(
+            rows.map((row) => row.length),
+            [12, 11, 12, 11, 12]
+        );
+        assert.deepStrictEqual(rows[4], [
+            null,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            null,
+            null,
+        ]);
+    });
+
+    test("pads a partial narrow row symmetrically", () => {
+        const columns = 12;
+        const rows = padHoneycombRows(
+            splitIntoHoneycombRows(
+                Array.from({ length: 13 }, (_, index) => index),
+                columns
+            ),
+            columns
+        );
+
+        assert.deepStrictEqual(rows[1], [null, null, null, null, null, 12, null, null, null, null, null]);
+    });
+
+    test("leaves full rows untouched", () => {
+        const items = Array.from({ length: 12 }, (_, index) => index);
+        const rows = splitIntoHoneycombRows(items, 12);
+
+        assert.deepStrictEqual(padHoneycombRows(rows, 12), rows);
     });
 });
 
