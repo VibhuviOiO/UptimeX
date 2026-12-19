@@ -140,7 +140,10 @@ call them.
   page behind it. Status Pages management, Add Status Page and Edit Status Page
   open in the same slider over the current Monitors or List page; the status
   page editor is embedded in the slider with its own edit sidebar and preview.
-  Existing edit/clone monitor routes remain full pages. Create Group, Set Up
+  The editor never replaces the app's global heartbeat list with the
+  status-page-only public heartbeat snapshot, so other monitors keep their
+  history while it is open. Existing edit/clone monitor routes remain full
+  pages. Create Group, Set Up
   Notification, Set Up Proxy, Set Up
   Docker Host and Add Remote Browser use right-side Bootstrap modal sliders
   (`modal-slider`) from their existing triggers, including nested over the

@@ -1113,6 +1113,13 @@ export default {
          * @returns {void}
          */
         updateHeartbeatList() {
+            // The admin editor shares the authenticated app socket with the page
+            // behind the slider. Never replace that global heartbeat list with the
+            // status-page-only REST payload while editing.
+            if (this.editMode || this.embedded || this.$route.query.edit || this.$route.query.edit === null) {
+                return;
+            }
+
             // If editMode, it will use the data from websocket.
             if (!this.editMode) {
                 axios.get("/api/status-page/heartbeat/" + this.slug).then((res) => {
