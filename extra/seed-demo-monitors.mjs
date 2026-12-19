@@ -69,6 +69,44 @@ const monitorDefaults = {
     config: {},
 };
 
+const pingDefaults = {
+    type: "ping",
+    hostname: "127.0.0.1",
+    timeout: 10,
+    ping_count: 3,
+    ping_numeric: true,
+    packetSize: 56,
+    ping_per_request_timeout: 2,
+    interval: 60,
+};
+
+const localPingMonitors = Array.from({ length: 25 }, (_, index) => ({
+    ...pingDefaults,
+    name: `Ping Local ${String(index + 1).padStart(2, "0")}`,
+}));
+
+const publicWebsiteMonitors = [
+    { name: "HTTPS Google", url: "https://www.google.com" },
+    { name: "HTTPS Wikipedia", url: "https://www.wikipedia.org" },
+    { name: "HTTPS Microsoft", url: "https://www.microsoft.com" },
+    { name: "HTTPS Apple", url: "https://www.apple.com" },
+    { name: "HTTPS Mozilla", url: "https://www.mozilla.org" },
+    { name: "HTTPS Python", url: "https://www.python.org" },
+    { name: "HTTPS Node.js", url: "https://nodejs.org" },
+    { name: "HTTPS Docker", url: "https://www.docker.com" },
+    { name: "HTTPS Vercel", url: "https://vercel.com" },
+    { name: "HTTPS Netlify", url: "https://www.netlify.com" },
+    { name: "HTTPS BBC", url: "https://www.bbc.com" },
+    { name: "HTTPS Kubernetes", url: "https://kubernetes.io" },
+    { name: "HTTPS React", url: "https://react.dev" },
+    { name: "HTTPS Vue.js", url: "https://vuejs.org" },
+    { name: "HTTPS PostgreSQL", url: "https://www.postgresql.org" },
+].map((site) => ({
+    ...site,
+    type: "http",
+    interval: 60,
+}));
+
 const demoGroups = [
     {
         name: "Local test targets",
@@ -103,6 +141,7 @@ const demoGroups = [
                 type: "redis",
                 databaseConnectionString: "redis://127.0.0.1:6379",
             },
+            ...localPingMonitors,
         ],
     },
     {
@@ -188,6 +227,7 @@ const demoGroups = [
                 url: "https://github.com",
                 interval: 60,
             },
+            ...publicWebsiteMonitors,
         ],
     },
 ];

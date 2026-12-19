@@ -9,7 +9,7 @@
                     </router-link>
                     <router-link
                         to="/honeycomb"
-                        class="btn btn-outline-primary icon-button ms-auto"
+                        class="btn icon-button honeycomb-toggle ms-auto"
                         :title="$t('Honeycomb')"
                         :aria-label="$t('Honeycomb')"
                         data-testid="honeycomb-open-button"
@@ -49,7 +49,22 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+@import "../assets/vars.scss";
+
 .container-fluid {
     width: 98%;
+}
+
+.honeycomb-toggle {
+    color: $primary;
+    background-color: transparent;
+    border: 0;
+    border-radius: 12px;
+
+    &:hover,
+    &:focus-visible {
+        color: $primary;
+        background-color: rgba($primary, 0.12);
+    }
 }
 </style>

@@ -3,7 +3,6 @@
         <div class="honeycomb-header">
             <div class="honeycomb-heading">
                 <h1 class="honeycomb-title">{{ $t("Honeycomb") }}</h1>
-                <p class="honeycomb-subtitle">{{ $t("HoneycombSubtitle") }}</p>
             </div>
 
             <div class="honeycomb-controls">
@@ -325,17 +324,10 @@ export default {
 }
 
 .honeycomb-title {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: clamp(1.4rem, 2vw, 1.9rem);
     font-weight: 700;
     letter-spacing: -0.02em;
-}
-
-.honeycomb-subtitle {
-    margin: 0;
-    max-width: 62ch;
-    color: var(--hc-page-muted);
-    font-size: 0.92rem;
 }
 
 .honeycomb-controls {

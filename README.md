@@ -94,7 +94,8 @@ The seed creates four groups: **Local test targets**, **Port checks**,
 **Network checks** and **Public websites**. It covers HTTP, HTTP keyword, JSON
 query, HTTPS, TCP port, Redis, ping, DNS and public HTTPS domain monitors.
 Re-running the seed skips existing names and resumes demo groups that were
-paused. Stop the targets with:
+paused. For scale testing it adds 25 ping checks to **Local test targets** and
+15 public HTTPS websites to **Public websites**. Stop the targets with:
 
 ```bash
 npm run test-targets:down
