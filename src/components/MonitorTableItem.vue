@@ -13,6 +13,16 @@
             @click="handleRowClick"
         >
             <div class="table-cell name-cell" :style="depthPadding">
+                <input
+                    v-if="isSelectMode"
+                    class="form-check-input table-select-input"
+                    type="checkbox"
+                    :data-testid="'monitor-select-' + monitor.id"
+                    :aria-label="$t('Check/Uncheck')"
+                    :checked="isGroup ? isGroupSelected(monitor) : isSelected(monitor.id)"
+                    :indeterminate.prop="isGroup && isGroupIndeterminate(monitor)"
+                    @click.stop="toggleRowSelection"
+                />
                 <span
                     v-if="hasChildren"
                     class="table-collapse"
@@ -68,6 +78,13 @@
                 :key="item.id"
                 :monitor="item"
                 :children-by-parent="childrenByParent"
+                :isSelectMode="isSelectMode"
+                :isSelected="isSelected"
+                :select="select"
+                :deselect="deselect"
+                :isGroupSelected="isGroupSelected"
+                :isGroupIndeterminate="isGroupIndeterminate"
+                :toggleGroupSelection="toggleGroupSelection"
                 :depth="depth + 1"
                 :filter-func="filterFunc"
                 :sort-func="sortFunc"
@@ -124,6 +141,41 @@ export default {
         useDrawer: {
             type: Boolean,
             default: false,
+        },
+        /** If the user is in select mode */
+        isSelectMode: {
+            type: Boolean,
+            default: false,
+        },
+        /** Callback to determine if monitor is selected */
+        isSelected: {
+            type: Function,
+            default: () => {},
+        },
+        /** Callback fired when monitor is selected */
+        select: {
+            type: Function,
+            default: () => {},
+        },
+        /** Callback fired when monitor is deselected */
+        deselect: {
+            type: Function,
+            default: () => {},
+        },
+        /** Callback to determine if all services below a group are selected */
+        isGroupSelected: {
+            type: Function,
+            default: () => false,
+        },
+        /** Callback to determine if some services below a group are selected */
+        isGroupIndeterminate: {
+            type: Function,
+            default: () => false,
+        },
+        /** Callback to toggle all services below a group */
+        toggleGroupSelection: {
+            type: Function,
+            default: () => {},
         },
     },
     emits: ["monitor-select"],
@@ -219,6 +271,28 @@ export default {
         monitorURL(id) {
             return getMonitorRelativeURL(id);
         },
+        /**
+         * Toggle selection for this monitor.
+         * @returns {void}
+         */
+        toggleSelection() {
+            if (this.isSelected(this.monitor.id)) {
+                this.deselect(this.monitor.id);
+            } else {
+                this.select(this.monitor.id);
+            }
+        },
+        /**
+         * Toggle this row: services select themselves; groups cascade to services.
+         * @returns {void}
+         */
+        toggleRowSelection() {
+            if (this.isGroup) {
+                this.toggleGroupSelection(this.monitor);
+            } else {
+                this.toggleSelection();
+            }
+        },
     },
 };
 </script>
@@ -307,6 +381,12 @@ export default {
     align-items: center;
     gap: 8px;
     padding-right: 12px;
+}
+
+.table-select-input {
+    flex: 0 0 auto;
+    margin: 0;
+    cursor: pointer;
 }
 
 .name-content {

@@ -29,7 +29,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   same header and search/group/status/tag filter bar as the honeycomb, with the
   table view as its only content on desktop (cards on mobile). Rows show status,
   24h uptime, average ping and heartbeats and open the same stats drawer as the
-  honeycomb, while modified clicks still follow the detail-page link.
+  honeycomb, while modified clicks still follow the detail-page link. **Select**
+  in the shared header enables bulk pause/resume/delete with group-to-service
+  selection cascading.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.

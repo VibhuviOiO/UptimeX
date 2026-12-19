@@ -17,8 +17,9 @@
                     type="checkbox"
                     :data-testid="'monitor-select-' + monitor.id"
                     :aria-label="$t('Check/Uncheck')"
-                    :checked="isSelected(monitor.id)"
-                    @click.stop="toggleSelection"
+                    :checked="useServiceGroupSelection ? isGroupSelected(monitor) : isSelected(monitor.id)"
+                    :indeterminate.prop="useServiceGroupSelection && isGroupIndeterminate(monitor)"
+                    @click.stop="toggleRowSelection"
                 />
             </div>
 
@@ -86,6 +87,10 @@
                     :isSelected="isSelected"
                     :select="select"
                     :deselect="deselect"
+                    :isGroupSelected="isGroupSelected"
+                    :isGroupIndeterminate="isGroupIndeterminate"
+                    :toggleGroupSelection="toggleGroupSelection"
+                    :serviceGroupSelection="serviceGroupSelection"
                     :depth="depth + 1"
                     :filter-func="filterFunc"
                     :sort-func="sortFunc"
@@ -161,6 +166,26 @@ export default {
             type: Boolean,
             default: false,
         },
+        /** Treat group selection as selecting all descendant services */
+        serviceGroupSelection: {
+            type: Boolean,
+            default: false,
+        },
+        /** Callback to determine if all services below a group are selected */
+        isGroupSelected: {
+            type: Function,
+            default: () => false,
+        },
+        /** Callback to determine if some services below a group are selected */
+        isGroupIndeterminate: {
+            type: Function,
+            default: () => false,
+        },
+        /** Callback to toggle all services below a group */
+        toggleGroupSelection: {
+            type: Function,
+            default: () => {},
+        },
     },
     emits: ["monitor-select"],
     data() {
@@ -182,6 +207,9 @@ export default {
         },
         hasChildren() {
             return this.sortedChildMonitorList.length > 0;
+        },
+        useServiceGroupSelection() {
+            return this.serviceGroupSelection && this.monitor.type === "group";
         },
         depthMargin() {
             return {
@@ -393,6 +421,17 @@ export default {
                 this.deselect(this.monitor.id);
             } else {
                 this.select(this.monitor.id);
+            }
+        },
+        /**
+         * Toggle this row: services select themselves; groups can cascade.
+         * @returns {void}
+         */
+        toggleRowSelection() {
+            if (this.useServiceGroupSelection) {
+                this.toggleGroupSelection(this.monitor);
+            } else {
+                this.toggleSelection();
             }
         },
     },

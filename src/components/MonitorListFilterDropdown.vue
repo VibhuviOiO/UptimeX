@@ -148,4 +148,38 @@ export default {
 .filter-active {
     color: $highlight;
 }
+
+.monitors-tags-filter .filter-dropdown-status {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border: 1px solid var(--hc-page-border);
+    border-radius: 999px;
+    background: var(--hc-page-chip);
+    box-shadow: none;
+    color: var(--hc-page-text);
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.2;
+
+    > div,
+    > span,
+    .px-1 {
+        padding: 0 !important;
+    }
+
+    > span {
+        margin-left: 2px;
+    }
+
+    &.active {
+        border-color: #60a5fa;
+        background: rgba(96, 165, 250, 0.12);
+    }
+
+    .dark & {
+        color: var(--hc-page-text);
+    }
+}
 </style>

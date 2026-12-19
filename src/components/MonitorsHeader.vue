@@ -30,6 +30,18 @@
                 </label>
 
                 <button
+                    v-if="showSelect"
+                    type="button"
+                    class="btn btn-normal select-button"
+                    :class="{ active: selectMode }"
+                    :aria-pressed="selectMode"
+                    data-testid="monitors-select-button"
+                    @click="$emit('toggle-select')"
+                >
+                    {{ selectMode ? $t("Cancel") : $t("Select") }}
+                </button>
+
+                <button
                     type="button"
                     class="btn btn-normal import-button"
                     data-testid="honeycomb-bulk-import-button"
@@ -124,6 +136,7 @@
             </div>
 
             <MonitorListFilterDropdown
+                class="monitors-tags-filter"
                 test-id="honeycomb-tag-filter"
                 :filterActive="selectedTags.length > 0"
                 @open-menu="loadTags"
@@ -242,6 +255,16 @@ export default {
             type: String,
             default: "",
         },
+        /** Show the list selection toggle */
+        showSelect: {
+            type: Boolean,
+            default: false,
+        },
+        /** Current list selection mode */
+        selectMode: {
+            type: Boolean,
+            default: false,
+        },
     },
     emits: [
         "update:search-text",
@@ -249,6 +272,7 @@ export default {
         "update:selected-tags",
         "update:selected-status",
         "open-import",
+        "toggle-select",
     ],
     data() {
         return {
@@ -432,6 +456,11 @@ export default {
 .add-button {
     white-space: nowrap;
     font-size: 0.9rem;
+}
+
+.select-button.active {
+    border-color: #60a5fa;
+    background: rgba(96, 165, 250, 0.12);
 }
 
 .honeycomb-filter-bar {

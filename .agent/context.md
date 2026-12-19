@@ -111,7 +111,10 @@ call them.
   sync. Groups keep their collapse chevrons; rows show status, 24h uptime,
   average ping and heartbeats and open the same stats drawer as the honeycomb
   (modified clicks still open the detail page). Clicking a group row opens its
-  drawer; the chevron is the collapse control.
+  drawer; the chevron is the collapse control. The shared header's **Select**
+  button enters bulk selection; group checkboxes cascade to their services and
+  the bulk toolbar offers Pause, Resume and Delete. All filter buttons use the
+  same compact pill sizing, including the Tags dropdown.
   The list icon on Monitors opens this page. The legacy Dashboard route is kept
   for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS

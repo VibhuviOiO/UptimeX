@@ -105,6 +105,62 @@
                 </span>
             </div>
         </div>
+        <div
+            v-if="hideHeader && selectMode && selectedMonitorCount > 0"
+            class="selection-row list-selection-row"
+        >
+            <button class="btn btn-outline-normal" @click="cancelSelectMode">
+                {{ $t("Cancel") }}
+            </button>
+            <div class="actions-wrapper">
+                <div class="dropdown">
+                    <button
+                        class="btn btn-outline-normal dropdown-toggle"
+                        type="button"
+                        data-testid="bulk-actions"
+                        data-bs-toggle="dropdown"
+                        :aria-label="$t('Actions')"
+                        :disabled="bulkActionInProgress"
+                        aria-expanded="false"
+                    >
+                        {{ $t("Actions") }}
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="#" data-testid="bulk-pause" @click.prevent="pauseDialog">
+                                <font-awesome-icon icon="pause" class="me-2" />
+                                {{ $t("Pause") }}
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                class="dropdown-item"
+                                href="#"
+                                data-testid="bulk-resume"
+                                @click.prevent="resumeSelected"
+                            >
+                                <font-awesome-icon icon="play" class="me-2" />
+                                {{ $t("Resume") }}
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                class="dropdown-item text-danger"
+                                data-testid="bulk-delete"
+                                href="#"
+                                @click.prevent="$refs.confirmDelete.show()"
+                            >
+                                <font-awesome-icon icon="trash" class="me-2" />
+                                {{ $t("Delete") }}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <span class="selected-count">
+                {{ $t("selectedMonitorCountMsg", selectedMonitorCount) }}
+            </span>
+        </div>
         <div v-if="showTable" class="monitor-table-header" data-testid="monitor-table-header">
             <span>{{ $t("Name") }}</span>
             <span>{{ $t("Status") }}</span>
@@ -136,6 +192,13 @@
                     :ref="(el) => setRowRef(el, item.id)"
                     :monitor="item"
                     :children-by-parent="childrenByParent"
+                    :isSelectMode="selectMode"
+                    :isSelected="isSelected"
+                    :select="select"
+                    :deselect="deselect"
+                    :isGroupSelected="isGroupFullySelected"
+                    :isGroupIndeterminate="isGroupPartiallySelected"
+                    :toggleGroupSelection="toggleGroupSelection"
                     :filter-func="filterFunc"
                     :sort-func="sortFunc"
                     :use-drawer="useDrawer"
@@ -153,6 +216,10 @@
                     :isSelected="isSelected"
                     :select="select"
                     :deselect="deselect"
+                    :isGroupSelected="isGroupFullySelected"
+                    :isGroupIndeterminate="isGroupPartiallySelected"
+                    :toggleGroupSelection="toggleGroupSelection"
+                    :serviceGroupSelection="hideHeader"
                     :filter-func="filterFunc"
                     :sort-func="sortFunc"
                     :use-drawer="useDrawer"
@@ -223,8 +290,13 @@ export default {
             type: Boolean,
             default: false,
         },
+        /** Optional selection-mode state controlled by a page header */
+        externalSelectMode: {
+            type: Boolean,
+            default: null,
+        },
     },
-    emits: ["monitor-select"],
+    emits: ["monitor-select", "selection-mode-change"],
     data() {
         return {
             searchText: "",
@@ -337,7 +409,7 @@ export default {
             let listHeaderHeight = this.hideHeader ? 0 : 58 + 10;
 
             // Only add extra height when selection row is visible
-            if (!this.hideHeader && this.selectMode && this.selectedMonitorCount > 0) {
+            if (this.selectMode && this.selectedMonitorCount > 0) {
                 listHeaderHeight += 42;
             }
             if (this.showTable) {
@@ -444,9 +516,19 @@ export default {
                 this.selectedMonitors = {};
 
                 if (this.selectAll) {
-                    this.sortedMonitorList.forEach((item) => {
-                        this.selectedMonitors[item.id] = true;
-                    });
+                    if (this.hideHeader) {
+                        // The page-level list header selects services, not the
+                        // group containers around them.
+                        for (const monitor of Object.values(this.$root.monitorList)) {
+                            if (monitor.type !== "group" && this.filterFunc(monitor)) {
+                                this.selectedMonitors[monitor.id] = true;
+                            }
+                        }
+                    } else {
+                        this.sortedMonitorList.forEach((item) => {
+                            this.selectedMonitors[item.id] = true;
+                        });
+                    }
                 } else {
                     // Exit select mode when unchecking "select all"
                     this.selectMode = false;
@@ -460,6 +542,19 @@ export default {
                 this.selectAll = false;
                 this.selectedMonitors = {};
             }
+            this.$emit("selection-mode-change", this.selectMode);
+        },
+        externalSelectMode: {
+            immediate: true,
+            handler(value) {
+                if (value == null || value === this.selectMode) {
+                    return;
+                }
+                this.selectMode = value;
+                if (value) {
+                    this.selectAll = true;
+                }
+            },
         },
     },
     created() {
@@ -626,6 +721,62 @@ export default {
          */
         isSelected(id) {
             return id in this.selectedMonitors;
+        },
+        /**
+         * Get the matching service monitors below a group.
+         * @param {object} monitor Group monitor
+         * @returns {Array} Descendant service monitors
+         */
+        selectableGroupServices(monitor) {
+            const result = [];
+            const visit = (groupID) => {
+                for (const child of this.childrenByParent.get(groupID) ?? []) {
+                    if (child.type === "group") {
+                        visit(child.id);
+                    } else if (this.filterFunc(child)) {
+                        result.push(child);
+                    }
+                }
+            };
+            visit(monitor.id);
+            return result;
+        },
+        /**
+         * Whether every visible service below a group is selected.
+         * @param {object} monitor Group monitor
+         * @returns {boolean} All services selected
+         */
+        isGroupFullySelected(monitor) {
+            const services = this.selectableGroupServices(monitor);
+            return services.length > 0 && services.every((service) => this.isSelected(service.id));
+        },
+        /**
+         * Whether some but not all visible services below a group are selected.
+         * @param {object} monitor Group monitor
+         * @returns {boolean} Partially selected
+         */
+        isGroupPartiallySelected(monitor) {
+            const services = this.selectableGroupServices(monitor);
+            return (
+                services.some((service) => this.isSelected(service.id)) &&
+                !services.every((service) => this.isSelected(service.id))
+            );
+        },
+        /**
+         * Select or deselect all visible services below a group.
+         * @param {object} monitor Group monitor
+         * @returns {void}
+         */
+        toggleGroupSelection(monitor) {
+            const services = this.selectableGroupServices(monitor);
+            const allSelected = services.length > 0 && services.every((service) => this.isSelected(service.id));
+            services.forEach((service) => {
+                if (allSelected) {
+                    this.deselect(service.id);
+                } else {
+                    this.select(service.id);
+                }
+            });
         },
         /**
          * Disable select mode and reset selection
@@ -1028,6 +1179,16 @@ export default {
     align-items: center;
     gap: 8px;
     width: 100%;
+}
+
+.list-selection-row {
+    height: 42px;
+    padding: 0 24px;
+    border-bottom: 1px solid #dee2e6;
+
+    .dark & {
+        border-bottom-color: $dark-border-color;
+    }
 }
 
 .selected-count {
