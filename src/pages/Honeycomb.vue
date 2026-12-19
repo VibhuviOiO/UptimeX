@@ -92,16 +92,28 @@
                             :monitor="tile.monitor"
                             :group-color="tile.groupColor"
                             :compact="layout.cellWidth < 150"
+                            @tile-show="showStatsCard"
+                            @tile-request-close="scheduleStatsCardClose"
+                            @tile-focusout="handleTileFocusOut"
+                            @tile-close="closeStatsCard"
                         />
                     </template>
                 </div>
             </div>
         </div>
+        <HoneycombStatsCard
+            ref="statsCard"
+            :tile="statsTile"
+            @keep="keepStatsCard"
+            @request-close="scheduleStatsCardClose"
+            @close="closeStatsCard"
+        />
     </div>
 </template>
 
 <script>
 import HoneycombTile from "../components/HoneycombTile.vue";
+import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
@@ -124,6 +136,7 @@ export default {
     name: "Honeycomb",
     components: {
         HoneycombTile,
+        HoneycombStatsCard,
     },
     data() {
         return {
@@ -133,6 +146,8 @@ export default {
             stageWidth: 0,
             stageHeight: null,
             measureFrame: null,
+            statsTile: null,
+            statsCloseTimer: null,
         };
     },
     computed: {
@@ -263,6 +278,7 @@ export default {
         if (this.measureFrame != null) {
             cancelAnimationFrame(this.measureFrame);
         }
+        this.clearStatsCloseTimer();
     },
     methods: {
         handleResize() {
@@ -287,6 +303,34 @@ export default {
             const bottomInset = this.$root.isMobile ? 104 : 40;
             this.stageWidth = stage.clientWidth;
             this.stageHeight = Math.max(220, Math.floor(window.innerHeight - stageTop - bottomInset));
+        },
+        showStatsCard({ monitor, anchor }) {
+            this.clearStatsCloseTimer();
+            this.statsTile = { monitor, anchor };
+        },
+        keepStatsCard() {
+            this.clearStatsCloseTimer();
+        },
+        scheduleStatsCardClose() {
+            this.clearStatsCloseTimer();
+            this.statsCloseTimer = setTimeout(() => this.closeStatsCard(), 220);
+        },
+        closeStatsCard() {
+            this.clearStatsCloseTimer();
+            this.statsTile = null;
+        },
+        clearStatsCloseTimer() {
+            if (this.statsCloseTimer != null) {
+                clearTimeout(this.statsCloseTimer);
+                this.statsCloseTimer = null;
+            }
+        },
+        handleTileFocusOut(event) {
+            const next = event.relatedTarget;
+            if (next && this.$refs.statsCard?.contains(next)) {
+                return;
+            }
+            this.scheduleStatsCardClose();
         },
     },
 };

@@ -6,15 +6,15 @@
         :style="{ '--hc-group-color': groupColor }"
         :aria-label="ariaLabel"
         data-testid="honeycomb-tile"
-        @focus="showTooltip"
-        @focusout="handleFocusOut"
-        @keydown.esc="hideTooltip"
+        @focus="emitShow"
+        @focusout="$emit('tile-focusout', $event)"
+        @keydown.esc="$emit('tile-close')"
     >
         <span
             class="hex-frame"
             :class="'is-' + status"
-            @mouseenter="showTooltip"
-            @mouseleave="scheduleHide"
+            @mouseenter="emitShow"
+            @mouseleave="$emit('tile-request-close')"
         >
             <span class="hex-surface">
                 <span class="hex-icon" aria-hidden="true">
@@ -34,58 +34,11 @@
             </span>
         </span>
     </router-link>
-    <Teleport to="body">
-        <div
-            v-if="tooltipOpen"
-            ref="tooltip"
-            class="hex-tooltip"
-            :class="['is-' + status, { 'is-below': tooltipBelow }]"
-            :style="tooltipStyle"
-            role="tooltip"
-            data-testid="honeycomb-tooltip"
-            @mouseenter="keepTooltip"
-            @mouseleave="scheduleHide"
-        >
-            <div class="hex-tooltip-heading">
-                <span class="hex-tooltip-name">{{ monitor.name }}</span>
-                <strong class="hex-tooltip-status">{{ statusLabel }}</strong>
-            </div>
-            <div v-if="groupName" class="hex-tooltip-group">{{ groupName }}</div>
-            <div class="hex-tooltip-beats">
-                <HeartbeatBar :monitor-id="monitor.id" size="small" />
-            </div>
-            <div class="hex-tooltip-stats">
-                <div class="hex-tooltip-row">
-                    <span class="hex-tooltip-label">{{ $t("Current") }} {{ pingLabel }}</span>
-                    <strong class="hex-tooltip-value">{{ currentPing }}</strong>
-                </div>
-                <div class="hex-tooltip-row">
-                    <span class="hex-tooltip-label">
-                        {{ avgPingLabel }} ({{ $t("hours", 24) }})
-                    </span>
-                    <strong class="hex-tooltip-value">{{ ping }}</strong>
-                </div>
-                <div class="hex-tooltip-row">
-                    <span class="hex-tooltip-label">{{ $t("Uptime") }} ({{ $t("hours", 24) }})</span>
-                    <strong class="hex-tooltip-value">{{ uptime }}</strong>
-                </div>
-                <div class="hex-tooltip-row">
-                    <span class="hex-tooltip-label">{{ $t("Uptime") }} ({{ $t("days", 30) }})</span>
-                    <strong class="hex-tooltip-value">{{ uptime30d }}</strong>
-                </div>
-                <div class="hex-tooltip-row">
-                    <span class="hex-tooltip-label">{{ $t("Uptime") }} ({{ $t("years", 1) }})</span>
-                    <strong class="hex-tooltip-value">{{ uptime1y }}</strong>
-                </div>
-            </div>
-        </div>
-    </Teleport>
 </template>
 
 <script>
 import { getMonitorRelativeURL } from "../util.ts";
 import { shouldRequestHistory, requestHeartbeatHistory } from "../heartbeat-history";
-import HeartbeatBar from "./HeartbeatBar.vue";
 import {
     formatPing,
     formatUptimePercent,
@@ -112,13 +65,9 @@ const STATUS_ICONS = {
 };
 
 const MAX_BEATS_IN_TILE = 16;
-let activeTooltip = null;
 
 export default {
     name: "HoneycombTile",
-    components: {
-        HeartbeatBar,
-    },
     props: {
         /** Monitor represented by this tile. */
         monitor: {
@@ -136,15 +85,7 @@ export default {
             default: "#64748b",
         },
     },
-    data() {
-        return {
-            tooltipOpen: false,
-            tooltipBelow: false,
-            tooltipStyle: {},
-            closeTimer: null,
-            anchorRect: null,
-        };
-    },
+    emits: ["tile-show", "tile-request-close", "tile-focusout", "tile-close"],
     computed: {
         monitorURL() {
             return getMonitorRelativeURL(this.monitor.id);
@@ -164,26 +105,8 @@ export default {
         uptime() {
             return formatUptimePercent(this.$root.uptimeList[`${this.monitor.id}_24`]);
         },
-        uptime30d() {
-            return formatUptimePercent(this.$root.uptimeList[`${this.monitor.id}_720`]);
-        },
-        uptime1y() {
-            return formatUptimePercent(this.$root.uptimeList[`${this.monitor.id}_1y`]);
-        },
         ping() {
             return formatPing(this.$root.avgPingList[this.monitor.id]);
-        },
-        currentPing() {
-            return formatPing(this.lastBeat?.ping);
-        },
-        pingMetric() {
-            return ["http", "keyword", "json-query"].includes(this.monitor.type) ? "Response" : "Ping";
-        },
-        pingLabel() {
-            return this.$t(this.pingMetric);
-        },
-        avgPingLabel() {
-            return this.$t(`Avg. ${this.pingMetric}`);
         },
         beatList() {
             return this.$root.heartbeatList[this.monitor.id];
@@ -227,91 +150,12 @@ export default {
     mounted() {
         requestHeartbeatHistory(this.$root, this.monitor.id);
     },
-    beforeUnmount() {
-        this.clearHideTimer();
-        if (activeTooltip === this) {
-            activeTooltip = null;
-        }
-    },
     methods: {
-        showTooltip(event) {
-            const target = event.currentTarget;
-            if (!target) {
-                return;
-            }
-            this.clearHideTimer();
-            if (activeTooltip && activeTooltip !== this) {
-                activeTooltip.hideTooltip();
-            }
-            activeTooltip = this;
-            this.anchorRect = target.getBoundingClientRect();
-            this.tooltipOpen = true;
-            this.$nextTick(() => this.positionTooltip());
-        },
-        keepTooltip() {
-            this.clearHideTimer();
-        },
-        handleFocusOut(event) {
-            const next = event.relatedTarget;
-            if (next && this.$refs.tooltip?.contains(next)) {
-                return;
-            }
-            this.scheduleHide();
-        },
-        scheduleHide() {
-            this.clearHideTimer();
-            this.closeTimer = setTimeout(() => this.hideTooltip(), 220);
-        },
-        hideTooltip() {
-            this.clearHideTimer();
-            this.tooltipOpen = false;
-            if (activeTooltip === this) {
-                activeTooltip = null;
-            }
-        },
-        clearHideTimer() {
-            if (this.closeTimer != null) {
-                clearTimeout(this.closeTimer);
-                this.closeTimer = null;
-            }
-        },
-        positionTooltip() {
-            const tooltip = this.$refs.tooltip;
-            const anchor = this.anchorRect;
-            if (!tooltip || !anchor) {
-                return;
-            }
-            const rect = tooltip.getBoundingClientRect();
-            const gap = 12;
-            const spaceAbove = anchor.top;
-            const spaceBelow = window.innerHeight - anchor.bottom;
-            const fitsAbove = spaceAbove >= rect.height + gap;
-            const fitsBelow = spaceBelow >= rect.height + gap;
-            let below;
-            if (fitsAbove && fitsBelow) {
-                below = spaceBelow >= spaceAbove;
-            } else if (fitsAbove) {
-                below = false;
-            } else if (fitsBelow) {
-                below = true;
-            } else {
-                below = spaceBelow >= spaceAbove;
-            }
-
-            const halfWidth = rect.width / 2;
-            const minLeft = Math.min(halfWidth + 8, window.innerWidth - 8);
-            const maxLeft = Math.max(minLeft, window.innerWidth - halfWidth - 8);
-            const tileCenter = anchor.left + anchor.width / 2;
-            const left = Math.min(Math.max(tileCenter, minLeft), maxLeft);
-            const arrowLeft = Math.min(Math.max(tileCenter - left + halfWidth, 18), rect.width - 18);
-
-            this.tooltipBelow = below;
-            this.tooltipStyle = {
-                left: `${left}px`,
-                top: below ? `${anchor.bottom + gap}px` : `${anchor.top - gap}px`,
-                transform: below ? "translate(-50%, 0)" : "translate(-50%, -100%)",
-                "--hex-tooltip-arrow-left": `${arrowLeft}px`,
-            };
+        emitShow() {
+            this.$emit("tile-show", {
+                monitor: this.monitor,
+                anchor: this.$el.getBoundingClientRect(),
+            });
         },
     },
 };
@@ -319,171 +163,6 @@ export default {
 
 <style lang="scss" scoped>
 $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-
-.hex-tooltip {
-    position: fixed;
-    z-index: 1090;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 320px;
-    max-width: calc(100vw - 24px);
-    padding: 12px 14px;
-    border: 1px solid rgba(15, 23, 42, 0.1);
-    border-top: 1px solid rgba(15, 23, 42, 0.1);
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.2);
-    color: #0f172a;
-    font-size: 0.78rem;
-    line-height: 1.35;
-    pointer-events: auto;
-    transform: translate(-50%, calc(-100% - 14px));
-    white-space: normal;
-
-    &::after {
-        position: absolute;
-        bottom: -7px;
-        left: var(--hex-tooltip-arrow-left, 50%);
-        width: 12px;
-        height: 12px;
-        border-right: 1px solid rgba(15, 23, 42, 0.1);
-        border-bottom: 1px solid rgba(15, 23, 42, 0.1);
-        background: #ffffff;
-        content: "";
-        transform: translateX(-50%) rotate(45deg);
-    }
-
-    &.is-below::after {
-        top: -7px;
-        bottom: auto;
-        transform: translateX(-50%) rotate(225deg);
-    }
-
-    .hex-tooltip-heading {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 8px;
-        min-width: 0;
-    }
-
-    .hex-tooltip-name {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow-wrap: anywhere;
-        font-size: 0.86rem;
-        font-weight: 700;
-        line-height: 1.25;
-    }
-
-    .hex-tooltip-group {
-        margin-top: -4px;
-        color: #64748b;
-        font-size: 0.72rem;
-        overflow-wrap: anywhere;
-    }
-
-    .hex-tooltip-beats {
-        width: 100%;
-    }
-
-    .hex-tooltip-stats {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .hex-tooltip-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 16px;
-    }
-
-    .hex-tooltip-label {
-        color: #64748b;
-    }
-
-    .hex-tooltip-value {
-        font-size: 0.82rem;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .hex-tooltip-status {
-        flex: 0 0 auto;
-        margin-left: 4px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: capitalize;
-        white-space: nowrap;
-    }
-
-    &.is-up .hex-tooltip-status {
-        color: #15803d;
-    }
-
-    &.is-down .hex-tooltip-status {
-        color: #b91c1c;
-    }
-
-    &.is-pending .hex-tooltip-status {
-        color: #b45309;
-    }
-
-    &.is-maintenance .hex-tooltip-status {
-        color: #1d4ed8;
-    }
-
-    &.is-paused .hex-tooltip-status {
-        color: #4b5563;
-    }
-
-    &.is-unknown .hex-tooltip-status {
-        color: #475569;
-    }
-
-    .dark & {
-        border-color: rgba(148, 163, 184, 0.16);
-        background: #111821;
-        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-        color: #e6edf3;
-
-        &::after {
-            border-color: rgba(148, 163, 184, 0.16);
-            background: #111821;
-        }
-
-        .hex-tooltip-group,
-        .hex-tooltip-label {
-            color: #8b98a5;
-        }
-
-        &.is-up .hex-tooltip-status {
-            color: #4ade80;
-        }
-
-        &.is-down .hex-tooltip-status {
-            color: #f87171;
-        }
-
-        &.is-pending .hex-tooltip-status {
-            color: #fbbf24;
-        }
-
-        &.is-maintenance .hex-tooltip-status {
-            color: #60a5fa;
-        }
-
-        &.is-paused .hex-tooltip-status {
-            color: #cbd5e1;
-        }
-
-        &.is-unknown .hex-tooltip-status {
-            color: #cbd5e1;
-        }
-    }
-}
 
 .hex-link {
     flex: 0 0 var(--hex-w);

@@ -62,8 +62,9 @@ call them.
   collides with the row above. It keeps search, group/status filters and
   light/dark themes. Hovering a tile opens an interactive white stats card
   with a compact heartbeat bar, current/average response or ping, and 24h,
-  30-day and 1-year uptime. The card stays open while the pointer is inside
-  it and closes shortly after leaving. Its toggle sits at the right edge of
+  30-day and 1-year uptime. The page owns that single card, so rapid hovering
+  cannot leave duplicate popups open. The card stays open while the pointer is
+  inside it and closes shortly after leaving. Its toggle sits at the right edge of
   the Add New Monitor row in the Dashboard sidebar; the Monitors header has a
   list icon back to the Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
