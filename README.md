@@ -14,8 +14,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
 - **Honeycomb service view** — a live hex map of every service on one board, with group
   membership shown by colour, fitted to the screen and filterable by search, group and
-  status. Clicking a tile opens a full stats drawer with the target, heartbeat history,
-  uptime, recent events and the ping chart. See the
+  status. All-monitor KPIs and an Events drawer sit above the board; clicking a tile opens
+  a full stats drawer with range-selectable heartbeat history, the target, uptime, recent
+  events and the ping chart. See the
   [screenshot](./docs/assets/honeycomb-light.png).
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally

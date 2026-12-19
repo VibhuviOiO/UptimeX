@@ -48,8 +48,37 @@
 
                     <div class="stats-drawer-body">
                         <section class="stats-drawer-heartbeat">
-                            <h3 class="stats-drawer-section-title">{{ $t("Heartbeats") }}</h3>
-                            <HeartbeatBar :key="monitor.id" :monitor-id="monitor.id" />
+                            <div class="stats-drawer-section-head">
+                                <h3 class="stats-drawer-section-title">{{ $t("Heartbeats") }}</h3>
+                                <select
+                                    v-model="heartbeatRange"
+                                    class="form-select form-select-sm stats-drawer-range-select"
+                                    :aria-label="$t('Heartbeats')"
+                                >
+                                    <option
+                                        v-for="option in heartbeatRanges"
+                                        :key="option.value"
+                                        :value="option.value"
+                                    >
+                                        {{ option.label }}
+                                    </option>
+                                </select>
+                            </div>
+                            <HeartbeatBar
+                                v-if="heartbeatRange === 'auto'"
+                                :key="monitor.id + '-auto'"
+                                :monitor-id="monitor.id"
+                            />
+                            <HeartbeatBar
+                                v-else
+                                :key="monitor.id + '-' + heartbeatRange"
+                                :monitor-id="monitor.id"
+                                :heartbeat-list="heartbeatRangeBeats"
+                                :heartbeat-bar-days="heartbeatRangeDays"
+                            />
+                            <div v-if="heartbeatRangeLoading" class="stats-drawer-range-loading">
+                                <font-awesome-icon icon="spinner" spin />
+                            </div>
                         </section>
 
                         <section class="stats-drawer-grid">
@@ -123,12 +152,34 @@ import HeartbeatBar from "./HeartbeatBar.vue";
 import Status from "./Status.vue";
 import Datetime from "./Datetime.vue";
 import {
+    buildHeartbeatRangeBuckets,
+    getHeartbeatRange,
+    HEARTBEAT_RANGES,
+} from "../heartbeat-range";
+import {
     formatPing,
     formatUptimePercent,
     getHoneycombStatus,
 } from "../honeycomb-model";
 
 const PingChart = defineAsyncComponent(() => import("./PingChart.vue"));
+const HEARTBEAT_RANGE_STORAGE_KEY = "honeycomb.heartbeatRange";
+
+/**
+ * Read the saved heartbeat range from browser-local storage.
+ * @returns {string} Saved range option, or auto when nothing valid is stored
+ */
+function readStoredHeartbeatRange() {
+    try {
+        const stored = localStorage.getItem(HEARTBEAT_RANGE_STORAGE_KEY);
+        if (stored && HEARTBEAT_RANGES.some((option) => option.value === stored)) {
+            return stored;
+        }
+    } catch {
+        // Storage may be unavailable in private browsing.
+    }
+    return "auto";
+}
 
 const STATUS_LABELS = {
     up: "Up",
@@ -160,6 +211,10 @@ export default {
             fullMonitor: null,
             recentEvents: [],
             eventsLoading: false,
+            heartbeatRange: readStoredHeartbeatRange(),
+            heartbeatRangeBeats: [],
+            heartbeatRangeLoading: false,
+            heartbeatRangeRequest: 0,
         };
     },
     computed: {
@@ -246,6 +301,12 @@ export default {
             }
             return "";
         },
+        heartbeatRanges() {
+            return HEARTBEAT_RANGES;
+        },
+        heartbeatRangeDays() {
+            return getHeartbeatRange(this.heartbeatRange).days;
+        },
     },
     watch: {
         monitor: {
@@ -254,11 +315,25 @@ export default {
                 this.fullMonitor = null;
                 this.recentEvents = [];
                 this.eventsLoading = false;
+                this.heartbeatRangeBeats = [];
+                this.heartbeatRangeLoading = false;
+                this.heartbeatRangeRequest++;
                 if (monitor) {
                     this.$nextTick(() => this.$refs.closeButton?.focus());
                     this.loadMonitor(monitor.id);
+                    this.loadHeartbeatRange(monitor.id);
                 }
             },
+        },
+        heartbeatRange(value) {
+            try {
+                localStorage.setItem(HEARTBEAT_RANGE_STORAGE_KEY, value);
+            } catch {
+                // Storage may be unavailable in private browsing.
+            }
+            if (this.monitor) {
+                this.loadHeartbeatRange(this.monitor.id);
+            }
         },
     },
     mounted() {
@@ -299,8 +374,50 @@ export default {
             }
             this.recentEvents = [
                 beat,
-                ...this.recentEvents.filter((event) => event.id !== beat.id),
+                ...this.recentEvents.filter(
+                    (event) =>
+                        `${event.monitorID}-${event.time}-${event.status}-${event.msg ?? ""}` !==
+                        `${beat.monitorID}-${beat.time}-${beat.status}-${beat.msg ?? ""}`
+                ),
             ].slice(0, 6);
+        },
+        heartbeatSegmentCount() {
+            const drawerWidth = Math.min(760, window.innerWidth);
+            const contentWidth = Math.max(120, drawerWidth - 76);
+            return Math.max(6, Math.min(36, Math.floor(contentWidth / 18)));
+        },
+        loadHeartbeatRange(monitorID) {
+            const option = getHeartbeatRange(this.heartbeatRange);
+            const request = ++this.heartbeatRangeRequest;
+            this.heartbeatRangeBeats = [];
+            if (option.value === "auto") {
+                this.heartbeatRangeLoading = false;
+                return;
+            }
+            this.heartbeatRangeLoading = true;
+            this.$root.getMonitorChartData(monitorID, option.periodHours, (res) => {
+                if (request !== this.heartbeatRangeRequest || this.monitor?.id !== monitorID) {
+                    return;
+                }
+                this.heartbeatRangeLoading = false;
+                this.heartbeatRangeBeats = res.ok
+                    ? buildHeartbeatRangeBuckets(
+                          res.data,
+                          option.periodHours,
+                          this.heartbeatSegmentCount(),
+                          Math.floor(Date.now() / 1000)
+                      ).map((bucket) => {
+                          if (bucket.status === null) {
+                              return 0;
+                          }
+                          return {
+                              time: bucket.time,
+                              status: bucket.status,
+                              msg: `${bucket.up} ${this.$t("Up")}, ${bucket.down} ${this.$t("Down")}`,
+                          };
+                      })
+                    : [];
+            });
         },
         filterPassword(urlString) {
             try {
@@ -513,6 +630,34 @@ export default {
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+
+.stats-drawer-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+
+    .stats-drawer-section-title {
+        margin: 0;
+    }
+}
+
+.stats-drawer-range-select {
+    width: auto;
+    min-width: 72px;
+    padding: 2px 26px 2px 8px;
+    border-color: var(--sd-border);
+    background-color: var(--sd-background);
+    color: var(--sd-text);
+    font-size: 0.75rem;
+}
+
+.stats-drawer-range-loading {
+    margin-top: 8px;
+    color: var(--sd-muted);
+    text-align: center;
 }
 
 .stats-drawer-grid {

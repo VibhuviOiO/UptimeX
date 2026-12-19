@@ -132,6 +132,7 @@ export function loadToastSettings(): ToastPluginOptions {
         position: POSITION.BOTTOM_RIGHT,
         containerClassName: "toast-container mb-5",
         showCloseButtonOnHover: true,
+        maxToasts: 3,
 
         filterBeforeCreate: (toast, toasts) => {
             if (toast.timeout === 0) {

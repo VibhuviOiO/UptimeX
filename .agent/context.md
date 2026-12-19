@@ -67,12 +67,16 @@ call them.
   inside it and closes shortly after leaving. Clicking a tile opens a page-owned
   slide-over drawer with the full stats view: monitor target, heartbeat
   history, the same uptime/ping metrics, certificate/domain expiry when
-  available, the ping chart and recent events. It does not navigate to the
-  dashboard details page; modified clicks still follow the tile link. The
-  Monitors page uses the full viewport width with the same side padding as the
-  navbar. Its toggle sits at the right edge of the Add New Monitor row in the
-  Dashboard sidebar; the Monitors header has a list icon back to the
-  Dashboard.
+  available, the ping chart and recent events. The heartbeat bar has a
+  persisted range selector (auto, 24h, 7d, 30d, 90d, 1y) stored in
+  localStorage; longer ranges come from the server's aggregated stat buckets.
+  It does not navigate to the dashboard details page; modified clicks still
+  follow the tile link. The Monitors page uses the full viewport width with
+  the same side padding as the navbar, and an all-monitors KPI strip shows the
+  Quick Stats totals (including group monitors). A header Events button opens
+  a slide-over of all important events with load-more pagination. Its toggle
+  sits at the right edge of the Add New Monitor row in the Dashboard sidebar;
+  the Monitors header has a list icon back to the Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers
@@ -88,6 +92,8 @@ call them.
 - GitHub Actions workflows are manual-only (`workflow_dispatch`) to conserve
   the repository's Actions minutes. Leave new workflows manual unless the
   operator asks for automatic runs.
+- Heartbeat toasts are capped at three visible toasts and coalesced per
+  monitor; the Events drawer is the place for the full alert history.
 
 ## Verification
 

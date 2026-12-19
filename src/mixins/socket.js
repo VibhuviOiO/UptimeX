@@ -274,13 +274,17 @@ export default {
                         if (data.status === 0) {
                             toast.error(`[${this.monitorList[data.monitorID].name}] [DOWN] ${data.msg}`, {
                                 timeout: getToastErrorTimeout(),
+                                id: `monitor-${data.monitorID}`,
                             });
                         } else if (data.status === 1) {
                             toast.success(`[${this.monitorList[data.monitorID].name}] [Up] ${data.msg}`, {
                                 timeout: getToastSuccessTimeout(),
+                                id: `monitor-${data.monitorID}`,
                             });
                         } else {
-                            toast(`[${this.monitorList[data.monitorID].name}] ${data.msg}`);
+                            toast(`[${this.monitorList[data.monitorID].name}] ${data.msg}`, {
+                                id: `monitor-${data.monitorID}`,
+                            });
                         }
                     }
 

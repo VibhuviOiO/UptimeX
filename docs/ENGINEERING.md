@@ -13,6 +13,7 @@ src/                     Vue 3 SPA
   *-model.ts             pure domain/model helpers
   *-layout.ts            pure geometry helpers
   honeycomb-groups.ts    pure cluster grouping and color assignment
+  heartbeat-range.ts     pure heartbeat-window aggregation
   brand.ts               product identity
 server/                  Node.js + Express + Socket.IO backend
   monitor-types/         one class per monitor type

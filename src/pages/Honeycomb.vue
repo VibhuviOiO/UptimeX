@@ -31,6 +31,11 @@
                     </option>
                 </select>
 
+                <button type="button" class="btn btn-normal events-button" @click="openEventsDrawer">
+                    <font-awesome-icon icon="stream" />
+                    {{ $t("Events") }}
+                </button>
+
                 <router-link to="/add" class="btn btn-primary add-button">
                     <font-awesome-icon icon="plus" />
                     {{ $t("Add New Monitor") }}
@@ -48,21 +53,40 @@
             </div>
         </div>
 
-        <div class="honeycomb-filters">
-            <button
-                v-for="chip in statusChips"
-                :key="chip.status"
-                type="button"
-                class="status-chip"
-                :class="[{ active: selectedStatus === chip.status }, 'chip-' + chip.status]"
-                :aria-pressed="selectedStatus === chip.status"
-                :data-testid="'honeycomb-status-' + chip.status"
-                @click="selectedStatus = chip.status"
-            >
-                <span class="chip-dot" aria-hidden="true"></span>
-                <span class="chip-label">{{ $t(chip.labelKey) }}</span>
-                <span class="chip-count">{{ chip.count }}</span>
-            </button>
+        <div class="honeycomb-overview">
+            <div class="health-kpis" :aria-label="$t('AllMonitors')">
+                <div class="health-kpi-caption">
+                    {{ $t("AllMonitors") }}
+                    <strong>{{ overallKpiTotal }}</strong>
+                </div>
+                <div
+                    v-for="kpi in overallKpis"
+                    :key="kpi.key"
+                    class="health-kpi"
+                    :class="'kpi-' + kpi.key"
+                >
+                    <span class="health-kpi-dot" aria-hidden="true"></span>
+                    <span class="health-kpi-name">{{ $t(kpi.labelKey) }}</span>
+                    <strong class="health-kpi-count">{{ kpi.value }}</strong>
+                </div>
+            </div>
+
+            <div class="honeycomb-filters">
+                <button
+                    v-for="chip in statusChips"
+                    :key="chip.status"
+                    type="button"
+                    class="status-chip"
+                    :class="[{ active: selectedStatus === chip.status }, 'chip-' + chip.status]"
+                    :aria-pressed="selectedStatus === chip.status"
+                    :data-testid="'honeycomb-status-' + chip.status"
+                    @click="selectedStatus = chip.status"
+                >
+                    <span class="chip-dot" aria-hidden="true"></span>
+                    <span class="chip-label">{{ $t(chip.labelKey) }}</span>
+                    <span class="chip-count">{{ chip.count }}</span>
+                </button>
+            </div>
         </div>
 
         <div ref="stage" class="honeycomb-canvas" :style="stageStyle">
@@ -110,6 +134,11 @@
             @close="closeStatsCard"
         />
         <MonitorStatsDrawer :monitor="drawerMonitor" @close="closeStatsDrawer" />
+        <MonitorEventsDrawer
+            :open="eventsDrawerOpen"
+            @close="eventsDrawerOpen = false"
+            @select-monitor="selectEventMonitor"
+        />
     </div>
 </template>
 
@@ -117,6 +146,7 @@
 import HoneycombTile from "../components/HoneycombTile.vue";
 import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
 import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
+import MonitorEventsDrawer from "../components/MonitorEventsDrawer.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
@@ -141,6 +171,7 @@ export default {
         HoneycombTile,
         HoneycombStatsCard,
         MonitorStatsDrawer,
+        MonitorEventsDrawer,
     },
     data() {
         return {
@@ -153,6 +184,7 @@ export default {
             statsTile: null,
             statsCloseTimer: null,
             drawerMonitor: null,
+            eventsDrawerOpen: false,
         };
     },
     computed: {
@@ -217,6 +249,19 @@ export default {
                 count: this.statusCounts[filter.status],
             }));
         },
+        overallKpis() {
+            const stats = this.$root.stats ?? {};
+            return [
+                { key: "up", labelKey: "Up", value: stats.up ?? 0 },
+                { key: "down", labelKey: "Down", value: stats.down ?? 0 },
+                { key: "maintenance", labelKey: "Maintenance", value: stats.maintenance ?? 0 },
+                { key: "unknown", labelKey: "Unknown", value: stats.unknown ?? 0 },
+                { key: "pause", labelKey: "pauseDashboardHome", value: stats.pause ?? 0 },
+            ];
+        },
+        overallKpiTotal() {
+            return this.overallKpis.reduce((total, kpi) => total + kpi.value, 0);
+        },
         visibleMonitors() {
             if (this.selectedStatus === "all") {
                 return this.baseMonitors;
@@ -273,6 +318,9 @@ export default {
         groupCount() {
             this.scheduleMeasure();
         },
+        overallKpiTotal() {
+            this.scheduleMeasure();
+        },
     },
     mounted() {
         window.addEventListener("resize", this.handleResize);
@@ -319,6 +367,18 @@ export default {
         },
         closeStatsDrawer() {
             this.drawerMonitor = null;
+        },
+        openEventsDrawer() {
+            this.closeStatsCard();
+            this.eventsDrawerOpen = true;
+        },
+        selectEventMonitor(monitorID) {
+            const monitor = this.$root.monitorList[monitorID];
+            if (!monitor) {
+                return;
+            }
+            this.eventsDrawerOpen = false;
+            this.openStatsDrawer({ monitor });
         },
         keepStatsCard() {
             this.clearStatsCloseTimer();
@@ -432,7 +492,89 @@ export default {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 18px;
+}
+
+.honeycomb-overview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.health-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.health-kpi-caption {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-right: 2px;
+    color: var(--hc-page-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    strong {
+        color: var(--hc-page-text);
+        font-size: 0.92rem;
+        letter-spacing: 0;
+    }
+}
+
+.health-kpi {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--hc-page-border);
+    border-radius: 999px;
+    background: var(--hc-page-surface);
+}
+
+.health-kpi-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.health-kpi.kpi-up .health-kpi-dot {
+    background: #19a337;
+}
+
+.health-kpi.kpi-down .health-kpi-dot {
+    background: #ef4444;
+}
+
+.health-kpi.kpi-maintenance .health-kpi-dot {
+    background: #3b82f6;
+}
+
+.health-kpi.kpi-unknown .health-kpi-dot {
+    background: #94a3b8;
+}
+
+.health-kpi.kpi-pause .health-kpi-dot {
+    background: #9ca3af;
+}
+
+.health-kpi-name {
+    color: var(--hc-page-muted);
+    font-size: 0.72rem;
+}
+
+.health-kpi-count {
+    color: var(--hc-page-text);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .status-chip {
