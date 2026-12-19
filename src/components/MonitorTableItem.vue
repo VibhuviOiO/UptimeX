@@ -68,7 +68,7 @@
             <div class="table-cell ping-cell">{{ avgPing }}</div>
 
             <div class="table-cell heartbeat-cell">
-                <HeartbeatBar size="small" :monitor-id="monitor.id" />
+                <HeartbeatStrip :monitor-id="monitor.id" />
             </div>
         </component>
 
@@ -96,7 +96,7 @@
 </template>
 
 <script>
-import HeartbeatBar from "../components/HeartbeatBar.vue";
+import HeartbeatStrip from "../components/HeartbeatStrip.vue";
 import Status from "../components/Status.vue";
 import Tag from "../components/Tag.vue";
 import Uptime from "../components/Uptime.vue";
@@ -106,7 +106,7 @@ import { getMonitorRelativeURL } from "../util.ts";
 export default {
     name: "MonitorTableItem",
     components: {
-        HeartbeatBar,
+        HeartbeatStrip,
         Status,
         Tag,
         Uptime,

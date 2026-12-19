@@ -105,6 +105,20 @@
                 </span>
             </div>
         </div>
+        <div v-if="hideHeader && !showTable" class="mobile-selection-bar">
+            <button
+                type="button"
+                class="monitor-select-toggle"
+                :class="{ active: selectMode }"
+                :aria-pressed="selectMode"
+                :title="selectMode ? $t('Cancel') : $t('Select')"
+                data-testid="monitor-select-toggle"
+                @click="toggleSelectionMode"
+            >
+                <font-awesome-icon icon="check" />
+                <span>{{ selectMode ? $t("Cancel") : $t("Select") }}</span>
+            </button>
+        </div>
         <div
             v-if="hideHeader && selectMode && selectedMonitorCount > 0"
             class="selection-row list-selection-row"
@@ -162,7 +176,20 @@
             </span>
         </div>
         <div v-if="showTable" class="monitor-table-header" data-testid="monitor-table-header">
-            <span>{{ $t("Name") }}</span>
+            <div class="monitor-table-name">
+                <button
+                    type="button"
+                    class="monitor-select-toggle"
+                    :class="{ active: selectMode }"
+                    :aria-pressed="selectMode"
+                    :title="selectMode ? $t('Cancel') : $t('Select')"
+                    data-testid="monitor-select-toggle"
+                    @click="toggleSelectionMode"
+                >
+                    <font-awesome-icon icon="check" />
+                </button>
+                <span>{{ $t("Name") }}</span>
+            </div>
             <span>{{ $t("Status") }}</span>
             <span>{{ $t("Uptime") }}</span>
             <span>{{ $t("Avg. Ping") }}</span>
@@ -290,13 +317,8 @@ export default {
             type: Boolean,
             default: false,
         },
-        /** Optional selection-mode state controlled by a page header */
-        externalSelectMode: {
-            type: Boolean,
-            default: null,
-        },
     },
-    emits: ["monitor-select", "selection-mode-change"],
+    emits: ["monitor-select"],
     data() {
         return {
             searchText: "",
@@ -414,6 +436,9 @@ export default {
             }
             if (this.showTable) {
                 listHeaderHeight += 34;
+            }
+            if (this.hideHeader && !this.showTable) {
+                listHeaderHeight += 42;
             }
 
             return {
@@ -542,19 +567,6 @@ export default {
                 this.selectAll = false;
                 this.selectedMonitors = {};
             }
-            this.$emit("selection-mode-change", this.selectMode);
-        },
-        externalSelectMode: {
-            immediate: true,
-            handler(value) {
-                if (value == null || value === this.selectMode) {
-                    return;
-                }
-                this.selectMode = value;
-                if (value) {
-                    this.selectAll = true;
-                }
-            },
         },
     },
     created() {
@@ -785,6 +797,19 @@ export default {
         cancelSelectMode() {
             this.selectMode = false;
             this.selectedMonitors = {};
+        },
+        /**
+         * Enter bulk selection, or leave it from the table-header check button.
+         * Entering selects all services that survive the shared page filters.
+         * @returns {void}
+         */
+        toggleSelectionMode() {
+            if (this.selectMode) {
+                this.cancelSelectMode();
+                return;
+            }
+            this.selectMode = true;
+            this.selectAll = true;
         },
         /**
          * Show dialog to confirm pause
@@ -1058,13 +1083,77 @@ export default {
     letter-spacing: 0.06em;
     text-transform: uppercase;
 
-    > :first-child {
-        padding-left: 32px;
+    .monitor-table-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .dark & {
         border-bottom-color: $dark-border-color;
         color: #94a3b8;
+    }
+}
+
+.monitor-select-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        color 120ms ease;
+
+    &:hover {
+        background: rgba(100, 116, 139, 0.12);
+        color: #0f172a;
+    }
+
+    &.active {
+        background: rgba(25, 163, 55, 0.14);
+        color: #15803d;
+    }
+
+    .dark & {
+        color: #94a3b8;
+
+        &:hover {
+            background: rgba(148, 163, 184, 0.14);
+            color: #e6edf3;
+        }
+
+        &.active {
+            background: rgba(25, 163, 55, 0.2);
+            color: #86efac;
+        }
+    }
+}
+
+.mobile-selection-bar {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 24px;
+    border-bottom: 1px solid #dee2e6;
+
+    .monitor-select-toggle {
+        width: auto;
+        padding: 0 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .dark & {
+        border-bottom-color: $dark-border-color;
     }
 }
 

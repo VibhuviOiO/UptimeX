@@ -109,17 +109,19 @@ call them.
   list, rendered as a compact table on desktop and cards on mobile. Both views
   use the same service-only filter helpers, so option sets and counts stay in
   sync. Groups keep their collapse chevrons; rows show status, 24h uptime,
-  average ping and heartbeats and open the same stats drawer as the honeycomb
+  average ping and compact heartbeat strips and open the same stats drawer as the honeycomb
   (modified clicks still open the detail page). Clicking a group row opens its
-  drawer; the chevron is the collapse control. The shared header's **Select**
-  button enters bulk selection; group checkboxes cascade to their services and
+  drawer; the chevron is the collapse control. A **check icon button** in the
+  table header, left of the Name column, enters bulk selection; mobile shows a
+  Select bar above the cards. Group checkboxes cascade to their services and
   the bulk toolbar offers Pause, Resume and Delete. All filter buttons use the
   same compact pill sizing, including the Tags dropdown.
   The list icon on Monitors opens this page. The legacy Dashboard route is kept
   for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
-  groups and monitors after an admin account exists. The sample set covers
+  groups and monitors after an admin account exists, plus one ungrouped
+  "Example Website" monitor. The sample set covers
   HTTP, keyword, JSON query, HTTPS, port, Redis, ping, DNS and public HTTPS
   checks.
 - Database support includes PostgreSQL connection, schema bootstrap,

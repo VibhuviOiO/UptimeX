@@ -7,8 +7,6 @@
             :selected-tags="selectedTags"
             :selected-status="selectedStatus"
             :status-counts="statusCounts"
-            show-select
-            :select-mode="selectionMode"
             switch-icon="honeycomb"
             switch-to="/honeycomb"
             :switch-label="$t('MonitorsView')"
@@ -17,7 +15,6 @@
             @update:selected-tags="selectedTags = $event"
             @update:selected-status="selectedStatus = $event"
             @open-import="openImportDialog"
-            @toggle-select="toggleSelectionMode"
         />
 
         <MonitorList
@@ -27,9 +24,7 @@
             table-view
             :height-offset="headerHeight"
             :allowed-monitor-ids="allowedMonitorIds"
-            :external-select-mode="selectionMode"
             @monitor-select="openDrawer"
-            @selection-mode-change="selectionMode = $event"
         />
 
         <MonitorStatsDrawer :monitor="drawerMonitor" @close="drawerMonitor = null" />
@@ -64,7 +59,6 @@ export default {
             drawerMonitor: null,
             headerHeight: 126,
             headerResizeObserver: null,
-            selectionMode: false,
         };
     },
     computed: {
@@ -117,9 +111,6 @@ export default {
         },
         openImportDialog() {
             this.$refs.importDialog?.show();
-        },
-        toggleSelectionMode() {
-            this.selectionMode = !this.selectionMode;
         },
     },
 };

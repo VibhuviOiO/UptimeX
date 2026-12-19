@@ -232,6 +232,15 @@ const demoGroups = [
     },
 ];
 
+const ungroupedMonitors = [
+    {
+        name: "Example Website",
+        type: "http",
+        url: "https://example.com",
+        interval: 60,
+    },
+];
+
 /**
  * Print CLI usage.
  * @returns {void}
@@ -485,6 +494,22 @@ async function main() {
                 created++;
                 console.log(`  Created monitor: ${monitor.name} (#${id})`);
             }
+        }
+
+        for (const monitor of ungroupedMonitors) {
+            if (byName.has(monitor.name)) {
+                skipped++;
+                console.log(`Skip existing ungrouped monitor: ${monitor.name}`);
+                continue;
+            }
+            const id = await addMonitor(socket, {
+                ...monitorDefaults,
+                active: true,
+                parent: null,
+                ...monitor,
+            });
+            created++;
+            console.log(`Created ungrouped monitor: ${monitor.name} (#${id})`);
         }
 
         console.log(`Done: ${created} created, ${skipped} skipped.`);
