@@ -20,6 +20,8 @@ server/                  Node.js + Express + Socket.IO backend
   socket-handlers/       socket event handlers
   routers/               REST routes
   uptime-calculator.js   inherited uptime/statistics calculator (extract gradually)
+  uptime-data-result.js  pure uptime/latency result shared by stats, charts and Prometheus
+  redbean-postgres.js    PostgreSQL compatibility adapter for redbean-node
 db/                      Knex migrations
 test/                    unit, integration and E2E suites
 ```

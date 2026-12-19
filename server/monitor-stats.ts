@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { z } from "zod";
 import { DOWN, PENDING, UP } from "../src/util";
 import { socketRoom } from "./heartbeat-emit";
-import { UptimeDataResult } from "./uptime-calculator";
+import { UptimeDataResult } from "./uptime-data-result";
 
 const MINUTE = 60;
 const HOUR = 3600;

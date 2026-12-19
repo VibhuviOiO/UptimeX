@@ -3,6 +3,7 @@ const { UP, MAINTENANCE, DOWN, PENDING } = require("../src/util");
 const { LimitQueue } = require("./utils/limit-queue");
 const { log } = require("../src/util");
 const { R } = require("redbean-node");
+const { UptimeDataResult } = require("./uptime-data-result");
 
 /**
  * Calculates the uptime of a monitor.
@@ -854,33 +855,6 @@ class UptimeCalculator {
         await R.exec("DELETE FROM stat_daily");
 
         await UptimeCalculator.removeAll();
-    }
-}
-
-class UptimeDataResult {
-    /**
-     * @type {number} Uptime
-     */
-    uptime = 0;
-
-    /**
-     * @type {number} Average ping
-     */
-    avgPing = null;
-
-    /**
-     * Build a result from raw up/down/ping sums
-     * @param {number} up Up count
-     * @param {number} down Down count
-     * @param {number} pingSum Sum of ping * up, defaults to 0
-     * @param {number} pingCount Number of actual ping samples, defaults to the UP count
-     * @returns {UptimeDataResult} Result
-     */
-    static fromTotals(up, down, pingSum = 0, pingCount = up) {
-        const result = new UptimeDataResult();
-        result.uptime = up + down === 0 ? 0 : up / (up + down);
-        result.avgPing = pingCount === 0 ? null : pingSum / pingCount;
-        return result;
     }
 }
 

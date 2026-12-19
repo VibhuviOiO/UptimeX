@@ -55,7 +55,11 @@ for small installs) or MariaDB.
 npm run dev            # Vite frontend + tsx --watch backend (hot reload)
 npm run lint           # ESLint + Stylelint
 npm run test-backend   # unit and integration tests (node:test)
-npm run test-e2e       # Playwright browser tests (build first)
+
+npx playwright install chromium
+HEADLESS_E2E_TESTS=1 npm run test-e2e
+# Or a single spec
+HEADLESS_E2E_TESTS=1 npx playwright test test/e2e/specs/monitor-details.spec.js
 ```
 
 Local development is native Node.js and does **not** need Docker. Use SQLite
