@@ -25,8 +25,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   (Excel-compatible) and YAML templates covering every monitor type. The
   server processes the file and reports progress and row errors in the dialog.
 - **Monitor List page** — `/list` is a full-page grouped monitor list with
-  collapsible groups. Rows open the same stats drawer as the honeycomb, while
-  modified clicks still follow the detail-page link.
+  collapsible groups and the same search/group/status/tag filter options as the
+  honeycomb. Rows open the same stats drawer as the honeycomb, while modified
+  clicks still follow the detail-page link.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.

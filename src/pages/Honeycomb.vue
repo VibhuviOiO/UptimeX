@@ -121,6 +121,44 @@
                 </div>
             </div>
 
+            <MonitorListFilterDropdown
+                test-id="honeycomb-tag-filter"
+                :filterActive="selectedTags.length > 0"
+                @open-menu="loadTags"
+            >
+                <template #status>
+                    <span>
+                        {{ $t("Tags") }}
+                        <template v-if="selectedTags.length > 0">({{ selectedTags.length }})</template>
+                    </span>
+                </template>
+                <template #dropdown>
+                    <li v-for="tag in tagsList" :key="tag.id">
+                        <div
+                            class="dropdown-item"
+                            tabindex="0"
+                            :data-testid="'honeycomb-tag-' + tag.id"
+                            @click.stop="toggleTagSelection(tag.id)"
+                        >
+                            <div class="d-flex align-items-center justify-content-between">
+                                <Tag :item="tag" :size="'sm'" :scrollable="true" :constrained="true" />
+                                <span class="ps-3">
+                                    {{ getTaggedMonitorCount(tag) }}
+                                    <span v-if="selectedTags.includes(tag.id)" class="px-1 filter-active">
+                                        <font-awesome-icon icon="check" />
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </li>
+                    <li v-if="tagsList.length === 0">
+                        <div class="dropdown-item disabled px-3">
+                            {{ $t("No tags found.") }}
+                        </div>
+                    </li>
+                </template>
+            </MonitorListFilterDropdown>
+
             <div class="honeycomb-filters">
                 <button
                     v-for="chip in statusChips"
@@ -193,6 +231,8 @@ import HoneycombTile from "../components/HoneycombTile.vue";
 import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
 import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
 import MonitorImportDialog from "../components/MonitorImportDialog.vue";
+import MonitorListFilterDropdown from "../components/MonitorListFilterDropdown.vue";
+import Tag from "../components/Tag.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
@@ -207,8 +247,9 @@ const STATUS_FILTERS = [
     { status: "down", labelKey: "Down" },
     { status: "pending", labelKey: "Pending" },
     { status: "maintenance", labelKey: "Maintenance" },
-    { status: "paused", labelKey: "Paused" },
     { status: "unknown", labelKey: "Unknown" },
+    { status: "running", labelKey: "Running" },
+    { status: "paused", labelKey: "Paused" },
 ];
 
 export default {
@@ -218,6 +259,8 @@ export default {
         HoneycombStatsCard,
         MonitorStatsDrawer,
         MonitorImportDialog,
+        MonitorListFilterDropdown,
+        Tag,
     },
     data() {
         return {
@@ -225,6 +268,8 @@ export default {
             selectedGroups: [],
             groupMenuOpen: false,
             selectedStatus: "all",
+            tagsList: [],
+            selectedTags: [],
             stageWidth: 0,
             stageHeight: null,
             measureFrame: null,
@@ -275,11 +320,24 @@ export default {
                 if (!matchesGroupFilter(monitor.parent, this.selectedGroups)) {
                     return false;
                 }
+                if (
+                    this.selectedTags.length > 0 &&
+                    !(monitor.tags ?? []).some((tag) => this.selectedTags.includes(tag.tag_id))
+                ) {
+                    return false;
+                }
                 if (!query) {
                     return true;
                 }
                 const group = monitor.parent ? this.$root.monitorList[monitor.parent] : null;
-                return [monitor.name, monitor.url, monitor.hostname, monitor.type, group?.name]
+                return [
+                    monitor.name,
+                    monitor.url,
+                    monitor.hostname,
+                    monitor.type,
+                    group?.name,
+                    ...(monitor.tags ?? []).flatMap((tag) => [tag.name, tag.value]),
+                ]
                     .filter(Boolean)
                     .some((value) => String(value).toLowerCase().includes(query));
             });
@@ -295,6 +353,7 @@ export default {
                 down: 0,
                 pending: 0,
                 maintenance: 0,
+                running: 0,
                 paused: 0,
                 unknown: 0,
             };
@@ -302,6 +361,7 @@ export default {
                 counts[getHoneycombStatus(monitor, raw[monitor.id])]++;
                 counts.all++;
             }
+            counts.running = this.baseMonitors.filter((monitor) => monitor.active === true).length;
             return counts;
         },
         statusChips() {
@@ -313,6 +373,9 @@ export default {
         visibleMonitors() {
             if (this.selectedStatus === "all") {
                 return this.baseMonitors;
+            }
+            if (this.selectedStatus === "running") {
+                return this.baseMonitors.filter((monitor) => monitor.active === true);
             }
             // Same throttled trigger as statusCounts: the filter only needs to
             // react once per second, not on every individual heartbeat.
@@ -374,6 +437,7 @@ export default {
         window.addEventListener("resize", this.handleResize);
         document.addEventListener("click", this.handleDocumentClick);
         this.$nextTick(() => this.scheduleMeasure());
+        this.loadTags();
     },
     beforeUnmount() {
         window.removeEventListener("resize", this.handleResize);
@@ -441,6 +505,30 @@ export default {
         },
         openImportDialog() {
             this.$refs.importDialog?.show();
+        },
+        loadTags() {
+            const socket = this.$root.getSocket();
+            if (!socket) {
+                return;
+            }
+            socket.emit("getTags", (res) => {
+                if (res.ok) {
+                    this.tagsList = res.tags;
+                }
+            });
+        },
+        toggleTagSelection(tagID) {
+            const index = this.selectedTags.indexOf(tagID);
+            if (index >= 0) {
+                this.selectedTags.splice(index, 1);
+            } else {
+                this.selectedTags.push(tagID);
+            }
+        },
+        getTaggedMonitorCount(tag) {
+            return this.tileMonitors.filter((monitor) =>
+                (monitor.tags ?? []).some((monitorTag) => monitorTag.tag_id === tag.id)
+            ).length;
         },
         closeStatsDrawer() {
             this.drawerMonitor = null;
@@ -695,6 +783,10 @@ export default {
 
     &.chip-maintenance {
         --chip-color: #3b82f6;
+    }
+
+    &.chip-running {
+        --chip-color: #0ea5e9;
     }
 
     &.chip-paused {

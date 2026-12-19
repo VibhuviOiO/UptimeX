@@ -42,6 +42,8 @@
                         :filterState="filterState"
                         :allCollapsed="allGroupsCollapsed"
                         :hasGroups="groupMonitors.length >= 2"
+                        :showGroupFilter="showGroupFilter"
+                        :statusCounts="serviceStatusCounts"
                         @update-filter="updateFilter"
                         @toggle-collapse-all="toggleCollapseAll"
                     />
@@ -154,6 +156,7 @@ import MonitorListItem from "../components/MonitorListItem.vue";
 import MonitorListFilter from "./MonitorListFilter.vue";
 import { getMonitorRelativeURL } from "../util.ts";
 import { computeListWindow, computeRowMetrics } from "../monitor-list-window";
+import { getHoneycombStatus } from "../honeycomb-model";
 
 export default {
     components: {
@@ -171,10 +174,10 @@ export default {
             type: Boolean,
             default: false,
         },
-        /** Extra vertical space taken by a page header above this list */
-        heightOffset: {
-            type: Number,
-            default: 0,
+        /** Show the multi-select group filter */
+        showGroupFilter: {
+            type: Boolean,
+            default: false,
         },
     },
     emits: ["monitor-select"],
@@ -191,6 +194,7 @@ export default {
                 status: null,
                 active: null,
                 tags: null,
+                groups: null,
             },
             collapseKey: 0,
             scrollTop: 0,
@@ -250,14 +254,13 @@ export default {
          * @returns {object} Style for monitor list
          */
         boxStyle() {
-            const offset = this.heightOffset;
             if (window.innerWidth > 550) {
                 return {
-                    height: `calc(100vh - 160px + ${this.windowTop}px - ${offset}px)`,
+                    height: `calc(100vh - 160px + ${this.windowTop}px)`,
                 };
             } else {
                 return {
-                    height: `calc(100vh - 160px - ${offset}px)`,
+                    height: "calc(100vh - 160px)",
                 };
             }
         },
@@ -308,8 +311,38 @@ export default {
                 this.filterState.status != null ||
                 this.filterState.active != null ||
                 this.filterState.tags != null ||
+                this.filterState.groups != null ||
                 this.searchText !== ""
             );
+        },
+        /**
+         * Service-only status counts, matching the Monitors board filters.
+         * @returns {object} Filter counts keyed by state
+         */
+        serviceStatusCounts() {
+            this.$root.heartbeatVersion;
+            const raw = this.$root.lastBeatRaw;
+            const counts = {
+                all: 0,
+                up: 0,
+                down: 0,
+                pending: 0,
+                maintenance: 0,
+                unknown: 0,
+                running: 0,
+                paused: 0,
+            };
+            for (const monitor of Object.values(this.$root.monitorList)) {
+                if (monitor.type === "group") {
+                    continue;
+                }
+                counts[getHoneycombStatus(monitor, raw[monitor.id])]++;
+                counts.all++;
+                if (monitor.active === true) {
+                    counts.running++;
+                }
+            }
+            return counts;
         },
 
         /**
@@ -654,6 +687,10 @@ export default {
          * @returns {boolean} Should the monitor be displayed
          */
         filterFunc(monitor) {
+            if (this.filterState.groups?.length && !this.matchesGroupSelection(monitor)) {
+                return false;
+            }
+
             // Group monitors bypass filter if at least 1 of children matched
             if (monitor.type === "group") {
                 const children = this.childrenByParent.get(monitor.id) ?? [];
@@ -682,7 +719,7 @@ export default {
                 if (!monitor.active) {
                     monitor.status = null;
                 } else {
-                    monitor.status = this.$root.lastHeartbeatList[monitor.id]?.status;
+                    monitor.status = this.$root.lastHeartbeatList[monitor.id]?.status ?? -1;
                 }
                 statusMatch = this.filterState.status.includes(monitor.status);
             }
@@ -703,6 +740,45 @@ export default {
             }
 
             return searchTextMatch && statusMatch && activeMatch && tagsMatch;
+        },
+        /**
+         * Check whether a monitor is under, above, or below a selected group.
+         * @param {object} monitor Monitor row
+         * @returns {boolean} True when the monitor matches the group selection
+         */
+        matchesGroupSelection(monitor) {
+            const groups = this.filterState.groups;
+            if (!groups || groups.length === 0) {
+                return true;
+            }
+            const selected = new Set(groups.map(String));
+            if (monitor.type === "group" && selected.has(String(monitor.id))) {
+                return true;
+            }
+            let parent = monitor.parent;
+            while (parent != null) {
+                if (selected.has(String(parent))) {
+                    return true;
+                }
+                parent = this.$root.monitorList[parent]?.parent ?? null;
+            }
+            return monitor.type === "group" && this.groupHasSelectedDescendant(monitor.id, selected);
+        },
+        /**
+         * Check whether any descendant group is selected.
+         * @param {number} groupID Parent group id
+         * @param {Set<string>} selected Selected group ids
+         * @returns {boolean} True when a descendant group is selected
+         */
+        groupHasSelectedDescendant(groupID, selected) {
+            const children = this.childrenByParent.get(groupID) ?? [];
+            return children.some(
+                (child) =>
+                    (child.type === "group" &&
+                        (selected.has(String(child.id)) ||
+                            this.groupHasSelectedDescendant(child.id, selected))) ||
+                    (child.type !== "group" && selected.has(String(child.parent)))
+            );
         },
         /**
          * Function used in Array.sort to order monitors in a list.

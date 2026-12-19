@@ -100,13 +100,16 @@ call them.
   The
   drawer's ping chart now offers 30d, 90d and All (the server's one-year
   retained history) and defaults to All when no period is saved.
-- A full-page **Monitor List** is available at `/list`. It has the existing
-  group collapse chevrons and group-aware filtering, but rows open the same
-  stats drawer as the honeycomb (modified clicks still open the detail page).
-  Clicking a group row opens its drawer; the chevron is the collapse control.
-  Selection mode remains available for the planned deletion workflow. The
-  list icon on Monitors opens this page. The legacy Dashboard route is kept
-  for existing detail links and automation.
+- A full-page **Monitor List** is available at `/list`. The page is only the
+  list, with no separate page header or actions. Both it and the board expose
+  the same filter option set: search, groups, status (All, Up, Down, Pending,
+  Maintenance, Unknown, Running, Paused) and tags. The list's counts use the
+  same service-only totals as the board. Groups keep their collapse chevrons;
+  rows open the same stats drawer as the honeycomb (modified clicks still open
+  the detail page). Clicking a group row opens its drawer; the chevron is the
+  collapse control. Selection mode remains available for the planned deletion
+  workflow. The list icon on Monitors opens this page. The legacy Dashboard
+  route is kept for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers

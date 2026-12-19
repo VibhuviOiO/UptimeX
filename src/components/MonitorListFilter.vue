@@ -1,5 +1,52 @@
 <template>
     <MonitorListFilterDropdown
+        v-if="showGroupFilter && groupList.length > 0"
+        test-id="filter-group"
+        :filterActive="filterState.groups?.length > 0"
+    >
+        <template #status>
+            <span>{{ selectedGroupsLabel }}</span>
+        </template>
+        <template #dropdown>
+            <li>
+                <div
+                    class="dropdown-item"
+                    tabindex="0"
+                    data-testid="filter-group-all"
+                    @click.stop="clearGroupFilter"
+                >
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span>{{ $t("All groups") }}</span>
+                        <span class="ps-3">
+                            {{ counts.all }}
+                            <span v-if="!filterState.groups?.length" class="filter-active">
+                                <font-awesome-icon icon="check" />
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </li>
+            <li v-for="group in groupList" :key="group.id">
+                <div
+                    class="dropdown-item"
+                    tabindex="0"
+                    :data-testid="'filter-group-' + group.id"
+                    @click.stop="toggleGroupFilter(group.id)"
+                >
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span>{{ group.name }}</span>
+                        <span class="ps-3">
+                            {{ getGroupMonitorCount(group.id) }}
+                            <span v-if="filterState.groups?.includes(group.id)" class="px-1 filter-active">
+                                <font-awesome-icon icon="check" />
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </li>
+        </template>
+    </MonitorListFilterDropdown>
+    <MonitorListFilterDropdown
         test-id="filter-status"
         :filterActive="filterState.status?.length > 0 || filterState.active?.length > 0"
     >
@@ -25,13 +72,36 @@
                 <div
                     class="dropdown-item"
                     tabindex="0"
+                    data-testid="filter-status-all"
+                    @click.stop="clearStatusFilter"
+                >
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span>{{ $t("All") }}</span>
+                        <span
+                            class="ps-3"
+                        >
+                            {{ counts.all }}
+                            <span
+                                v-if="!filterState.status?.length && !filterState.active?.length"
+                                class="filter-active"
+                            >
+                                <font-awesome-icon icon="check" />
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div
+                    class="dropdown-item"
+                    tabindex="0"
                     data-testid="filter-status-up"
                     @click.stop="toggleStatusFilter(1)"
                 >
                     <div class="d-flex align-items-center justify-content-between">
                         <Status :status="1" />
                         <span class="ps-3">
-                            {{ $root.stats.up }}
+                            {{ counts.up }}
                             <span v-if="filterState.status?.includes(1)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
@@ -49,7 +119,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <Status :status="0" />
                         <span class="ps-3">
-                            {{ $root.stats.down }}
+                            {{ counts.down }}
                             <span v-if="filterState.status?.includes(0)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
@@ -67,7 +137,7 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <Status :status="2" />
                         <span class="ps-3">
-                            {{ $root.stats.pending }}
+                            {{ counts.pending }}
                             <span v-if="filterState.status?.includes(2)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
@@ -85,8 +155,26 @@
                     <div class="d-flex align-items-center justify-content-between">
                         <Status :status="3" />
                         <span class="ps-3">
-                            {{ $root.stats.maintenance }}
+                            {{ counts.maintenance }}
                             <span v-if="filterState.status?.includes(3)" class="px-1 filter-active">
+                                <font-awesome-icon icon="check" />
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <div
+                    class="dropdown-item"
+                    tabindex="0"
+                    data-testid="filter-status-unknown"
+                    @click.stop="toggleStatusFilter(-1)"
+                >
+                    <div class="d-flex align-items-center justify-content-between">
+                        <Status :status="-1" />
+                        <span class="ps-3">
+                            {{ counts.unknown }}
+                            <span v-if="filterState.status?.includes(-1)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
                         </span>
@@ -109,7 +197,7 @@
                             {{ $t("Running") }}
                         </span>
                         <span class="ps-3">
-                            {{ $root.stats.active }}
+                            {{ counts.running }}
                             <span v-if="filterState.active?.includes(true)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
@@ -130,7 +218,7 @@
                             {{ $t("filterActivePaused") }}
                         </span>
                         <span class="ps-3">
-                            {{ $root.stats.pause }}
+                            {{ counts.paused }}
                             <span v-if="filterState.active?.includes(false)" class="px-1 filter-active">
                                 <font-awesome-icon icon="check" />
                             </span>
@@ -227,6 +315,16 @@ export default {
             type: Boolean,
             default: false,
         },
+        /** Show the multi-select group filter */
+        showGroupFilter: {
+            type: Boolean,
+            default: false,
+        },
+        /** Service-only filter counts shared with the Monitors board */
+        statusCounts: {
+            type: Object,
+            default: null,
+        },
     },
     emits: ["updateFilter", "toggle-collapse-all"],
     data() {
@@ -235,6 +333,38 @@ export default {
         };
     },
     computed: {
+        counts() {
+            return (
+                this.statusCounts ?? {
+                    all: this.$root.stats.active + this.$root.stats.pause,
+                    up: this.$root.stats.up,
+                    down: this.$root.stats.down,
+                    pending: this.$root.stats.pending,
+                    maintenance: this.$root.stats.maintenance,
+                    unknown: this.$root.stats.unknown,
+                    running: this.$root.stats.active,
+                    paused: this.$root.stats.pause,
+                }
+            );
+        },
+        groupList() {
+            return Object.values(this.$root.monitorList)
+                .filter((monitor) => monitor.type === "group")
+                .sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
+        },
+        selectedGroupsLabel() {
+            const selected = this.filterState.groups ?? [];
+            if (selected.length === 0) {
+                return this.$t("All groups");
+            }
+            const names = selected
+                .map((id) => this.$root.monitorList[id]?.name)
+                .filter(Boolean);
+            if (names.length <= 1) {
+                return names[0] ?? this.$t("Group");
+            }
+            return `${names[0]} +${names.length - 1}`;
+        },
         numFiltersActive() {
             let num = 0;
 
@@ -251,6 +381,48 @@ export default {
         this.getExistingTags();
     },
     methods: {
+        clearStatusFilter() {
+            this.$emit("updateFilter", {
+                ...this.filterState,
+                status: null,
+                active: null,
+            });
+        },
+        toggleGroupFilter(groupID) {
+            let newFilter = {
+                ...this.filterState,
+            };
+            if (newFilter.groups == null) {
+                newFilter.groups = [groupID];
+            } else if (newFilter.groups.includes(groupID)) {
+                newFilter.groups = newFilter.groups.filter((id) => id !== groupID);
+            } else {
+                newFilter.groups = [...newFilter.groups, groupID];
+            }
+            this.$emit("updateFilter", newFilter);
+        },
+        clearGroupFilter() {
+            this.$emit("updateFilter", {
+                ...this.filterState,
+                groups: null,
+            });
+        },
+        /**
+         * Count leaf service monitors below a group.
+         * @param {number} groupID Group monitor id
+         * @returns {number} Number of descendant services
+         */
+        getGroupMonitorCount(groupID) {
+            const children = Object.values(this.$root.monitorList).filter(
+                (monitor) => monitor.parent === groupID
+            );
+            return children.reduce(
+                (count, child) =>
+                    count +
+                    (child.type === "group" ? this.getGroupMonitorCount(child.id) : 1),
+                0
+            );
+        },
         toggleStatusFilter(status) {
             let newFilter = {
                 ...this.filterState,
@@ -313,7 +485,10 @@ export default {
         },
         getTaggedMonitorCount(tag) {
             return Object.values(this.$root.monitorList).filter((monitor) => {
-                return monitor.tags.find((monitorTag) => monitorTag.tag_id === tag.id);
+                return (
+                    monitor.type !== "group" &&
+                    monitor.tags.find((monitorTag) => monitorTag.tag_id === tag.id)
+                );
             }).length;
         },
     },
