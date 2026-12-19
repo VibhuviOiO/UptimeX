@@ -1593,9 +1593,23 @@ h1 {
 
 .status-page-embedded {
     display: flex;
-    align-items: flex-start;
-    gap: 24px;
+    align-items: stretch;
+    gap: 0;
     max-width: none;
+    height: calc(100vh - 145px);
+    min-height: 520px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+
+    .dark & {
+        border-color: $dark-border-color;
+        background: $dark-bg;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
 
     h1 {
         display: block;
@@ -1603,20 +1617,28 @@ h1 {
 
     .main.edit {
         margin-left: 0;
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-width: 0;
+        height: 100%;
+        padding: 16px 24px 24px;
+        overflow-y: auto;
     }
 
     .sidebar {
         display: flex;
         flex-direction: column;
-        position: sticky;
-        top: 0;
-        align-self: flex-start;
+        position: static;
         flex: 0 0 300px;
         width: 300px;
-        height: calc(100vh - 110px);
+        height: 100%;
         overflow: hidden;
+        border-right: 1px solid #e2e8f0;
+        background: #f8fafc;
+
+        .dark & {
+            border-right-color: $dark-border-color;
+            background: $dark-bg2;
+        }
 
         .sidebar-body {
             padding: 0 20px 20px;
@@ -1632,6 +1654,11 @@ h1 {
             width: 300px;
             height: 70px;
             padding: 10px 20px;
+            background: #f8fafc;
+
+            .dark & {
+                background: $dark-bg2;
+            }
         }
     }
 }
@@ -1639,7 +1666,10 @@ h1 {
 @media (max-width: 1400px) {
     .status-page-embedded {
         flex-direction: column;
-        gap: 16px;
+        gap: 0;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
 
         .sidebar {
             position: static;
@@ -1649,6 +1679,7 @@ h1 {
             overflow: visible;
             border-right: 0;
             border-bottom: 1px solid #ededed;
+            background: #f8fafc;
 
             .sidebar-body {
                 height: auto;
@@ -1664,6 +1695,8 @@ h1 {
         }
 
         .main.edit {
+            height: auto;
+            overflow: visible;
             flex: 0 0 auto;
             width: 100%;
         }
