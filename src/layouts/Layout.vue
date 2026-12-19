@@ -45,12 +45,6 @@
                         {{ $t("Dashboard") }}
                     </router-link>
                 </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link to="/honeycomb" class="nav-link">
-                        <font-awesome-icon icon="th" />
-                        {{ $t("Honeycomb") }}
-                    </router-link>
-                </li>
                 <li v-if="$root.loggedIn" class="nav-item">
                     <div class="dropdown dropdown-profile-pic">
                         <div class="nav-link" data-bs-toggle="dropdown">

@@ -2,8 +2,17 @@
     <div class="container-fluid">
         <div class="row">
             <div v-if="!$root.isMobile" class="col-12 col-md-5 col-xl-4 ps-0">
-                <div>
-                    <router-link to="/add" class="btn btn-primary mb-3">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <router-link
+                        to="/honeycomb"
+                        class="btn btn-outline-primary icon-button"
+                        :title="$t('Honeycomb')"
+                        :aria-label="$t('Honeycomb')"
+                        data-testid="honeycomb-open-button"
+                    >
+                        <font-awesome-icon icon="th" />
+                    </router-link>
+                    <router-link to="/add" class="btn btn-primary">
                         <font-awesome-icon icon="plus" />
                         {{ $t("Add New Monitor") }}
                     </router-link>

@@ -1,9 +1,9 @@
 <svg width="640" height="640" viewBox="0 0 640 640" fill="none" xmlns="http://www.w3.org/2000/svg">
     <defs>
         <linearGradient id="uptimex-hex" x1="112" y1="74" x2="528" y2="566" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#7CE8A4" />
-            <stop offset="0.52" stop-color="#3DD68C" />
-            <stop offset="1" stop-color="#0E9F6E" />
+            <stop stop-color="#4EE46F" />
+            <stop offset="0.52" stop-color="#19A337" />
+            <stop offset="1" stop-color="#0F7A28" />
         </linearGradient>
         <linearGradient id="uptimex-shine" x1="160" y1="60" x2="480" y2="360" gradientUnits="userSpaceOnUse">
             <stop stop-color="#FFFFFF" stop-opacity="0.34" />

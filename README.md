@@ -47,7 +47,7 @@ npm start
 ```
 
 Then open <http://localhost:3001>. On first run the setup page lets you choose SQLite (recommended
-for small installs) or MariaDB.
+for small installs), MariaDB/MySQL or PostgreSQL.
 
 ### Development
 
@@ -63,10 +63,37 @@ HEADLESS_E2E_TESTS=1 npx playwright test test/e2e/specs/monitor-details.spec.js
 ```
 
 Local development is native Node.js and does **not** need Docker. Use SQLite
-for day-to-day work; only the optional database integration tests use
-Testcontainers/Docker. Skip them with `SKIP_TESTCONTAINER=1` when Docker is not
-available. Docker is a deployment/release convenience, not a local build
-requirement.
+for day-to-day work. Docker is optional and only used for database integration
+tests, the lightweight demo target containers below and release images. Skip
+the database integration tests with `SKIP_TESTCONTAINER=1` when Docker is not
+available. It is not required to run or build the app locally.
+
+### Local demo data
+
+Lightweight HTTP and HTTPS target containers are available for testing the
+Honeycomb view and monitor checks:
+
+```bash
+npm run test-targets:up
+
+# In another terminal, after creating the admin account:
+UPTIMEX_URL=http://localhost:3001 \
+UPTIMEX_USERNAME=admin \
+UPTIMEX_PASSWORD='your-password' \
+npm run seed-demo
+```
+
+The targets are `http://localhost:8080` and `https://localhost:8443` (the HTTPS
+monitor sets `ignoreTls`). The seed creates two groups: **Local test targets**
+and **Network checks**, including ping and HTTPS example monitors. Re-running
+the seed skips existing names. Stop the targets with:
+
+```bash
+npm run test-targets:down
+```
+
+Ping is not forwarded through Docker port mapping, so its sample monitors use
+host-reachable addresses (`127.0.0.1` and `1.1.1.1`) instead of a container IP.
 
 ## Databases
 

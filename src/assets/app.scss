@@ -126,6 +126,16 @@ optgroup {
     border-radius: 25px;
 }
 
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+}
+
 .btn-primary {
     color: $primary-contrast;
 

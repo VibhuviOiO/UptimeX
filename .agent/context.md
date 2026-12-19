@@ -55,7 +55,12 @@ call them.
 
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
 - The `/honeycomb` service board is implemented with search, group and status
-  filters, light/dark themes and a Playwright spec.
+  filters, light/dark themes and a Playwright spec. It is reached from the
+  honeycomb toggle beside Add New Monitor in the Dashboard sidebar; the
+  honeycomb header has a list icon back to the Dashboard.
+- Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
+  target containers, and `npm run seed-demo` creates the sample groups and
+  monitors after an admin account exists.
 - Database support includes PostgreSQL connection, schema bootstrap,
   migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
   integration test. An app-level smoke (setup page, admin creation, HTTP

@@ -32,6 +32,16 @@
                     </option>
                 </select>
 
+                <router-link
+                    to="/dashboard"
+                    class="btn btn-outline-primary icon-button"
+                    :title="$t('Dashboard')"
+                    :aria-label="$t('Dashboard')"
+                    data-testid="honeycomb-back-button"
+                >
+                    <font-awesome-icon icon="list" />
+                </router-link>
+
                 <router-link to="/add" class="btn btn-primary add-button">
                     <font-awesome-icon icon="plus" />
                     {{ $t("Add New Monitor") }}

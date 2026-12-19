@@ -1,0 +1,20 @@
+name: uptimex-test-targets
+
+services:
+  http:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    labels:
+      com.uptimex.role: "test-target"
+
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+    volumes:
+      - ./extra/test-targets/Caddyfile:/etc/caddy/Caddyfile:ro
+    labels:
+      com.uptimex.role: "test-target"
