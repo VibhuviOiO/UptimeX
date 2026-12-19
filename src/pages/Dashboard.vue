@@ -10,8 +10,8 @@
                     <router-link
                         to="/honeycomb"
                         class="btn icon-button honeycomb-toggle ms-auto"
-                        :title="$t('Honeycomb')"
-                        :aria-label="$t('Honeycomb')"
+                        :title="$t('MonitorsView')"
+                        :aria-label="$t('MonitorsView')"
                         data-testid="honeycomb-open-button"
                     >
                         <HoneycombIcon />
@@ -56,10 +56,15 @@ export default {
 }
 
 .honeycomb-toggle {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    margin-right: -7px;
     color: $primary;
     background-color: transparent;
     border: 0;
     border-radius: 12px;
+    font-size: 2rem;
 
     &:hover,
     &:focus-visible {

@@ -1684,6 +1684,7 @@
     "opushGroup": "Group",
     "opushSoundDescription": "Optional. A sound name such as chime or alarm. Leave empty to use the app's default sound.",
     "Honeycomb": "Honeycomb",
+    "MonitorsView": "Monitors",
     "HoneycombSubtitle": "A live hex map of every service, grouped into colour-coded clusters with current state and recent checks.",
     "All": "All",
     "All groups": "All groups",

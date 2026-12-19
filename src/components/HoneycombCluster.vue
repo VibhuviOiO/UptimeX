@@ -120,19 +120,8 @@ export default {
     min-width: 0;
     box-sizing: border-box;
     overflow: hidden;
-    padding: 14px 14px 18px;
-    border: 1px solid var(--hc-page-border);
-    border-top: 3px solid var(--hc-group-color);
-    border-radius: 22px;
-    background:
-        radial-gradient(circle at 15% 0%, var(--hc-group-soft), transparent 45%),
-        var(--hc-page-surface);
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+    padding: 0 2px 2px;
     color: var(--hc-page-text);
-
-    .dark & {
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
-    }
 }
 
 .cluster-header {
@@ -140,8 +129,13 @@ export default {
     flex: 0 0 auto;
     align-items: center;
     gap: 8px;
+    width: fit-content;
+    max-width: 100%;
     min-width: 0;
-    margin: 0 4px 10px;
+    margin: 0 2px 8px;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: var(--hc-group-soft);
 }
 
 .cluster-dot {

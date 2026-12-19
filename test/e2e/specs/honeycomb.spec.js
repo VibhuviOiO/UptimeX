@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 import { login, restoreSqliteSnapshot } from "../util-test";
 
-test.describe("Honeycomb view", () => {
+test.describe("Monitors view", () => {
     test.beforeEach(async ({ page }) => {
         await restoreSqliteSnapshot(page);
     });
@@ -20,7 +20,7 @@ test.describe("Honeycomb view", () => {
         await page.waitForURL(/\/dashboard\/\d+/);
 
         await page.goto("./honeycomb");
-        await expect(page.getByRole("heading", { name: "Honeycomb" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
         await expect(page.getByTestId("honeycomb-tile")).toHaveCount(1);
         await expect(page.getByTestId("honeycomb-tile")).toContainText("Honeycomb Service");
 

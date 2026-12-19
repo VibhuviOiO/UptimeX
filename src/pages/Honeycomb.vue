@@ -2,7 +2,7 @@
     <div class="honeycomb-page" data-testid="honeycomb-page">
         <div class="honeycomb-header">
             <div class="honeycomb-heading">
-                <h1 class="honeycomb-title">{{ $t("Honeycomb") }}</h1>
+                <h1 class="honeycomb-title">{{ $t("MonitorsView") }}</h1>
             </div>
 
             <div class="honeycomb-controls">

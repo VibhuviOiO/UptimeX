@@ -4,10 +4,17 @@
         class="hex-link"
         :class="{ 'is-compact': compact }"
         :aria-label="ariaLabel"
-        :title="tooltip"
         data-testid="honeycomb-tile"
+        @focus="showTooltip"
+        @blur="hideTooltip"
+        @keydown.esc="hideTooltip"
     >
-        <span class="hex-frame" :class="'is-' + status">
+        <span
+            class="hex-frame"
+            :class="'is-' + status"
+            @mouseenter="showTooltip"
+            @mouseleave="hideTooltip"
+        >
             <span class="hex-surface">
                 <span class="hex-icon" aria-hidden="true">
                     <font-awesome-icon :icon="statusIcon" />
@@ -26,6 +33,35 @@
             </span>
         </span>
     </router-link>
+    <Teleport to="body">
+        <div
+            v-if="tooltipOpen"
+            class="hex-tooltip"
+            :class="['is-' + status, { 'is-below': tooltipBelow }]"
+            :style="tooltipStyle"
+            role="tooltip"
+        >
+            <div class="hex-tooltip-heading">
+                <span class="hex-tooltip-dot" aria-hidden="true"></span>
+                <span class="hex-tooltip-name">{{ monitor.name }}</span>
+            </div>
+            <div v-if="groupName" class="hex-tooltip-group">{{ groupName }}</div>
+            <div class="hex-tooltip-stats">
+                <div class="hex-tooltip-row">
+                    <span class="hex-tooltip-label">{{ $t("Status") }}</span>
+                    <strong class="hex-tooltip-value hex-tooltip-status">{{ statusLabel }}</strong>
+                </div>
+                <div class="hex-tooltip-row">
+                    <span class="hex-tooltip-label">{{ $t("Uptime") }} 24h</span>
+                    <strong class="hex-tooltip-value">{{ uptime }}</strong>
+                </div>
+                <div class="hex-tooltip-row">
+                    <span class="hex-tooltip-label">{{ $t("Avg. Ping") }}</span>
+                    <strong class="hex-tooltip-value">{{ ping }}</strong>
+                </div>
+            </div>
+        </div>
+    </Teleport>
 </template>
 
 <script>
@@ -72,6 +108,13 @@ export default {
             default: false,
         },
     },
+    data() {
+        return {
+            tooltipOpen: false,
+            tooltipBelow: false,
+            tooltipStyle: {},
+        };
+    },
     computed: {
         monitorURL() {
             return getMonitorRelativeURL(this.monitor.id);
@@ -114,19 +157,16 @@ export default {
             const group = this.monitor.parent ? this.$root.monitorList[this.monitor.parent] : null;
             return group?.name ?? "";
         },
-        tooltip() {
+        ariaLabel() {
             return [
                 this.monitor.name,
                 this.groupName,
-                `${this.$t("Status")}: ${this.statusLabel}`,
-                `${this.$t("Uptime")} 24h: ${this.uptime}`,
-                `${this.$t("Avg. Ping")}: ${this.ping}`,
+                this.statusLabel,
+                `${this.$t("Uptime")} 24h ${this.uptime}`,
+                `${this.$t("Avg. Ping")} ${this.ping}`,
             ]
                 .filter(Boolean)
-                .join("\n");
-        },
-        ariaLabel() {
-            return `${this.monitor.name}: ${this.statusLabel}, ${this.$t("Uptime")} ${this.uptime}`;
+                .join(", ");
         },
     },
     watch: {
@@ -139,11 +179,207 @@ export default {
     mounted() {
         requestHeartbeatHistory(this.$root, this.monitor.id);
     },
+    methods: {
+        showTooltip(event) {
+            const target = event.currentTarget;
+            if (!target) {
+                return;
+            }
+            const rect = target.getBoundingClientRect();
+            const isKeyboardFocus = event.type === "focus";
+            const pointerX = isKeyboardFocus ? rect.left + rect.width / 2 : event.clientX;
+            const pointerY = isKeyboardFocus ? rect.top : event.clientY;
+            const width = Math.min(280, Math.max(160, window.innerWidth - 24));
+            const halfWidth = width / 2;
+            const minLeft = halfWidth + 12;
+            const maxLeft = Math.max(minLeft, window.innerWidth - halfWidth - 12);
+            const left = Math.min(Math.max(pointerX, minLeft), maxLeft);
+            const below = pointerY < window.innerHeight * 0.45;
+            const groupColor =
+                getComputedStyle(target).getPropertyValue("--hc-group-color").trim() || "#19a337";
+
+            this.tooltipStyle = {
+                left: `${left}px`,
+                top: `${pointerY}px`,
+                width: `${width}px`,
+                "--hc-tooltip-color": groupColor,
+                transform: below
+                    ? "translate(-50%, 14px)"
+                    : "translate(-50%, calc(-100% - 14px))",
+            };
+            this.tooltipBelow = below;
+            this.tooltipOpen = true;
+        },
+        hideTooltip() {
+            this.tooltipOpen = false;
+        },
+    },
 };
 </script>
 
 <style lang="scss" scoped>
 $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+
+.hex-tooltip {
+    position: fixed;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 280px;
+    padding: 12px 14px;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-top: 3px solid var(--hc-tooltip-color, #19a337);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.2);
+    color: #0f172a;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 14px));
+    white-space: normal;
+
+    &::after {
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        width: 12px;
+        height: 12px;
+        border-right: 1px solid rgba(15, 23, 42, 0.1);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+        background: #ffffff;
+        content: "";
+        transform: translateX(-50%) rotate(45deg);
+    }
+
+    &.is-below::after {
+        top: -7px;
+        bottom: auto;
+        transform: translateX(-50%) rotate(225deg);
+    }
+
+    .hex-tooltip-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .hex-tooltip-dot {
+        flex: 0 0 auto;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--hc-tooltip-color, #19a337);
+    }
+
+    .hex-tooltip-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 0.86rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .hex-tooltip-group {
+        margin-top: -4px;
+        color: #64748b;
+        font-size: 0.72rem;
+        overflow-wrap: anywhere;
+    }
+
+    .hex-tooltip-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .hex-tooltip-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .hex-tooltip-label {
+        color: #64748b;
+    }
+
+    .hex-tooltip-value {
+        font-size: 0.82rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hex-tooltip-status {
+        text-transform: capitalize;
+    }
+
+    &.is-up .hex-tooltip-status {
+        color: #15803d;
+    }
+
+    &.is-down .hex-tooltip-status {
+        color: #b91c1c;
+    }
+
+    &.is-pending .hex-tooltip-status {
+        color: #b45309;
+    }
+
+    &.is-maintenance .hex-tooltip-status {
+        color: #1d4ed8;
+    }
+
+    &.is-paused .hex-tooltip-status {
+        color: #4b5563;
+    }
+
+    &.is-unknown .hex-tooltip-status {
+        color: #475569;
+    }
+
+    .dark & {
+        border-color: rgba(148, 163, 184, 0.16);
+        background: #111821;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        color: #e6edf3;
+
+        &::after {
+            border-color: rgba(148, 163, 184, 0.16);
+            background: #111821;
+        }
+
+        .hex-tooltip-group,
+        .hex-tooltip-label {
+            color: #8b98a5;
+        }
+
+        &.is-up .hex-tooltip-status {
+            color: #4ade80;
+        }
+
+        &.is-down .hex-tooltip-status {
+            color: #f87171;
+        }
+
+        &.is-pending .hex-tooltip-status {
+            color: #fbbf24;
+        }
+
+        &.is-maintenance .hex-tooltip-status {
+            color: #60a5fa;
+        }
+
+        &.is-paused .hex-tooltip-status {
+            color: #cbd5e1;
+        }
+
+        &.is-unknown .hex-tooltip-status {
+            color: #cbd5e1;
+        }
+    }
+}
 
 .hex-link {
     flex: 0 0 var(--hex-w);
@@ -250,14 +486,18 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     gap: 2px;
     padding: 22% 12% 18%;
     clip-path: $hex-shape;
-    background: linear-gradient(160deg, #ffffff 0%, #f5f8f6 100%);
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.93) 0%, rgba(255, 255, 255, 0.8) 100%),
+        var(--hc-group-color, #64748b);
     color: #0f172a;
     text-align: center;
     overflow: hidden;
     box-sizing: border-box;
 
     .dark & {
-        background: linear-gradient(160deg, #18212c 0%, #0b1017 100%);
+        background:
+            linear-gradient(160deg, rgba(24, 33, 44, 0.9) 0%, rgba(11, 16, 23, 0.8) 100%),
+            var(--hc-group-color, #64748b);
         color: #e6edf3;
     }
 }

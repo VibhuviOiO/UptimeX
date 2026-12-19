@@ -145,7 +145,7 @@
 
             <router-link to="/honeycomb" class="nav-link">
                 <div><HoneycombIcon /></div>
-                {{ $t("Honeycomb") }}
+                {{ $t("MonitorsView") }}
             </router-link>
 
             <router-link to="/add" class="nav-link">
