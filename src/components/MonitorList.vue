@@ -1,6 +1,6 @@
 <template>
     <div class="shadow-box mb-3 p-0" :style="boxStyle">
-        <div class="list-header">
+        <div v-if="!hideHeader" class="list-header">
             <!-- Line 1: Checkbox + Status + Tags + Search Bar -->
             <div class="filter-row">
                 <div class="search-wrapper">
@@ -179,6 +179,21 @@ export default {
             type: Boolean,
             default: false,
         },
+        /** Hide the built-in filter row, for pages that own a shared header */
+        hideHeader: {
+            type: Boolean,
+            default: false,
+        },
+        /** Extra vertical space consumed by a page-level header */
+        heightOffset: {
+            type: Number,
+            default: 0,
+        },
+        /** Optional service ids that survive the shared page filters */
+        allowedMonitorIds: {
+            type: Object,
+            default: null,
+        },
     },
     emits: ["monitor-select"],
     data() {
@@ -254,13 +269,14 @@ export default {
          * @returns {object} Style for monitor list
          */
         boxStyle() {
+            const offset = this.heightOffset;
             if (window.innerWidth > 550) {
                 return {
-                    height: `calc(100vh - 160px + ${this.windowTop}px)`,
+                    height: `calc(100vh - 160px + ${this.windowTop}px - ${offset}px)`,
                 };
             } else {
                 return {
-                    height: "calc(100vh - 160px)",
+                    height: `calc(100vh - 160px - ${offset}px)`,
                 };
             }
         },
@@ -286,10 +302,10 @@ export default {
         monitorListStyle() {
             // The header height has to be changed in case it is modified in the future.
             // +10px is the margin-bottom of the header
-            let listHeaderHeight = 58 + 10;
+            let listHeaderHeight = this.hideHeader ? 0 : 58 + 10;
 
             // Only add extra height when selection row is visible
-            if (this.selectMode && this.selectedMonitorCount > 0) {
+            if (!this.hideHeader && this.selectMode && this.selectedMonitorCount > 0) {
                 listHeaderHeight += 42;
             }
 
@@ -687,6 +703,16 @@ export default {
          * @returns {boolean} Should the monitor be displayed
          */
         filterFunc(monitor) {
+            if (this.allowedMonitorIds) {
+                if (monitor.type === "group") {
+                    const children = this.childrenByParent.get(monitor.id) ?? [];
+                    return children.some((child) => this.filterFunc(child));
+                }
+                if (!this.allowedMonitorIds.has(monitor.id)) {
+                    return false;
+                }
+            }
+
             if (this.filterState.groups?.length && !this.matchesGroupSelection(monitor)) {
                 return false;
             }
