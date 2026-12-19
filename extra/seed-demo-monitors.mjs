@@ -4,8 +4,8 @@ import { io } from "socket.io-client";
 /**
  * Seed sample groups and monitors in a running UptimeX instance.
  *
- * The HTTP/HTTPS targets are the lightweight containers in
- * compose.test-targets.yaml. Ping uses a host-reachable address because Docker
+ * The HTTP/HTTPS/Redis targets are the lightweight containers in
+ * compose.test-targets.yaml. Ping uses host-reachable addresses because Docker
  * port publishing does not forward ICMP to containers.
  */
 
@@ -79,10 +79,58 @@ const demoGroups = [
                 url: "http://localhost:8080",
             },
             {
+                name: "HTTP Keyword Local",
+                type: "keyword",
+                url: "http://localhost:8080",
+                keyword: "UptimeX",
+            },
+            {
+                name: "HTTP JSON Local",
+                type: "json-query",
+                url: "http://localhost:8080/status.json",
+                jsonPath: "status",
+                jsonPathOperator: "==",
+                expectedValue: "ok",
+            },
+            {
                 name: "HTTPS Local Container",
                 type: "http",
                 url: "https://localhost:8443",
                 ignoreTls: true,
+            },
+            {
+                name: "Redis Local",
+                type: "redis",
+                databaseConnectionString: "redis://127.0.0.1:6379",
+            },
+        ],
+    },
+    {
+        name: "Port checks",
+        monitors: [
+            {
+                name: "Port HTTP Local",
+                type: "port",
+                hostname: "127.0.0.1",
+                port: 8080,
+            },
+            {
+                name: "Port HTTPS Local",
+                type: "port",
+                hostname: "127.0.0.1",
+                port: 8443,
+            },
+            {
+                name: "Port Redis Local",
+                type: "port",
+                hostname: "127.0.0.1",
+                port: 6379,
+            },
+            {
+                name: "Port Public HTTPS",
+                type: "port",
+                hostname: "example.com",
+                port: 443,
             },
         ],
     },
@@ -110,9 +158,35 @@ const demoGroups = [
                 ping_per_request_timeout: 2,
             },
             {
+                name: "DNS Example A",
+                type: "dns",
+                hostname: "example.com",
+                dns_resolve_server: "1.1.1.1",
+                dns_resolve_type: "A",
+                port: 53,
+            },
+        ],
+    },
+    {
+        name: "Public websites",
+        monitors: [
+            {
                 name: "HTTPS Example",
                 type: "http",
                 url: "https://example.com",
+                interval: 60,
+            },
+            {
+                name: "HTTPS Cloudflare",
+                type: "http",
+                url: "https://www.cloudflare.com",
+                interval: 60,
+            },
+            {
+                name: "HTTPS GitHub",
+                type: "http",
+                url: "https://github.com",
+                interval: 60,
             },
         ],
     },

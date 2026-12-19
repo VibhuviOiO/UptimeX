@@ -83,10 +83,16 @@ UPTIMEX_PASSWORD='your-password' \
 npm run seed-demo
 ```
 
-The targets are `http://localhost:8080` and `https://localhost:8443` (the HTTPS
-monitor sets `ignoreTls`). The seed creates two groups: **Local test targets**
-and **Network checks**, including ping and HTTPS example monitors. Re-running
-the seed skips existing names. Stop the targets with:
+The targets are:
+
+- nginx HTTP: `http://localhost:8080` (includes a keyword page and `status.json`)
+- Caddy HTTPS: `https://localhost:8443` (internal CA; the monitor sets `ignoreTls`)
+- Redis: `localhost:6379`
+
+The seed creates four groups: **Local test targets**, **Port checks**,
+**Network checks** and **Public websites**. It covers HTTP, HTTP keyword, JSON
+query, HTTPS, TCP port, Redis, ping, DNS and public HTTPS domain monitors.
+Re-running the seed skips existing names. Stop the targets with:
 
 ```bash
 npm run test-targets:down

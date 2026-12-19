@@ -59,8 +59,10 @@ call them.
   honeycomb toggle beside Add New Monitor in the Dashboard sidebar; the
   honeycomb header has a list icon back to the Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
-  target containers, and `npm run seed-demo` creates the sample groups and
-  monitors after an admin account exists.
+  and Redis target containers, and `npm run seed-demo` creates the sample
+  groups and monitors after an admin account exists. The sample set covers
+  HTTP, keyword, JSON query, HTTPS, port, Redis, ping, DNS and public HTTPS
+  checks.
 - Database support includes PostgreSQL connection, schema bootstrap,
   migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
   integration test. An app-level smoke (setup page, admin creation, HTTP

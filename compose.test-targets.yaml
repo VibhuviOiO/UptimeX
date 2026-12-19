@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     ports:
       - "8080:80"
+    volumes:
+      - ./extra/test-targets/http-content:/usr/share/nginx/html:ro
     labels:
       com.uptimex.role: "test-target"
 
@@ -16,5 +18,13 @@ services:
       - "8443:443"
     volumes:
       - ./extra/test-targets/Caddyfile:/etc/caddy/Caddyfile:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
     labels:
       com.uptimex.role: "test-target"
