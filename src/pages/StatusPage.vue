@@ -1594,6 +1594,7 @@ h1 {
 .status-page-embedded {
     display: flex;
     align-items: flex-start;
+    gap: 24px;
     max-width: none;
 
     h1 {
@@ -1618,6 +1619,7 @@ h1 {
         overflow: hidden;
 
         .sidebar-body {
+            padding: 0 20px 20px;
             height: auto;
             flex: 1 1 auto;
             min-height: 0;
@@ -1629,6 +1631,7 @@ h1 {
             flex: 0 0 auto;
             width: 300px;
             height: 70px;
+            padding: 10px 20px;
         }
     }
 }
@@ -1636,6 +1639,7 @@ h1 {
 @media (max-width: 1400px) {
     .status-page-embedded {
         flex-direction: column;
+        gap: 16px;
 
         .sidebar {
             position: static;
