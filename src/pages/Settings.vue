@@ -20,6 +20,7 @@
                 <div v-if="showSubMenu" class="settings-menu col-lg-3 col-md-5">
                     <router-link v-for="(item, key) in subMenus" :key="key" :to="`/settings/${key}`">
                         <div class="menu-item">
+                            <font-awesome-icon :icon="item.icon" class="settings-menu-icon" />
                             {{ item.title }}
                         </div>
                     </router-link>
@@ -83,39 +84,51 @@ export default {
             return {
                 general: {
                     title: this.$t("General"),
+                    icon: "cog",
                 },
                 appearance: {
                     title: this.$t("Appearance"),
+                    icon: "palette",
                 },
                 notifications: {
                     title: this.$t("Notifications"),
+                    icon: "bell",
                 },
                 "reverse-proxy": {
                     title: this.$t("Reverse Proxy"),
+                    icon: "link",
                 },
                 tags: {
                     title: this.$t("Tags"),
+                    icon: "tag",
                 },
                 "monitor-history": {
                     title: this.$t("Monitor History"),
+                    icon: "tachometer-alt",
                 },
                 "docker-hosts": {
                     title: this.$t("Docker Hosts"),
+                    icon: "cube",
                 },
                 "remote-browsers": {
                     title: this.$t("Remote Browsers"),
+                    icon: "external-link-square-alt",
                 },
                 security: {
                     title: this.$t("Security"),
+                    icon: "lock",
                 },
                 "api-keys": {
                     title: this.$t("API Keys"),
+                    icon: "key",
                 },
                 proxies: {
                     title: this.$t("Proxies"),
+                    icon: "network-wired",
                 },
                 about: {
                     title: this.$t("About"),
+                    icon: "info-circle",
                 },
             };
         },
@@ -249,8 +262,26 @@ export default {
 @import "../assets/vars.scss";
 
 .shadow-box-settings {
-    padding: 20px;
-    min-height: calc(100vh - 155px);
+    padding: 0;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+
+    .dark & {
+        border-color: $dark-border-color;
+        background: $dark-bg;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    > .row {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        margin: 0;
+    }
 }
 
 footer {
@@ -262,52 +293,86 @@ footer {
 }
 
 .settings-menu {
+    flex: 0 0 240px;
+    width: 240px;
+    max-width: 240px;
+    padding: 14px 10px;
+    border-right: 1px solid #e2e8f0;
+    background: #f8fafc;
+
+    .dark & {
+        border-right-color: $dark-border-color;
+        background: $dark-bg2;
+    }
+
     a {
         text-decoration: none !important;
+        color: #475569;
+
+        .dark & {
+            color: $dark-font-color;
+        }
     }
 
     .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         border-radius: 10px;
-        margin: 0.5em;
-        padding: 0.7em 1em;
+        margin: 0;
+        padding: 10px 12px;
         cursor: pointer;
-        border-left-width: 0;
         transition: all ease-in-out 0.1s;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.25;
     }
 
     .menu-item:hover {
         background: $highlight-white;
+        color: $primary;
 
         .dark & {
-            background: $dark-header-bg;
+            background: rgba(25, 163, 55, 0.12);
+            color: #7ee2a0;
         }
     }
 
     .active .menu-item {
-        background: $highlight-white;
-        border-left: 4px solid $primary;
-        border-top-left-radius: 0;
-        border-bottom-left-radius: 0;
+        background: rgba(25, 163, 55, 0.12);
+        color: $primary;
 
         .dark & {
-            background: $dark-header-bg;
+            background: rgba(25, 163, 55, 0.18);
+            color: #7ee2a0;
         }
+    }
+
+    .settings-menu-icon {
+        flex: 0 0 16px;
+        width: 16px;
+        opacity: 0.7;
     }
 }
 
 .settings-content {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 0 28px 28px;
+
     .settings-content-header {
-        width: calc(100% + 20px);
+        width: auto;
         border-bottom: 1px solid #dee2e6;
-        border-radius: 0 10px 0 0;
-        margin-top: -20px;
-        margin-right: -20px;
-        padding: 12.5px 1em;
-        font-size: 26px;
+        border-radius: 0;
+        margin: 0;
+        padding: 22px 0 16px;
+        font-size: 22px;
+        font-weight: 700;
 
         .dark & {
-            background: $dark-header-bg;
-            border-bottom: 0;
+            background: transparent;
+            border-bottom-color: $dark-border-color;
         }
 
         .mobile & {
@@ -317,6 +382,29 @@ footer {
                 background-color: transparent;
             }
         }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .shadow-box-settings > .row {
+        flex-direction: column;
+    }
+
+    .settings-menu {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+        border-right: 0;
+        border-bottom: 1px solid #e2e8f0;
+
+        .dark & {
+            border-bottom-color: $dark-border-color;
+        }
+    }
+
+    .settings-content {
+        width: 100%;
+        padding: 0 18px 20px;
     }
 }
 
