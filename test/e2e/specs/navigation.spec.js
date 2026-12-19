@@ -33,6 +33,10 @@ test.describe("Navigation", () => {
         const menuItems = page.locator(".dropdown-profile-pic .dropdown-menu .dropdown-item");
         await expect(menuItems.nth(0)).toContainText("Status Pages");
         await expect(menuItems.nth(1)).toContainText("Maintenance");
+        await expect(page.locator(".dropdown-profile-pic > .nav-link svg")).toHaveCount(0);
+        await expect(
+            page.locator(".dropdown-profile-pic .dropdown-menu .dropdown-item", { hasText: "Help" })
+        ).toHaveAttribute("href", "https://vibhuvioio.com/uptimex/");
 
         await menuItems.nth(0).click();
         await expect(page).toHaveURL(/\/manage-status-page\?from=\/monitors$/);

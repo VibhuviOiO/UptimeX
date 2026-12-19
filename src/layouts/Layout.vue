@@ -51,24 +51,29 @@
                     <div class="dropdown dropdown-profile-pic">
                         <div class="nav-link" data-bs-toggle="dropdown">
                             <div class="profile-pic">{{ $root.usernameFirstChar }}</div>
-                            <font-awesome-icon icon="angle-down" />
                         </div>
 
                         <!-- Header's Dropdown Menu -->
                         <ul class="dropdown-menu">
-                            <!-- Username -->
-                            <li>
+                            <!-- Account -->
+                            <li class="profile-menu-account">
+                                <div class="profile-menu-account-avatar" aria-hidden="true">
+                                    <font-awesome-icon icon="user" />
+                                </div>
+                                <div class="profile-menu-account-copy">
                                 <i18n-t
                                     v-if="$root.username != null"
-                                    tag="span"
+                                    tag="div"
                                     keypath="signedInDisp"
-                                    class="dropdown-item-text"
+                                    class="profile-menu-account-label"
                                 >
                                     <strong>{{ $root.username }}</strong>
                                 </i18n-t>
-                                <span v-if="$root.username == null" class="dropdown-item-text">
-                                    {{ $t("signedInDispDisabled") }}
-                                </span>
+                                    <div v-else class="profile-menu-account-label">
+                                        {{ $t("signedInDispDisabled") }}
+                                    </div>
+                                    <div class="profile-menu-account-meta">{{ $root.appName }}</div>
+                                </div>
                             </li>
 
                             <li><hr class="dropdown-divider" /></li>
@@ -112,14 +117,17 @@
 
                             <li>
                                 <a
-                                    href="https://github.com/louislam/uptime-kuma/wiki"
+                                    :href="brand.productPageUrl"
                                     class="dropdown-item"
                                     target="_blank"
+                                    rel="noopener noreferrer"
                                 >
                                     <font-awesome-icon icon="info-circle" />
                                     {{ $t("Help") }}
                                 </a>
                             </li>
+
+                            <li><hr class="dropdown-divider" /></li>
 
                             <li v-if="$root.loggedIn">
                                 <button class="dropdown-item" @click="$root.logout">
@@ -370,43 +378,138 @@ main {
     .nav-link {
         cursor: pointer;
         display: flex;
-        gap: 6px;
         align-items: center;
+        justify-content: center;
         background-color: rgba(200, 200, 200, 0.2);
-        padding: 0.5rem 0.8rem;
+        padding: 4px;
+        border-radius: 50rem;
 
         &:hover {
-            background-color: rgba(255, 255, 255, 0.2);
+            background-color: rgba(200, 200, 200, 0.35);
         }
     }
 
     .dropdown-menu {
-        transition: all 0.2s;
-        padding-left: 0;
-        padding-bottom: 0;
-        margin-top: 8px !important;
-        border-radius: 16px;
+        right: 0;
+        left: auto;
+        width: 360px;
+        max-width: calc(100vw - 24px);
+        padding: 8px 0;
+        margin-top: 10px !important;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 20px;
+        box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16);
         overflow: hidden;
 
+        .profile-menu-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px 12px;
+        }
+
+        .profile-menu-account-avatar {
+            display: flex;
+            flex: 0 0 40px;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: $primary;
+            background: rgba(25, 163, 55, 0.12);
+            font-size: 16px;
+        }
+
+        .profile-menu-account-copy {
+            min-width: 0;
+        }
+
+        .profile-menu-account-label {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.35;
+
+            strong {
+                color: #0f172a;
+                font-size: 14px;
+                font-weight: 700;
+            }
+        }
+
+        .profile-menu-account-meta {
+            margin-top: 2px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
         .dropdown-divider {
-            margin: 0;
-            border-top: 1px solid rgba(0, 0, 0, 0.4);
+            margin: 6px 0;
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
             background-color: transparent;
         }
 
-        .dropdown-item-text {
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 18px;
+            border-radius: 0;
+            color: #334155;
+            background: transparent;
             font-size: 14px;
-            padding-bottom: 0.7rem;
+            font-weight: 500;
+            text-align: left;
+
+            svg {
+                flex: 0 0 18px;
+                width: 18px;
+                opacity: 0.65;
+            }
+
+            &:hover {
+                color: #0f172a;
+                background: #f1f5f9;
+            }
+
+            &.active {
+                color: $primary;
+                background: rgba(25, 163, 55, 0.1);
+            }
         }
 
-        .dropdown-item {
-            padding: 0.7rem 1rem;
+        button.dropdown-item {
+            width: 100%;
+            border: 0;
+            cursor: pointer;
         }
 
         .dark & {
             background-color: $dark-bg;
             color: $dark-font-color;
             border-color: $dark-border-color;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+
+            .profile-menu-account-avatar {
+                color: #7ee2a0;
+                background: rgba(25, 163, 55, 0.18);
+            }
+
+            .profile-menu-account-label {
+                color: $dark-font-color;
+
+                strong {
+                    color: #f0f6fc;
+                }
+            }
+
+            .profile-menu-account-meta {
+                color: #64748b;
+            }
+
+            .dropdown-divider {
+                border-top-color: $dark-border-color;
+            }
 
             .dropdown-item {
                 color: $dark-font-color;
@@ -429,12 +532,11 @@ main {
         justify-content: center;
         color: white;
         background-color: $primary;
-        width: 24px;
-        height: 24px;
-        margin-right: 5px;
+        width: 32px;
+        height: 32px;
         border-radius: 50rem;
         font-weight: bold;
-        font-size: 10px;
+        font-size: 12px;
     }
 }
 

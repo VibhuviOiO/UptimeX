@@ -10,6 +10,8 @@
 UptimeX is not affiliated with or endorsed by the Uptime Kuma project. The original work is
 MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
+Product page: [vibhuvioio.com/uptimex](https://vibhuvioio.com/uptimex/)
+
 ## What is different
 
 - **Monitors home** — the default `/monitors` page shows a live hex map of every service on one board, with group
