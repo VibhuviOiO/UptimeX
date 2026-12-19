@@ -94,7 +94,7 @@ test("Two-factor authentication", async (t) => {
 
         await assertAPIError(
             auth().api.enableTwoFactor({
-                body: { password: "not-the-password", issuer: "Uptime Kuma" },
+                body: { password: "not-the-password", issuer: "UptimeX" },
                 headers,
             }),
             "INVALID_PASSWORD"
@@ -110,7 +110,7 @@ test("Two-factor authentication", async (t) => {
     await t.test("enabling 2FA stores the secret and the backup codes", async () => {
         const { headers } = await signIn();
         const enabled = await auth().api.enableTwoFactor({
-            body: { password, issuer: "Uptime Kuma" },
+            body: { password, issuer: "UptimeX" },
             headers,
         });
 
@@ -318,7 +318,7 @@ test("Two-factor authentication", async (t) => {
     await t.test("2FA can be enabled again after being disabled", async () => {
         const { headers } = await signIn();
         const enabled = await auth().api.enableTwoFactor({
-            body: { password, issuer: "Uptime Kuma" },
+            body: { password, issuer: "UptimeX" },
             headers,
         });
         assert.strictEqual(enabled.backupCodes.length, 10);

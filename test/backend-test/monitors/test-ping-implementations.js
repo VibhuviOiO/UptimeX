@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { GenericContainer } = require("testcontainers");
 
-// ping implementations that Uptime Kuma runs into on Linux
+// ping implementations that UptimeX runs into on Linux
 const IMPLEMENTATIONS = [
     {
         name: "GNU inetutils",

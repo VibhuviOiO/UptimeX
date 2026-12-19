@@ -51,7 +51,7 @@
             v-model="$parent.notification.opushGroup"
             type="text"
             class="form-control"
-            placeholder="Uptime Kuma"
+            placeholder="UptimeX"
         />
     </div>
 

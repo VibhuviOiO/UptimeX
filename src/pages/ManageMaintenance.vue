@@ -87,7 +87,7 @@
             </div>
 
             <div class="text-center mt-3" style="font-size: 13px">
-                <a href="https://github.com/louislam/uptime-kuma/wiki/Maintenance" target="_blank">
+                <a :href="brand.productPageUrl" target="_blank" rel="noopener noreferrer">
                     {{ $t("Learn More") }}
                 </a>
             </div>
@@ -113,6 +113,7 @@
 import { getResBaseURL } from "../util-frontend";
 import Confirm from "../components/Confirm.vue";
 import MaintenanceTime from "../components/MaintenanceTime.vue";
+import { BRAND } from "../brand";
 
 export default {
     components: {
@@ -121,6 +122,7 @@ export default {
     },
     data() {
         return {
+            brand: BRAND,
             selectedMaintenanceID: undefined,
             statusOrderList: {
                 "under-maintenance": 1000,

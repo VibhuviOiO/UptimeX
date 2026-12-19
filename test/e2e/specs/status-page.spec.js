@@ -186,7 +186,11 @@ test.describe("Status Page", () => {
         await Promise.all([page.waitForEvent("load"), page.getByTestId("save-button").click()]);
 
         await expect(page.getByTestId("edit-sidebar")).toHaveCount(0);
-        await expect(page.getByTestId("powered-by")).toContainText("Powered by");
+        await expect(page.getByTestId("powered-by")).toContainText("Powered by UptimeX");
+        await expect(page.getByTestId("powered-by").locator("a")).toHaveAttribute(
+            "href",
+            "https://vibhuvioio.com/uptimex/"
+        );
 
         // Modified tag verification to check both tags
         await expect(page.getByTestId("monitor-tag").filter({ hasText: tagValue })).toBeVisible();

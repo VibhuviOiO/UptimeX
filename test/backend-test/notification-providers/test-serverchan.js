@@ -31,7 +31,7 @@ describe("ServerChan notification provider", () => {
         assert.strictEqual(requests.length, 1);
         assert.strictEqual(requests[0].url, `https://12345.max.ft07.com/${sendKey}.send`);
         assert.deepStrictEqual(requests[0].data, {
-            title: "UptimeKuma Monitor Down Web",
+            title: "UptimeX Monitor Down Web",
             desp: "Service is down",
         });
     });
@@ -43,7 +43,7 @@ describe("ServerChan notification provider", () => {
         assert.strictEqual(requests.length, 1);
         assert.strictEqual(requests[0].url, `https://12345.max.ft07.com/${sendKey}.send`);
         assert.deepStrictEqual(requests[0].data, {
-            title: "UptimeKuma Message",
+            title: "UptimeX Message",
             desp: "Test message",
         });
     });
@@ -55,7 +55,7 @@ describe("ServerChan notification provider", () => {
         assert.strictEqual(requests.length, 1);
         assert.strictEqual(requests[0].url, `https://12345678901234567890.max.ft07.com/${sendKey}.send`);
         assert.deepStrictEqual(requests[0].data, {
-            title: "UptimeKuma Monitor Up API",
+            title: "UptimeX Monitor Up API",
             desp: "OK",
         });
     });
@@ -68,7 +68,7 @@ describe("ServerChan notification provider", () => {
         assert.strictEqual(requests.length, 1);
         assert.strictEqual(requests[0].url, `https://12345.push.ft07.com/send/${sendKey}.send`);
         assert.deepStrictEqual(requests[0].data, {
-            title: "UptimeKuma Message",
+            title: "UptimeX Message",
             desp: "Hello SC3",
         });
     });
@@ -81,7 +81,7 @@ describe("ServerChan notification provider", () => {
         assert.strictEqual(requests.length, 1);
         assert.strictEqual(requests[0].url, `https://sctapi.ftqq.com/${sendKey}.send`);
         assert.deepStrictEqual(requests[0].data, {
-            title: "UptimeKuma Message",
+            title: "UptimeX Message",
             desp: "Hello Turbo",
         });
     });

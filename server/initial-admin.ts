@@ -3,7 +3,7 @@ import { createFirstAdmin, hasUser } from "./routers/better-auth-router";
 
 /**
  * Create the initial admin user from environment variables.
- * Only runs when Uptime Kuma has no user yet.
+ * Only runs when UptimeX has no user yet.
  * @returns {Promise<boolean>} Whether an admin user was created
  * @throws {Error} If only one variable is set, or the user cannot be created
  */

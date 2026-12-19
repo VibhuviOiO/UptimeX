@@ -211,7 +211,7 @@ export default {
                 hostname: "",
                 username: "",
                 password: "",
-                dbName: "kuma",
+                dbName: "uptimex",
                 ssl: false,
                 ca: "",
             },

@@ -12,7 +12,7 @@
                     <i18n-t keypath="Badge Link Generator Helptext" tag="p" class="form-text mb-3">
                         <template #documentation>
                             <a
-                                href="https://github.com/louislam/uptime-kuma/wiki/Badge"
+                                :href="brand.productPageUrl"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
@@ -216,6 +216,7 @@
 import { Modal } from "bootstrap";
 import CopyableInput from "./CopyableInput.vue";
 import { badgeConstants } from "../util.ts";
+import { BRAND } from "../brand";
 
 export default {
     components: {
@@ -225,6 +226,7 @@ export default {
     emits: [],
     data() {
         return {
+            brand: BRAND,
             model: null,
             processing: false,
             monitor: {

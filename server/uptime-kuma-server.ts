@@ -22,7 +22,7 @@ import type { MonitorType } from "./monitor-types/monitor-type";
 import type Maintenance from "./model/maintenance";
 
 /**
- * The Uptime Kuma server: express app, socket.io server, monitors and maintenances.
+ * The UptimeX server: express app, socket.io server, monitors and maintenances.
  */
 export class UptimeKumaServer {
     /**
@@ -71,7 +71,7 @@ export class UptimeKumaServer {
      *
      */
     constructor() {
-        // Set axios default user-agent to Uptime-Kuma/version
+        // Set axios default user-agent to UptimeX/version
         axios.defaults.headers.common["User-Agent"] = this.getUserAgent();
 
         // Set default axios timeout to 5 minutes instead of infinity

@@ -48,10 +48,11 @@
                     {{ $t("Don't know how to get the token? Please read the guide:") }}
                     <br />
                     <a
-                        href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy-with-Cloudflare-Tunnel"
+                        :href="brand.productPageUrl"
                         target="_blank"
+                        rel="noopener noreferrer"
                     >
-                        https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy-with-Cloudflare-Tunnel
+                        {{ brand.productPageUrl }}
                     </a>
                 </div>
             </div>
@@ -101,8 +102,8 @@
             {{ $t("For example: nginx, Apache and Traefik.") }}
             <br />
             {{ $t("Please read") }}
-            <a href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy" target="_blank">
-                https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy
+            <a :href="brand.productPageUrl" target="_blank" rel="noopener noreferrer">
+                {{ brand.productPageUrl }}
             </a>
             .
         </div>
@@ -157,6 +158,7 @@
 <script>
 import HiddenInput from "../../components/HiddenInput.vue";
 import Confirm from "../Confirm.vue";
+import { BRAND } from "../../brand";
 
 const prefix = "cloudflared_";
 
@@ -170,6 +172,9 @@ export default {
         return this.$root.cloudflared;
     },
     computed: {
+        brand() {
+            return BRAND;
+        },
         settings() {
             return this.$parent.$parent.$parent.settings;
         },

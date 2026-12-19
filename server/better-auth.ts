@@ -207,7 +207,7 @@ function createAuthInstance() {
             apiKey({
                 // Allow the socket and HTTP API to authenticate with an API key
                 enableSessionForAPIKeys: true,
-                // Better Auth defaults to 10 requests per key per 24h; Uptime Kuma limits in requireApiKey instead
+                // Better Auth defaults to 10 requests per key per 24h; UptimeX limits in requireApiKey instead
                 rateLimit: {
                     enabled: false,
                 },

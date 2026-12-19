@@ -14,7 +14,7 @@
             <p>{{ $t("opsimateUrlDescription") }}</p>
             <i18n-t tag="p" keypath="Read more:">
                 <a href="https://docs.opsimate.dev/docs/integrations/uptime-kuma" target="_blank">
-                    https://docs.opsimate.dev/docs/integrations/uptime-kuma
+                    OpsiMate docs
                 </a>
             </i18n-t>
         </div>

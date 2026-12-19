@@ -585,8 +585,8 @@
 
                 <p v-if="config.showPoweredBy" data-testid="powered-by">
                     {{ $t("Powered by") }}
-                    <a target="_blank" rel="noopener noreferrer" href="https://github.com/louislam/uptime-kuma">
-                        {{ $t("Uptime Kuma") }}
+                    <a target="_blank" rel="noopener noreferrer" :href="brand.productPageUrl">
+                        {{ brand.name }}
                     </a>
                 </p>
 
@@ -662,6 +662,7 @@ import {
 import Tag from "../components/Tag.vue";
 import VueMultiselect from "vue-multiselect";
 import { applyHeartbeatSnapshot } from "../beat-state";
+import { BRAND } from "../brand";
 
 const toast = useToast();
 dayjs.extend(duration);
@@ -721,6 +722,7 @@ export default {
 
     data() {
         return {
+            brand: BRAND,
             slug: null,
             enableEditMode: false,
             enableEditIncidentMode: false,

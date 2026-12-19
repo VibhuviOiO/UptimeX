@@ -5,7 +5,7 @@
                 {{ $root.connectionErrorMsg }}
                 <div v-if="$root.showReverseProxyGuide">
                     {{ $t("Using a Reverse Proxy?") }}
-                    <a href="https://github.com/louislam/uptime-kuma/wiki/Reverse-Proxy" target="_blank">
+                    <a :href="brand.productPageUrl" target="_blank" rel="noopener noreferrer">
                         {{ $t("Check how to config it for WebSocket") }}
                     </a>
                 </div>

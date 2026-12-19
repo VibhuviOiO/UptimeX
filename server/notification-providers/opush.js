@@ -17,7 +17,7 @@ class Opush extends NotificationProvider {
         const { endpoint, deviceKey } = this.resolveTarget(notification);
 
         const data = {
-            group: notification.opushGroup || "Uptime Kuma",
+            group: notification.opushGroup || "UptimeX",
             ...this.buildContent(notification, msg, monitorJSON, heartbeatJSON),
         };
         if (deviceKey) {
@@ -27,7 +27,7 @@ class Opush extends NotificationProvider {
             data.sound = notification.opushSound;
         }
 
-        // Opens the monitor in Uptime Kuma when the notification is tapped
+        // Opens the monitor in UptimeX when the notification is tapped
         const baseURL = await this.primaryBaseURL();
         if (baseURL && monitorJSON) {
             data.url = baseURL + getMonitorRelativeURL(monitorJSON.id);
@@ -57,7 +57,7 @@ class Opush extends NotificationProvider {
      * Both monitorJSON and heartbeatJSON are null for the test button;
      * only heartbeatJSON is null for certificate and domain expiry.
      * @param {BeanModel} notification Notification settings
-     * @param {string} msg Message from Uptime Kuma
+     * @param {string} msg Message from UptimeX
      * @param {?object} monitorJSON Monitor details
      * @param {?object} heartbeatJSON Heartbeat details
      * @returns {{title: string, body: string, level: string}} Push content
@@ -89,7 +89,7 @@ class Opush extends NotificationProvider {
         }
 
         return {
-            title: monitorJSON ? monitorJSON.name : "Uptime Kuma",
+            title: monitorJSON ? monitorJSON.name : "UptimeX",
             body: msg,
             level: "active",
         };

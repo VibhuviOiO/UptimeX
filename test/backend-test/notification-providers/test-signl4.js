@@ -32,9 +32,9 @@ describe("SIGNL4 notification provider", () => {
         assert.deepStrictEqual(
             sent.map((data) => [data["X-S4-ExternalID"], data["X-S4-Status"]]),
             [
-                ["UptimeKuma-7", "new"],
-                ["UptimeKuma-8", "new"],
-                ["UptimeKuma-7", "resolved"],
+                ["UptimeX-7", "new"],
+                ["UptimeX-8", "new"],
+                ["UptimeX-7", "resolved"],
             ]
         );
     });

@@ -85,7 +85,7 @@ export async function getOidcTokenClientCredentials(
  * @param options Kafka client options. Contains ssl, clientId,
  * allowAutoTopicCreation and interval (interval defaults to 20,
  * allowAutoTopicCreation defaults to false, clientId defaults to
- * "Uptime-Kuma" and ssl defaults to false)
+ * "UptimeX" and ssl defaults to false)
  * @param saslOptions Options for kafka client
  * Authentication (SASL) (defaults to {})
  * @returns Status message
@@ -102,7 +102,7 @@ export function kafkaProducerAsync(
             interval = 20,
             allowAutoTopicCreation = false,
             ssl = false,
-            clientId = "Uptime-Kuma",
+            clientId = "UptimeX",
             connectionTimeout = 1,
         } = options;
 

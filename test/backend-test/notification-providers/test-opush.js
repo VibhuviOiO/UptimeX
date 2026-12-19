@@ -40,7 +40,7 @@ describe("Opush notification provider", () => {
         assert.strictEqual(config.proxy, false);
         assert.deepStrictEqual(body, {
             device_key: KEY,
-            group: "Uptime Kuma",
+            group: "UptimeX",
             title: "🔴 Website is down",
             body: "Connection timed out\nhttps://example.com/status\nTime (UTC): 2026-12-06 12:00:00",
             level: "timeSensitive",
@@ -72,12 +72,12 @@ describe("Opush notification provider", () => {
     });
 
     test("sends the test message when both JSON objects are null", async () => {
-        await provider.send({ opushKey: KEY }, "Uptime Kuma test", null, null);
+        await provider.send({ opushKey: KEY }, "UptimeX test", null, null);
         assert.deepStrictEqual(post.mock.calls[0].arguments[1], {
             device_key: KEY,
-            group: "Uptime Kuma",
-            title: "Uptime Kuma",
-            body: "Uptime Kuma test",
+            group: "UptimeX",
+            title: "UptimeX",
+            body: "UptimeX test",
             level: "active",
         });
     });
@@ -90,8 +90,8 @@ describe("Opush notification provider", () => {
             await provider.send({ opushKey: KEY }, message, null, null);
             assert.deepStrictEqual(post.mock.calls[0].arguments[1], {
                 device_key: KEY,
-                group: "Uptime Kuma",
-                title: "Uptime Kuma",
+                group: "UptimeX",
+                title: "UptimeX",
                 body: message,
                 level: "active",
             });

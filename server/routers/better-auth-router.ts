@@ -131,7 +131,7 @@ async function removePartialFirstAdmin(username: string) {
  * @param {string} username Admin username
  * @param {string} password Admin password
  * @returns {Promise<object>} The created user
- * @throws {Error} If Uptime Kuma already has a user, or Better Auth rejects the user
+ * @throws {Error} If UptimeX already has a user, or Better Auth rejects the user
  */
 export async function createFirstAdmin(username: string, password: string) {
     if (await hasUser(true)) {
