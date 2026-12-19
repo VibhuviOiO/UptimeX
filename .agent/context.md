@@ -76,12 +76,11 @@ call them.
   strips. The drawer header is two lines: monitor name/id and status, then
   group/target and check interval.
   The drawer header/top also carries the monitor's description, tags, target
-  and Pause/Resume, Edit, Clone, Schedule Maintenance and Delete actions;
-  delete of a group supports the child-monitor option, and destructive actions
-  use the normal confirms. Schedule Maintenance opens the maintenance form
-  with this monitor preselected and the Manual strategy selected. Paused
-  tiles are greyed; status icons are larger; under-maintenance detection uses
-  the monitor's maintenance flag as well as heartbeat status.
+  and Pause/Resume, Edit, Clone and Delete actions; delete of a group supports
+  the child-monitor option, and destructive actions use the normal confirms.
+  Admin maintenance stays in the Maintenance page. Paused tiles are greyed;
+  status icons are larger; under-maintenance detection uses the monitor's
+  maintenance flag as well as heartbeat status.
   It does not navigate to the dashboard details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
   the same side padding as the navbar. Its status filter chips are also the
@@ -92,6 +91,12 @@ call them.
   the left of Create Monitor in the Dashboard sidebar. The navbar bell sits
   beside the profile menu and shows an unread badge plus a recent-alerts
   dropdown that can open the full events drawer, not heartbeat toasts. The
+  Monitors header has a Bulk Import button beside Create Monitor. Its modal
+  downloads CSV (Excel-compatible) and YAML templates covering all 34 monitor
+  types, selects import options, and runs the import as a server socket job
+  with row-by-row progress, result counts and error details. Parent groups
+  can be referenced by name or id and optionally created automatically.
+  The
   drawer's ping chart now offers 30d, 90d and All (the server's one-year
   retained history) and defaults to All when no period is saved.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS

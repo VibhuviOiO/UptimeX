@@ -18,6 +18,7 @@ src/                     Vue 3 SPA
 server/                  Node.js + Express + Socket.IO backend
   monitor-types/         one class per monitor type
   notification-providers/ one class per notification provider
+  monitor-import.js      CSV/YAML monitor import templates and normalization
   model/                 persistence models
   socket-handlers/       socket event handlers
   routers/               REST routes

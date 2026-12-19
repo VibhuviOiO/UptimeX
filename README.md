@@ -21,8 +21,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   [screenshot](./docs/assets/honeycomb-light.png).
 - **Navbar alerts** — important monitor events appear behind a bell with an unread
   count and a recent-alerts dropdown instead of interrupting the page with toasts.
-- **Maintenance** — the monitor slide-over can open the maintenance form with the
-  monitor preselected and the manual strategy selected.
+- **Bulk import** — the Monitors header opens a bulk-import dialog with CSV
+  (Excel-compatible) and YAML templates covering every monitor type. The
+  server processes the file and reports progress and row errors in the dialog.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.

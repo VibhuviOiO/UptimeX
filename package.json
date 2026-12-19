@@ -120,6 +120,7 @@
         "is-url": "~1.2.4",
         "isomorphic-ws": "~5.0.0",
         "js-md4": "~0.3.2",
+        "js-yaml": "^4.3.3",
         "jsesc": "~3.0.2",
         "jsonata": "2.2.0",
         "kafkajs": "~2.2.4",

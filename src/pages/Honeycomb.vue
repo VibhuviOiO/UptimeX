@@ -27,6 +27,16 @@
                     />
                 </label>
 
+                <button
+                    type="button"
+                    class="btn btn-normal import-button"
+                    data-testid="honeycomb-bulk-import-button"
+                    @click="openImportDialog"
+                >
+                    <font-awesome-icon icon="upload" />
+                    {{ $t("BulkImport") }}
+                </button>
+
                 <router-link to="/add" class="btn btn-primary add-button">
                     {{ $t("Add New Monitor") }}
                 </router-link>
@@ -174,6 +184,7 @@
             @close="closeStatsCard"
         />
         <MonitorStatsDrawer :monitor="drawerMonitor" @close="closeStatsDrawer" />
+        <MonitorImportDialog ref="importDialog" />
     </div>
 </template>
 
@@ -181,6 +192,7 @@
 import HoneycombTile from "../components/HoneycombTile.vue";
 import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
 import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
+import MonitorImportDialog from "../components/MonitorImportDialog.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
@@ -205,6 +217,7 @@ export default {
         HoneycombTile,
         HoneycombStatsCard,
         MonitorStatsDrawer,
+        MonitorImportDialog,
     },
     data() {
         return {
@@ -425,6 +438,9 @@ export default {
         openStatsDrawer({ monitor }) {
             this.closeStatsCard();
             this.drawerMonitor = monitor;
+        },
+        openImportDialog() {
+            this.$refs.importDialog?.show();
         },
         closeStatsDrawer() {
             this.drawerMonitor = null;

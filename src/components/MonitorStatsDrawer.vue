@@ -92,13 +92,6 @@
                                     <font-awesome-icon icon="clone" />
                                     {{ $t("Clone") }}
                                 </router-link>
-                                <router-link
-                                    :to="'/add-maintenance?monitor=' + monitor.id + '&strategy=manual'"
-                                    class="btn btn-normal btn-sm"
-                                >
-                                    <font-awesome-icon icon="wrench" />
-                                    {{ $t("Schedule Maintenance") }}
-                                </router-link>
                                 <button
                                     type="button"
                                     class="btn btn-normal btn-sm text-danger"

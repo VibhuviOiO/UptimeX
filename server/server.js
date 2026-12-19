@@ -199,6 +199,7 @@ const { resetChrome } = require("./monitor-types/real-browser-monitor-type");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const { SetupDatabase } = require("./setup-database");
 const { chartSocketHandler } = require("./socket-handlers/chart-socket-handler");
+const { monitorImportSocketHandler } = require("./socket-handlers/monitor-import-socket-handler");
 
 app.use(express.json());
 
@@ -422,70 +423,7 @@ app.use(function (req, res, next) {
         socket.on("add", async (monitor, callback) => {
             try {
                 checkLogin(socket);
-                let bean = R.dispense("monitor");
-
-                let notificationIDList = monitor.notificationIDList;
-                delete monitor.notificationIDList;
-
-                // Ensure status code ranges are strings
-                if (!monitor.accepted_statuscodes.every((code) => typeof code === "string")) {
-                    throw new Error("Accepted status codes are not all strings");
-                }
-                monitor.accepted_statuscodes_json = JSON.stringify(monitor.accepted_statuscodes);
-                delete monitor.accepted_statuscodes;
-
-                monitor.kafkaProducerBrokers = JSON.stringify(monitor.kafkaProducerBrokers);
-                monitor.kafkaProducerSaslOptions = JSON.stringify(monitor.kafkaProducerSaslOptions);
-
-                monitor.conditions = JSON.stringify(monitor.conditions);
-
-                monitor.rabbitmqNodes = JSON.stringify(monitor.rabbitmqNodes);
-
-                // Config is never imported as a whole, only its known keys are copied
-                const clientConfig = monitor.config;
-                delete monitor.config;
-
-                /*
-                 * List of frontend-only properties that should not be saved to the database.
-                 * Should clean up before saving to the database.
-                 */
-                const frontendOnlyProperties = [
-                    "humanReadableInterval",
-                    "globalpingdnsresolvetypeoptions",
-                    "responsecheck",
-                ];
-                for (const prop of frontendOnlyProperties) {
-                    if (prop in monitor) {
-                        delete monitor[prop];
-                    }
-                }
-
-                bean.import(monitor);
-                bean.applyClientConfig(clientConfig);
-                // Map camelCase frontend property to snake_case database column
-                if (monitor.retryOnlyOnStatusCodeFailure !== undefined) {
-                    bean.retry_only_on_status_code_failure = monitor.retryOnlyOnStatusCodeFailure;
-                }
-                bean.user_id = socket.userID;
-
-                bean.validate();
-
-                await R.store(bean);
-                try {
-                    await MonitorStats.initialize(bean.id);
-                } catch (e) {
-                    log.warn("monitor", `Failed to initialize stats for new monitor ${bean.id}: ${e.message}`);
-                }
-
-                await updateMonitorNotification(bean.id, notificationIDList);
-
-                await server.sendUpdateMonitorIntoList(socket, bean.id);
-
-                if (monitor.active !== false) {
-                    await startMonitor(socket.userID, bean.id);
-                }
-
-                log.info("monitor", `Added Monitor: ${bean.id} User ID: ${socket.userID}`);
+                const bean = await addMonitorFromPayload(monitor, socket);
 
                 callback({
                     ok: true,
@@ -1432,6 +1370,9 @@ app.use(function (req, res, next) {
         remoteBrowserSocketHandler(socket);
         generalSocketHandler(socket, server);
         chartSocketHandler(socket);
+        monitorImportSocketHandler(socket, {
+            addMonitor: (monitor) => addMonitorFromPayload(monitor, socket),
+        });
 
         log.debug("server", "added all socket handlers");
 
@@ -1603,6 +1544,81 @@ async function startMonitor(userID, monitorID) {
 
     server.monitorList[monitor.id] = monitor;
     await monitor.start(io);
+}
+
+/**
+ * Store and start a monitor from an add/import payload.
+ * @param {object} monitor Monitor payload from the editor or bulk import.
+ * @param {object} socket Authenticated socket adding the monitor.
+ * @returns {Promise<object>} Stored monitor bean
+ */
+async function addMonitorFromPayload(monitor, socket) {
+    let bean = R.dispense("monitor");
+
+    let notificationIDList = monitor.notificationIDList;
+    delete monitor.notificationIDList;
+
+    // Ensure status code ranges are strings
+    if (!monitor.accepted_statuscodes.every((code) => typeof code === "string")) {
+        throw new Error("Accepted status codes are not all strings");
+    }
+    monitor.accepted_statuscodes_json = JSON.stringify(monitor.accepted_statuscodes);
+    delete monitor.accepted_statuscodes;
+
+    monitor.kafkaProducerBrokers = JSON.stringify(monitor.kafkaProducerBrokers);
+    monitor.kafkaProducerSaslOptions = JSON.stringify(monitor.kafkaProducerSaslOptions);
+
+    monitor.conditions = JSON.stringify(monitor.conditions);
+
+    monitor.rabbitmqNodes = JSON.stringify(monitor.rabbitmqNodes);
+
+    // Config is never imported as a whole, only its known keys are copied
+    const clientConfig = monitor.config;
+    delete monitor.config;
+
+    /*
+     * List of frontend-only properties that should not be saved to the database.
+     * Should clean up before saving to the database.
+     */
+    const frontendOnlyProperties = [
+        "humanReadableInterval",
+        "globalpingdnsresolvetypeoptions",
+        "responsecheck",
+    ];
+    for (const prop of frontendOnlyProperties) {
+        if (prop in monitor) {
+            delete monitor[prop];
+        }
+    }
+
+    bean.import(monitor);
+    bean.applyClientConfig(clientConfig);
+    // Map camelCase frontend property to snake_case database column
+    if (monitor.retryOnlyOnStatusCodeFailure !== undefined) {
+        bean.retry_only_on_status_code_failure = monitor.retryOnlyOnStatusCodeFailure;
+    }
+    bean.user_id = socket.userID;
+
+    bean.validate();
+
+    await R.store(bean);
+    try {
+        await MonitorStats.initialize(bean.id);
+    } catch (e) {
+        log.warn("monitor", `Failed to initialize stats for new monitor ${bean.id}: ${e.message}`);
+    }
+
+    await updateMonitorNotification(bean.id, notificationIDList);
+
+    await server.sendUpdateMonitorIntoList(socket, bean.id);
+
+    if (monitor.active !== false) {
+        await startMonitor(socket.userID, bean.id);
+    }
+
+    log.info("monitor", `Added Monitor: ${bean.id} User ID: ${socket.userID}`);
+
+    return bean;
 }
 
 /**

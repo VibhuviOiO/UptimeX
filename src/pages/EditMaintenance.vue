@@ -716,22 +716,6 @@ export default {
                     timezoneOption: "SAME_AS_SERVER",
                 };
 
-                const preselectMonitorID = Number(this.$route.query.monitor);
-                if (preselectMonitorID) {
-                    const selectedMonitor = this.affectedMonitorsOptions.find(
-                        (option) => option.id === preselectMonitorID
-                    );
-                    if (selectedMonitor) {
-                        this.affectedMonitors.push(selectedMonitor);
-                        if (!this.maintenance.title) {
-                            this.maintenance.title = `${this.$t("Maintenance")} - ${selectedMonitor.pathName}`;
-                        }
-                    }
-                }
-
-                if (this.$route.query.strategy === "manual") {
-                    this.maintenance.strategy = "manual";
-                }
             } else if (this.isEdit || this.isClone) {
                 this.$root.getSocket().emit("getMaintenance", this.$route.params.id, (res) => {
                     if (res.ok) {
