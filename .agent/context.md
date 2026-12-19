@@ -123,6 +123,15 @@ call them.
   instead of causing the history request to be skipped.
   The list icon on Monitors opens this page. The legacy Dashboard route is kept
   for existing detail links and automation.
+- Setup forms are slides, not separate pages: Create Monitor (`/add`) opens the
+  existing `EditMonitor` form in a right-side `FormSlider` over the Monitors
+  home (or `/list` when opened from the list), and Schedule Maintenance
+  (`/add-maintenance`) opens `EditMaintenance` in a slider over Manage
+  Maintenance. Existing edit/clone monitor and maintenance routes remain full
+  pages. Create Group, Set Up Notification and Set Up Proxy use right-side
+  Bootstrap modal sliders (`modal-slider`) from their existing triggers,
+  including nested over the create-monitor form. Their submit/IPC logic is
+  unchanged.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists, plus one ungrouped

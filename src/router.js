@@ -20,6 +20,8 @@ import ManageMaintenance from "./pages/ManageMaintenance.vue";
 import APIKeys from "./components/settings/APIKeys.vue";
 import SetupDatabase from "./pages/SetupDatabase.vue";
 import Honeycomb from "./pages/Honeycomb.vue";
+import MonitorFormSlider from "./pages/MonitorFormSlider.vue";
+import MaintenanceFormSlider from "./pages/MaintenanceFormSlider.vue";
 
 // Settings - Sub Pages
 import Appearance from "./components/settings/Appearance.vue";
@@ -71,14 +73,8 @@ const routes = [
                         ],
                     },
                     {
-                        path: "/add",
+                        path: "/clone/:id",
                         component: EditMonitor,
-                        children: [
-                            {
-                                path: "/clone/:id",
-                                component: EditMonitor,
-                            },
-                        ],
                     },
                     {
                         path: "/settings",
@@ -147,10 +143,6 @@ const routes = [
                         component: ManageMaintenance,
                     },
                     {
-                        path: "/add-maintenance",
-                        component: EditMaintenance,
-                    },
-                    {
                         path: "/maintenance/edit/:id",
                         component: EditMaintenance,
                     },
@@ -159,6 +151,14 @@ const routes = [
                         component: EditMaintenance,
                     },
                 ],
+            },
+            {
+                path: "/add",
+                component: MonitorFormSlider,
+            },
+            {
+                path: "/add-maintenance",
+                component: MaintenanceFormSlider,
             },
             {
                 path: "/list",

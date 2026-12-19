@@ -39,7 +39,10 @@
                     {{ $t("BulkImport") }}
                 </button>
 
-                <router-link to="/add" class="btn btn-primary add-button">
+                <router-link
+                    :to="{ path: '/add', query: { from: $route.path } }"
+                    class="btn btn-primary add-button"
+                >
                     {{ $t("Add New Monitor") }}
                 </router-link>
             </div>
