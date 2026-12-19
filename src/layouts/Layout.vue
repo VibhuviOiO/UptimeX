@@ -40,12 +40,6 @@
                     </router-link>
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link to="/monitors" class="nav-link">
-                        <HoneycombIcon />
-                        {{ $t("MonitorsView") }}
-                    </router-link>
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
                     <button type="button" class="nav-link nav-link-button" @click="openEventsDrawer">
                         <font-awesome-icon icon="stream" />
                         {{ $t("Events") }}

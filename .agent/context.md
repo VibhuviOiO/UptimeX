@@ -87,7 +87,7 @@ call them.
   the same side padding as the navbar. Its status filter chips are also the
   service KPI list, so they count the 55 service tiles rather than group
   containers; they sit beside the multi-select group filter. Events is a
-  navbar item next to Monitors and opens the global events drawer; the list
+  navbar item and opens the global events drawer; the list
   icon sits to the left of the Monitors title. The legacy Dashboard route is
   hidden from navigation and retained for monitor detail routes and existing
   automation; `/honeycomb` redirects to `/monitors`. The navbar bell sits
