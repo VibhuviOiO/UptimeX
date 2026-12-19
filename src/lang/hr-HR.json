@@ -1112,7 +1112,6 @@
     "wayToWriteWahaChatId": "Telefonski broj s međunarodnim prefiksom, ali bez znaka plus na početku ({0}), identifikator kontakta ({1}) ili identifikator grupe ({2}). Obavijesti se šalju na ovaj identifikator chata iz WAHA sesije.",
     "telegramServerUrl": "(Neobvezno) URL Poslužitelja",
     "telegramServerUrlDescription": "Za ukidanje ograničenja API-ja za botove Telegrama ili dobivanje pristupa u blokiranim područjima (Kina, Iran, itd.). Za više informacija kliknite {0}. Zadano: {1}",
-    "Font Twemoji by Twitter licensed under": "Font Twemoji tvrtke X je pod licencom",
     "the smsplanet documentation": "dokumentaciji usluge SMSPLANET",
     "Phone numbers": "Brojevi telefona",
     "Sender name": "Naziv pošiljatelja",

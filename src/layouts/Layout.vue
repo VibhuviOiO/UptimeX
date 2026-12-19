@@ -34,7 +34,10 @@
 
             <ul class="nav nav-pills">
                 <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link to="/manage-status-page" class="nav-link">
+                    <router-link
+                        :to="{ path: '/manage-status-page', query: { from: $route.path } }"
+                        class="nav-link"
+                    >
                         <font-awesome-icon icon="stream" />
                         {{ $t("Status Pages") }}
                     </router-link>

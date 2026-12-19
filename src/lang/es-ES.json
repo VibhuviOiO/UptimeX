@@ -1178,7 +1178,6 @@
     "brevoLeaveBlankForDefaultSubject": "Deja en blanco para sujeto por defecto",
     "Send DOWN silently": "Envía DOWN silenciosamente",
     "Installing a Nextcloud Talk bot requires administrative access to the server.": "La instalación de un bot de Nextcloud Talk requiere acceso administrativo al servidor.",
-    "Font Twemoji by Twitter licensed under": "Fuente Twemoji de Twitter con licencia",
     "Optional: The audience to request the JWT for": "Opcional: La audiencia para la que se solicitará el JWT",
     "brevoApiKey": "Clave API de Brevo",
     "supportBaleChatID": "Soporte de chat directo/grupo/ID de chat del canal",

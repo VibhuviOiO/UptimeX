@@ -935,7 +935,6 @@
     "Badge value (For Testing only.)": "ค่าของ Badge (สำหรับการทดสอบเท่านั้น)",
     "Badge URL": "URL ของ Badge",
     "rabbitmqNodesRequired": "โปรดตั้งค่าโหนดสำหรับมอนิเตอร์นี้",
-    "Font Twemoji by Twitter licensed under": "ฟอนต์ Twemoji โดย Twitter ที่มีลิขสิทธิ์ภายใต้",
     "the smsplanet documentation": "เอกสารของ smsplanet",
     "smsplanetApiToken": "โทเค็นสำหรับ API ของ SMSPlanet",
     "smsplanetApiDocs": "ข้อมูลรายละเอียดเกี่ยวกับการขอ API tokens สามารถดูได้ใน {the_smsplanet_documentation}",

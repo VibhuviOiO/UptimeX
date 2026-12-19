@@ -12,7 +12,6 @@
 <script>
 import { markRaw } from "vue";
 import { setPageLocale } from "./util-frontend";
-import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
 import { DashboardProgress } from "./dashboard-progress";
 export default {
     data() {
@@ -74,7 +73,6 @@ export default {
         },
     },
 };
-polyfillCountryFlagEmojis();
 </script>
 
 <style lang="scss" scoped>

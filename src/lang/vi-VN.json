@@ -587,7 +587,6 @@
     "discordUseMessageTemplate": "Dùng mẫu tin nhắn tùy chỉnh",
     "discordSuppressNotificationsHelptext": "Khi được bật, tin nhắn sẽ được đăng lên kênh nhưng sẽ không kích hoạt thông báo đẩy hoặc thông báo trên màn hình cho người nhận.",
     "smsplanetApiToken": "Mã thông báo cho API SMSPlanet",
-    "Font Twemoji by Twitter licensed under": "Phông chữ Twemoji của Twitter được cấp phép theo",
     "wayToWriteWahaChatId": "Số điện thoại có mã vùng quốc tế nhưng không có dấu cộng ở đầu ({0}), ID Liên hệ ({1}) hoặc ID Nhóm ({2}). Thông báo được gửi đến ID Trò chuyện này từ Phiên WAHA.",
     "Clear Form": "Xóa biểu mẫu",
     "Disable URL in Notification": "Tắt URL trong Thông báo",

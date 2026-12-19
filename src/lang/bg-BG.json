@@ -1118,7 +1118,6 @@
     "wayToGetWahaSession": "От тази сесия WAHA изпраща известия до чат ID. Можете да го намерите в таблото за управление на WAHA.",
     "telegramServerUrlDescription": "За премахване на API бот ограниченията за Telegram или за получаване на достъп в блокирани зони (Китай, Иран и др.). За повече информация кликнете върху {0}. По подразбиране: {1}",
     "telegramServerUrl": "(По избор) URL адрес на сървъра",
-    "Font Twemoji by Twitter licensed under": "Шрифт Twemoji от Twitter, лицензиран под",
     "the smsplanet documentation": "документацията на smsplanet",
     "Phone numbers": "Телефонни номера",
     "Sender name": "Име на подател",

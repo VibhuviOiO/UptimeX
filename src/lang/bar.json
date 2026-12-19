@@ -1020,7 +1020,6 @@
     "Enter the list of nodes": "Schreib de Listn vo de RabbitMQ-Verwaltungsknotn (Nodes) do nei",
     "screenshotDelayDescription": "Wennst magst, konnst a paar Millisekundn wartn, bevor as Buidl (Screenshot) gmocht werd. Maximal san {maxValueMs}ms drin (oiso de Hälfte vom Intervall).",
     "screenshotDelayWarning": "Hechane Werte lassn den Browser länger offn. Des ko dazua fiahrn, dass da Arbatsspeicher (RAM) ziemlich voi werd, wenn vui Aufbasser gleichzeitig laffn.",
-    "Font Twemoji by Twitter licensed under": "Schriftort Twemoji vo Twitter, lizenziert unta",
     "PhoneNumbers": "Telefonnumman",
     "SecretAccessKey": "AccessKey Secret (Geheimschlissl)",
     "alertaRecoverState": "Wieda-guat-Zustand",

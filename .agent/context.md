@@ -92,7 +92,10 @@ call them.
   navbar item and opens the global events drawer; the list
   icon sits to the left of the Monitors title. The legacy Dashboard route is
   hidden from navigation and retained for monitor detail routes and existing
-  automation; `/honeycomb` redirects to `/monitors`. The navbar bell sits
+  automation; it no longer lays out a monitor-list sidebar. The hidden
+  `/dashboard` page renders the legacy monitor list full-width for automation,
+  while monitor detail/edit pages use the full content width. `/honeycomb`
+  redirects to `/monitors`. The navbar bell sits
   beside the profile menu and shows the current down-service count (matching
   the favicon and Down filter, with paused and group containers excluded)
   plus a recent-alerts dropdown that can open the full events drawer, not
@@ -131,12 +134,15 @@ call them.
   (`/add-maintenance`) opens `EditMaintenance` in a slider over Manage
   Maintenance. Settings (`/settings` and every `/settings/*` subpage) opens the
   existing Settings layout and subpages in a slider, preserving the Monitors or
-  List page behind it. Manage Maintenance, and its edit/clone pages, are
-  standalone Layout routes without the legacy Dashboard monitor list. Existing
-  edit/clone monitor routes remain full pages. Create Group, Set Up Notification,
-  Set Up Proxy and Set Up Docker Host use right-side Bootstrap modal sliders
-  (`modal-slider`) from their existing triggers, including nested over the
-  create-monitor and settings sliders. Their submit/IPC logic is unchanged.
+  List page behind it. Status Pages management and Add Status Page open in the
+  same slider over the current Monitors or List page. Manage Maintenance, and
+  its edit/clone pages, are standalone Layout routes; existing edit/clone
+  monitor routes remain full pages. Create Group, Set Up Notification, Set Up
+  Proxy, Set Up Docker Host and Add Remote Browser use right-side Bootstrap
+  modal sliders (`modal-slider`) from their existing triggers, including nested
+  over the create-monitor and settings sliders. Their submit/IPC logic is
+  unchanged. The unused Twemoji country-flag font is not bundled, so no
+  CC-BY emoji-font credit is shown.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists, plus one ungrouped

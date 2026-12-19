@@ -1122,7 +1122,6 @@
     "smtpHelpText": "'SMTPS' SMTP/TLS'nin çalıştığını test eder; 'TLS'i reddet' düz metin üzerinden bağlanır; 'STARTTLS' bağlanır, bir STARTTLS komutu verir ve sunucu sertifikasını doğrular. Bunların hiçbiri e-posta göndermez.",
     "OneChatAccessToken": "OneChat Erişim Tokeni",
     "OneChatUserIdOrGroupId": "OneChat Kullanıcı ID veya Grup ID",
-    "Font Twemoji by Twitter licensed under": "Twemoji yazı tipi Twitter tarafından lisanslı",
     "smsplanetApiToken": "SMSPlanet API için Token",
     "smsplanetApiDocs": "API belirteçlerinin elde edilmesiyle ilgili ayrıntılı bilgi {the_smsplanet_documentation} bölümünde bulunabilir.",
     "Use HTML for custom E-mail body": "Özel E-posta gövdesi için HTML kullanın",

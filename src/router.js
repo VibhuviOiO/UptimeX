@@ -23,6 +23,7 @@ import Honeycomb from "./pages/Honeycomb.vue";
 import MonitorFormSlider from "./pages/MonitorFormSlider.vue";
 import MaintenanceFormSlider from "./pages/MaintenanceFormSlider.vue";
 import SettingsFormSlider from "./pages/SettingsFormSlider.vue";
+import StatusPagesFormSlider from "./pages/StatusPagesFormSlider.vue";
 
 // Settings - Sub Pages
 import Appearance from "./components/settings/Appearance.vue";
@@ -76,14 +77,6 @@ const routes = [
                     {
                         path: "/clone/:id",
                         component: EditMonitor,
-                    },
-                    {
-                        path: "/manage-status-page",
-                        component: ManageStatusPage,
-                    },
-                    {
-                        path: "/add-status-page",
-                        component: AddStatusPage,
                     },
                 ],
             },
@@ -152,6 +145,20 @@ const routes = [
                                 component: About,
                             },
                         ],
+                    },
+                ],
+            },
+            {
+                path: "/manage-status-page",
+                component: StatusPagesFormSlider,
+                children: [
+                    {
+                        path: "",
+                        component: ManageStatusPage,
+                    },
+                    {
+                        path: "/add-status-page",
+                        component: AddStatusPage,
                     },
                 ],
             },

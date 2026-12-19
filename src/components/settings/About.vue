@@ -42,12 +42,6 @@
                     </label>
                 </div>
             </div>
-            <div class="mt-5">
-                <p>
-                    {{ $t("Font Twemoji by Twitter licensed under") }}
-                    <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY 4.0</a>
-                </p>
-            </div>
         </div>
     </div>
 </template>

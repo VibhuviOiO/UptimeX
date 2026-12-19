@@ -1230,7 +1230,6 @@
     "pingCountLabel": "Maksimalus paketų skaičius",
     "smtpHelpText": "„SMTPS“ tikrina, ar SMTP/TLS veikia; „Ignore TLS“ jungiasi nešifruotu ryšiu; „STARTTLS“ jungiasi, siunčia STARTTLS komandą ir patikrina serverio sertifikatą. Nė vienas iš šių režimų nesiunčia el. laiško.",
     "Custom URL": "Pasirinktinis URL",
-    "Font Twemoji by Twitter licensed under": "Šriftas „Twemoji“, sukurtas „Twitter“, licencijuotas pagal",
     "showOnlyLastHeartbeat": "Rodyti tik paskutinį heartbeat",
     "FlashDuty Push URL Placeholder": "Nukopijuokite iš įspėjimų integracijos puslapio",
     "resendApiHelp": "Sukurti api raktą čia {0}",

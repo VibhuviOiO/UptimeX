@@ -1096,7 +1096,6 @@
     "OneChatUserIdOrGroupId": "Aitheantas Úsáideora OneChat nó Aitheantas Grúpa",
     "wayToGetWahaSession": "Is é Eochair API luach athróg comhshaoil WHATSAPP_API_KEY a d’úsáid tú chun WAHA a rith.",
     "wayToWriteWahaChatId": "An uimhir theileafóin leis an réimír idirnáisiúnta, ach gan an comhartha móide ag an tús ({0}), an ID Teagmhála ({1}) ná an ID Grúpa ({2}). Seoltar fógraí chuig an ID Comhrá seo ó Sheisiún WAHA.",
-    "Font Twemoji by Twitter licensed under": "Cló Twemoji le Twitter ceadúnaithe faoi",
     "smsplanetNeedToApproveName": "Ní mór é a cheadú sa phainéal cliant",
     "wahaSession": "Seisiún",
     "wahaChatId": "ID Comhrá (Uimhir Theileafóin / ID Teagmhála / ID Grúpa)",

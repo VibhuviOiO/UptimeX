@@ -54,7 +54,44 @@ test.describe("Setup and settings sliders", () => {
         await expect(page).toHaveURL(/\/maintenance$/);
     });
 
-    test("Settings, notification, proxy and Docker host setup open as sliders", async ({ page }) => {
+    test("Status Pages opens as a slider and Add Status Page stays in it", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+
+        await page.getByRole("link", { name: "Status Pages" }).click();
+        await expect(page).toHaveURL(/\/manage-status-page\?from=\/monitors$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.locator(".form-slider-title")).toHaveText("Status Pages");
+        await expect(page.getByTestId("monitor-list")).toHaveCount(0);
+
+        await page.locator('a[href^="/add-status-page"]').click();
+        await expect(page).toHaveURL(/\/add-status-page\?from=\/monitors$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.locator(".form-slider-title")).toHaveText("Add New Status Page");
+        await expect(page.getByTestId("name-input")).toBeVisible();
+
+        await page.locator("[data-testid=form-slider] .form-slider-close").click();
+        await expect(page).toHaveURL(/\/monitors$/);
+    });
+
+    test("Monitor details and edit pages have no sidebar list", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+        await page.goto("./dashboard");
+        await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
+
+        await page.locator('[data-testid="monitor-list"] a.item').first().click();
+        await expect(page).toHaveURL(/\/dashboard\/\d+$/);
+        await expect(page.getByTestId("monitor-status")).toBeVisible();
+        await expect(page.getByTestId("monitor-list")).toHaveCount(0);
+
+        await page.getByRole("link", { name: "Edit" }).click();
+        await expect(page).toHaveURL(/\/edit\/\d+$/);
+        await expect(page.getByTestId("friendly-name-input")).toBeVisible();
+        await expect(page.getByTestId("monitor-list")).toHaveCount(0);
+    });
+
+    test("Settings, notification, proxy, Docker host and remote browser setup open as sliders", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
         await page.goto("./settings/general");
@@ -89,6 +126,15 @@ test.describe("Setup and settings sliders", () => {
         await dialog.locator(".btn-close").click();
         await expect(dialog).toBeHidden();
 
+        await page.locator(".settings-menu a", { hasText: "Remote Browsers" }).click();
+        await expect(page).toHaveURL(/\/settings\/remote-browsers$/);
+        await page.getByRole("button", { name: "Add Remote Browser" }).click();
+        dialog = page.locator(".modal.show");
+        await expect(dialog).toHaveClass(/modal-slider/);
+        await expect(dialog).toHaveClass(/modal-slider-sm/);
+        await dialog.locator(".btn-close").click();
+        await expect(dialog).toBeHidden();
+
         await settingsSlider.locator(".form-slider-close").click();
         await expect(page).toHaveURL(/\/monitors$/);
     });
@@ -102,5 +148,6 @@ test.describe("Setup and settings sliders", () => {
         await expect(page.getByText("Version: 1.0.0", { exact: true })).toBeVisible();
         await expect(page.getByText("Frontend Version: 1.0.0", { exact: true })).toBeVisible();
         await expect(page.locator('a[href="https://github.com/louislam/uptime-kuma"]')).toBeVisible();
+        await expect(page.getByText("Font Twemoji by Twitter licensed under")).toHaveCount(0);
     });
 });

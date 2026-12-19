@@ -1118,7 +1118,6 @@
     "wayToWriteWahaChatId": "Die Telefonnummer mit internationaler Vorwahl, aber ohne das Pluszeichen am Anfang ({0}), die Kontakt-ID ({1}) oder die Gruppen-ID ({2}). Benachrichtigungen werden von der WAHA-Sitzung an diese Chat-ID gesendet.",
     "telegramServerUrlDescription": "Um Telegram-Bot-API-Einschränkungen zu umgehen oder Zugang in blockierten Gebieten (China, Iran usw.) zu erhalten. Für weitere Informationen klicke {0}. Standard: {1}",
     "telegramServerUrl": "(Optional) Server-URL",
-    "Font Twemoji by Twitter licensed under": "Schriftart Twemoji von Twitter lizenziert unter",
     "the smsplanet documentation": "die smsplanet-Dokumentation",
     "Phone numbers": "Telefonnummern",
     "Sender name": "Absendername",

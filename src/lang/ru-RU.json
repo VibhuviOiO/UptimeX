@@ -1126,7 +1126,6 @@
     "Plain Text": "Простой текст",
     "Message Template": "Шаблон сообщения",
     "Template Format": "Формат шаблона",
-    "Font Twemoji by Twitter licensed under": "Шрифт Twemoji от Twitter лицензирован на условиях",
     "smsplanetApiToken": "Токен для API SMSPlanet",
     "smsplanetApiDocs": "Подробную информацию о получении токенов API можно найти в {the_smsplanet_documentation}.",
     "the smsplanet documentation": "документация SMSPlanet",
