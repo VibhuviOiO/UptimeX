@@ -1633,7 +1633,7 @@ h1 {
     }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1400px) {
     .status-page-embedded {
         flex-direction: column;
 
