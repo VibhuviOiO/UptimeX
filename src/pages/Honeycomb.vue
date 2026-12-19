@@ -82,11 +82,14 @@
 
             <div
                 v-show="$root.monitorListLoaded && clusters.length > 0"
-                ref="clusterGrid"
                 class="honeycomb-clusters"
-                :style="clusterGridStyle"
             >
-                <HoneycombCluster v-for="cluster in clusters" :key="cluster.key" :cluster="cluster" />
+                <HoneycombCluster
+                    v-for="cluster in clusters"
+                    :key="cluster.key"
+                    :cluster="cluster"
+                    :rect="clusterRects[cluster.key]"
+                />
             </div>
         </div>
     </div>
@@ -94,7 +97,7 @@
 
 <script>
 import HoneycombCluster from "../components/HoneycombCluster.vue";
-import { computeHoneycombClusterColumns, computeHoneycombFitScale } from "../honeycomb-layout";
+import { computeHoneycombTreemap } from "../honeycomb-layout";
 import { buildHoneycombClusters } from "../honeycomb-groups";
 import { getHoneycombStatus } from "../honeycomb-model";
 
@@ -118,10 +121,8 @@ export default {
             searchText: "",
             selectedGroup: "all",
             selectedStatus: "all",
+            stageWidth: 0,
             stageHeight: null,
-            clusterColumns: 1,
-            fitScale: 1,
-            gridResizeObserver: null,
             measureFrame: null,
         };
     },
@@ -213,11 +214,16 @@ export default {
                 height: this.stageHeight ? `${this.stageHeight}px` : undefined,
             };
         },
-        clusterGridStyle() {
-            return {
-                gridTemplateColumns: `repeat(${this.clusterColumns}, minmax(0, 1fr))`,
-                transform: `scale(${this.fitScale})`,
-            };
+        clusterRects() {
+            return computeHoneycombTreemap(
+                this.clusters.map((cluster) => ({
+                    key: cluster.key,
+                    weight: cluster.monitors.length,
+                })),
+                this.stageWidth,
+                this.stageHeight ?? 0,
+                14
+            );
         },
     },
     watch: {
@@ -230,18 +236,10 @@ export default {
     },
     mounted() {
         window.addEventListener("resize", this.handleResize);
-        this.$nextTick(() => {
-            const grid = this.$refs.clusterGrid;
-            if (grid && typeof ResizeObserver !== "undefined") {
-                this.gridResizeObserver = new ResizeObserver(() => this.fitGrid());
-                this.gridResizeObserver.observe(grid);
-            }
-            this.scheduleMeasure();
-        });
+        this.$nextTick(() => this.scheduleMeasure());
     },
     beforeUnmount() {
         window.removeEventListener("resize", this.handleResize);
-        this.gridResizeObserver?.disconnect();
         if (this.measureFrame != null) {
             cancelAnimationFrame(this.measureFrame);
         }
@@ -267,26 +265,8 @@ export default {
 
             const stageTop = stage.getBoundingClientRect().top;
             const bottomInset = this.$root.isMobile ? 104 : 40;
+            this.stageWidth = stage.clientWidth;
             this.stageHeight = Math.max(220, Math.floor(window.innerHeight - stageTop - bottomInset));
-            this.clusterColumns = computeHoneycombClusterColumns(stage.clientWidth, this.clusters.length);
-            this.$nextTick(() => this.fitGrid());
-        },
-        fitGrid() {
-            const stage = this.$refs.stage;
-            const grid = this.$refs.clusterGrid;
-            if (!stage || !grid) {
-                return;
-            }
-
-            const scale = computeHoneycombFitScale(
-                stage.clientWidth,
-                stage.clientHeight,
-                grid.offsetWidth,
-                grid.offsetHeight
-            );
-            if (Math.abs(scale - this.fitScale) > 0.0005) {
-                this.fitScale = scale;
-            }
         },
     },
 };
@@ -453,11 +433,8 @@ export default {
 }
 
 .honeycomb-clusters {
-    display: grid;
-    align-items: start;
-    gap: 14px;
-    width: 100%;
-    transform-origin: center center;
+    position: absolute;
+    inset: 0;
 }
 
 .honeycomb-state {

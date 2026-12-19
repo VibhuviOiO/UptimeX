@@ -13,7 +13,8 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 ## What is different
 
 - **Honeycomb service view** — a live hex map of every service, grouped into colour-coded
-  clusters and scaled to fit the screen, with search, group and status filters. See the
+  clusters sized by group membership and packed to fill the screen, with search, group and
+  status filters. See the
   [screenshot](./docs/assets/honeycomb-light.png).
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally

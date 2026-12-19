@@ -55,10 +55,11 @@ call them.
 
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
 - The `/honeycomb` service board clusters services by monitor group, colours
-  clusters by group, scales the board to fit the viewport, and keeps search,
-  group/status filters and light/dark themes. Its toggle sits at the right of
-  the Add New Monitor row in the Dashboard sidebar; the honeycomb header has a
-  list icon back to the Dashboard.
+  clusters by group, sizes them by membership and packs them into a treemap
+  that fills the viewport. It keeps search, group/status filters and
+  light/dark themes. Its toggle sits at the right of the Add New Monitor row
+  in the Dashboard sidebar; the honeycomb header has a list icon back to the
+  Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers

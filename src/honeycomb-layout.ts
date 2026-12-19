@@ -30,12 +30,32 @@ export interface HoneycombLayout {
     gap: number;
 }
 
-/** Layout options for the group-cluster grid. */
-export interface HoneycombClusterGridOptions {
-    /** Narrowest cluster card width in CSS pixels. */
-    minCardWidth?: number;
-    /** Gap between cluster cards in CSS pixels. */
+/** Layout options for fitting a board into a finite rectangle. */
+export interface HoneycombFitLayoutOptions {
+    /** Gap between tiles in CSS pixels. */
     gap?: number;
+    /** Widest tile width in CSS pixels. */
+    maxCellWidth?: number;
+}
+
+/** A weighted item entered into the cluster treemap. */
+export interface HoneycombTreemapItem {
+    /** Stable cluster key. */
+    key: string;
+    /** Relative area weight. */
+    weight: number;
+}
+
+/** A rectangle inside the cluster stage. */
+export interface HoneycombRect {
+    /** Left edge in CSS pixels. */
+    x: number;
+    /** Top edge in CSS pixels. */
+    y: number;
+    /** Width in CSS pixels. */
+    width: number;
+    /** Height in CSS pixels. */
+    height: number;
 }
 
 const HEX_HEIGHT_RATIO = 2 / Math.sqrt(3);
@@ -77,57 +97,173 @@ export function computeHoneycombLayout(
 }
 
 /**
- * Choose how many cluster cards fit in a row.
- * @param containerWidth Width of the cluster area in CSS pixels
- * @param clusterCount Number of visible clusters
- * @param options Card sizing options
- * @returns Number of columns to use (at least one)
+ * Count the staggered rows a tile count needs.
+ * @param itemCount Number of tiles
+ * @param columns Number of tiles in a wide row
+ * @returns Number of rows
  */
-export function computeHoneycombClusterColumns(
-    containerWidth: number,
-    clusterCount: number,
-    options: HoneycombClusterGridOptions = {}
-): number {
-    const minCardWidth = options.minCardWidth ?? 300;
-    const gap = options.gap ?? 14;
-    const count = Math.max(1, clusterCount);
-    if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
-        return 1;
+export function getHoneycombRowCount(itemCount: number, columns: number): number {
+    const count = Math.max(0, Math.floor(itemCount));
+    if (count === 0) {
+        return 0;
     }
-    const fittingColumns = Math.floor((containerWidth + gap) / (minCardWidth + gap));
-    return Math.max(1, Math.min(count, fittingColumns));
+    const wide = Math.max(1, Math.floor(columns));
+    const narrow = Math.max(1, wide - 1);
+    const pairCapacity = wide + narrow;
+    const pairs = Math.floor(count / pairCapacity);
+    const remainder = count % pairCapacity;
+    return pairs * 2 + (remainder === 0 ? 0 : remainder > wide ? 2 : 1);
 }
 
 /**
- * Scale cluster content down just enough to fit the available stage.
+ * Pick tile size and column count that fit both dimensions of a card.
  *
- * The result never exceeds 1, so small boards are not stretched. Zero or
- * unmeasured dimensions are treated as "not ready" and return 1.
- * @param containerWidth Available stage width in CSS pixels
- * @param containerHeight Available stage height in CSS pixels
- * @param contentWidth Natural content width in CSS pixels
- * @param contentHeight Natural content height in CSS pixels
- * @returns Scale factor in the range (0, 1]
+ * Unlike a width-only board, this searches every column count so a large
+ * group can use more columns instead of forcing the whole cluster grid to
+ * shrink. The cell width is capped for legibility and the most compact
+ * content among equally sized cells wins.
+ * @param containerWidth Available board width in CSS pixels
+ * @param containerHeight Available board height in CSS pixels
+ * @param itemCount Number of tiles
+ * @param options Sizing options
+ * @returns Tile geometry that fits the container when one is possible
  */
-export function computeHoneycombFitScale(
+export function computeHoneycombFitLayout(
     containerWidth: number,
     containerHeight: number,
-    contentWidth: number,
-    contentHeight: number
-): number {
-    if (
-        !Number.isFinite(containerWidth) ||
-        !Number.isFinite(containerHeight) ||
-        !Number.isFinite(contentWidth) ||
-        !Number.isFinite(contentHeight) ||
-        containerWidth <= 0 ||
-        containerHeight <= 0 ||
-        contentWidth <= 0 ||
-        contentHeight <= 0
-    ) {
-        return 1;
+    itemCount: number,
+    options: HoneycombFitLayoutOptions = {}
+): HoneycombLayout {
+    const gap = options.gap ?? 12;
+    const maxCellWidth = options.maxCellWidth ?? 230;
+    const width = Math.max(0, containerWidth);
+    const height = Math.max(0, containerHeight);
+    const count = Math.max(1, Math.floor(itemCount));
+    let best: HoneycombLayout | null = null;
+    let bestCellWidth = 0;
+    let bestArea = 0;
+
+    if (width > 0 && height > 0) {
+        for (let columns = 1; columns <= count; columns++) {
+            const rows = getHoneycombRowCount(count, columns);
+            const availableWidth = width - gap * (columns - 1);
+            const availableHeight = height - gap * (rows - 1);
+            if (availableWidth <= 0 || availableHeight <= 0) {
+                continue;
+            }
+            const widthLimit = availableWidth / columns;
+            const heightLimit = availableHeight / (HEX_HEIGHT_RATIO * (1 + 0.75 * (rows - 1)));
+            const cellWidth = Math.min(maxCellWidth, widthLimit, heightLimit);
+            if (!Number.isFinite(cellWidth) || cellWidth <= 0) {
+                continue;
+            }
+            const cellHeight = cellWidth * HEX_HEIGHT_RATIO;
+            const contentWidth = columns * cellWidth + gap * (columns - 1);
+            const contentHeight = cellHeight * (1 + 0.75 * (rows - 1)) + gap * (rows - 1);
+            const contentArea = contentWidth * contentHeight;
+            if (
+                cellWidth > bestCellWidth + 1e-9 ||
+                (Math.abs(cellWidth - bestCellWidth) <= 1e-9 && contentArea > bestArea)
+            ) {
+                best = {
+                    columns,
+                    cellWidth,
+                    cellHeight,
+                    gap,
+                };
+                bestCellWidth = cellWidth;
+                bestArea = contentArea;
+            }
+        }
     }
-    return Math.min(1, containerWidth / contentWidth, containerHeight / contentHeight);
+
+    if (!best) {
+        return computeHoneycombLayout(width, count, { gap, maxCellWidth });
+    }
+    return best;
+}
+
+/**
+ * Pack weighted clusters into rectangles that fill the stage.
+ *
+ * The split always runs along the longer side so larger groups get wide
+ * cards without leaving a strip of unused space. Returned rectangles are
+ * inset by half the gap on every side, which creates a full gap between
+ * neighbouring cards and a half-gap margin at the stage edge.
+ * @param items Clusters with relative weights
+ * @param width Stage width in CSS pixels
+ * @param height Stage height in CSS pixels
+ * @param gap Gap between cards in CSS pixels
+ * @returns Rectangle keyed by cluster key
+ */
+export function computeHoneycombTreemap(
+    items: HoneycombTreemapItem[],
+    width: number,
+    height: number,
+    gap = 0
+): Record<string, HoneycombRect> {
+    const sorted = items
+        .filter((item) => Number.isFinite(item.weight) && item.weight > 0)
+        .sort((a, b) => b.weight - a.weight);
+    const totalWeight = sorted.reduce((total, item) => total + item.weight, 0);
+    const rects: Record<string, HoneycombRect> = {};
+    if (
+        sorted.length === 0 ||
+        totalWeight <= 0 ||
+        !Number.isFinite(width) ||
+        !Number.isFinite(height) ||
+        width <= 0 ||
+        height <= 0
+    ) {
+        return rects;
+    }
+
+    const place = (group: HoneycombTreemapItem[], x: number, y: number, w: number, h: number) => {
+        if (group.length === 1) {
+            rects[group[0].key] = { x, y, width: w, height: h };
+            return;
+        }
+
+        const groupWeight = group.reduce((total, item) => total + item.weight, 0);
+        let prefixWeight = 0;
+        let splitIndex = 1;
+        let bestDifference = Number.POSITIVE_INFINITY;
+        for (let index = 1; index < group.length; index++) {
+            prefixWeight += group[index - 1].weight;
+            const difference = Math.abs(prefixWeight - groupWeight / 2);
+            if (difference < bestDifference) {
+                bestDifference = difference;
+                splitIndex = index;
+            }
+        }
+
+        const first = group.slice(0, splitIndex);
+        const second = group.slice(splitIndex);
+        const firstWeight = first.reduce((total, item) => total + item.weight, 0);
+        if (w >= h) {
+            const firstWidth = w * (firstWeight / groupWeight);
+            place(first, x, y, firstWidth, h);
+            place(second, x + firstWidth, y, w - firstWidth, h);
+        } else {
+            const firstHeight = h * (firstWeight / groupWeight);
+            place(first, x, y, w, firstHeight);
+            place(second, x, y + firstHeight, w, h - firstHeight);
+        }
+    };
+
+    place(sorted, 0, 0, width, height);
+
+    const inset = Math.max(0, gap) / 2;
+    if (inset > 0) {
+        for (const rect of Object.values(rects)) {
+            rect.x += inset;
+            rect.y += inset;
+            rect.width = Math.max(0, rect.width - inset * 2);
+            rect.height = Math.max(0, rect.height - inset * 2);
+        }
+    }
+
+    return rects;
 }
 
 /**

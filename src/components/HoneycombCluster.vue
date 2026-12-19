@@ -3,7 +3,7 @@
         class="honeycomb-cluster"
         role="group"
         :aria-label="cluster.name"
-        :style="groupStyle"
+        :style="cardStyle"
         data-testid="honeycomb-cluster"
     >
         <header class="cluster-header">
@@ -14,7 +14,12 @@
 
         <div ref="board" class="cluster-board" :style="boardStyle">
             <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="hex-row">
-                <HoneycombTile v-for="monitor in row" :key="monitor.id" :monitor="monitor" />
+                <HoneycombTile
+                    v-for="monitor in row"
+                    :key="monitor.id"
+                    :monitor="monitor"
+                    :compact="layout.cellWidth < 150"
+                />
             </div>
         </div>
     </section>
@@ -22,7 +27,7 @@
 
 <script>
 import HoneycombTile from "./HoneycombTile.vue";
-import { computeHoneycombLayout, splitIntoHoneycombRows } from "../honeycomb-layout";
+import { computeHoneycombFitLayout, splitIntoHoneycombRows } from "../honeycomb-layout";
 
 export default {
     name: "HoneycombCluster",
@@ -35,16 +40,26 @@ export default {
             type: Object,
             required: true,
         },
+        /** Packed rectangle supplied by the stage treemap. */
+        rect: {
+            type: Object,
+            default: () => ({ x: 0, y: 0, width: 0, height: 0 }),
+        },
     },
     data() {
         return {
             boardWidth: 0,
+            boardHeight: 0,
             resizeObserver: null,
         };
     },
     computed: {
         layout() {
-            return computeHoneycombLayout(this.boardWidth, this.cluster.monitors.length);
+            return computeHoneycombFitLayout(
+                this.boardWidth,
+                this.boardHeight,
+                this.cluster.monitors.length
+            );
         },
         rows() {
             return splitIntoHoneycombRows(this.cluster.monitors, this.layout.columns);
@@ -56,10 +71,14 @@ export default {
                 "--hex-gap": `${this.layout.gap}px`,
             };
         },
-        groupStyle() {
+        cardStyle() {
             return {
                 "--hc-group-color": this.cluster.color,
                 "--hc-group-soft": this.cluster.soft,
+                left: `${this.rect.x}px`,
+                top: `${this.rect.y}px`,
+                width: `${this.rect.width}px`,
+                height: `${this.rect.height}px`,
             };
         },
     },
@@ -77,11 +96,13 @@ export default {
             }
 
             this.boardWidth = board.clientWidth;
+            this.boardHeight = board.clientHeight;
             if (typeof ResizeObserver !== "undefined") {
                 this.resizeObserver = new ResizeObserver((entries) => {
                     const entry = entries[0];
                     if (entry) {
                         this.boardWidth = entry.contentRect.width;
+                        this.boardHeight = entry.contentRect.height;
                     }
                 });
                 this.resizeObserver.observe(board);
@@ -93,7 +114,12 @@ export default {
 
 <style lang="scss" scoped>
 .honeycomb-cluster {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
     padding: 14px 14px 18px;
     border: 1px solid var(--hc-page-border);
     border-top: 3px solid var(--hc-group-color);
@@ -111,6 +137,7 @@ export default {
 
 .cluster-header {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 8px;
     min-width: 0;
@@ -151,8 +178,12 @@ export default {
 
 .cluster-board {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
     width: 100%;
 }
 

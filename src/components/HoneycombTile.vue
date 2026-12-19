@@ -2,6 +2,7 @@
     <router-link
         :to="monitorURL"
         class="hex-link"
+        :class="{ 'is-compact': compact }"
         :aria-label="ariaLabel"
         :title="tooltip"
         data-testid="honeycomb-tile"
@@ -64,6 +65,11 @@ export default {
         monitor: {
             type: Object,
             required: true,
+        },
+        /** Hide secondary detail when the tile is too small for it. */
+        compact: {
+            type: Boolean,
+            default: false,
         },
     },
     computed: {
@@ -147,6 +153,33 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     color: inherit;
     text-decoration: none;
     pointer-events: none;
+}
+
+.hex-link.is-compact {
+    .hex-surface {
+        gap: 1px;
+        padding: 18% 10% 14%;
+    }
+
+    .hex-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 8px;
+    }
+
+    .hex-name {
+        font-size: 9px;
+        line-height: 1.15;
+    }
+
+    .hex-uptime {
+        font-size: 11px;
+    }
+
+    .hex-beats,
+    .hex-ping {
+        display: none;
+    }
 }
 
 .hex-frame {
