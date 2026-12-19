@@ -109,7 +109,7 @@ test.describe("Bulk monitor import", () => {
             hasText: "E2E Auto Group",
         });
         await expect(groupRow).toBeVisible();
-        await expect(groupRow).toContainText("GROUP");
+        await expect(groupRow.locator(".monitor-type")).toHaveText("Group");
         await groupRow.getByTestId("monitor-collapse").click();
         await expect(
             page.locator("[data-testid=monitor-list] .table-row").filter({ hasText: "E2E Auto Child" })

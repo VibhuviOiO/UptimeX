@@ -9,6 +9,8 @@ fork of [Uptime Kuma](https://github.com/louislam/uptime-kuma). It is MIT licens
 
 Product page: [vibhuvioio.com/uptimex](https://vibhuvioio.com/uptimex/)
 
+![UptimeX dashboard with alerts and live service stats](./docs/assets/uptimex-all-ui.jpg)
+
 ## Highlights
 
 - Live hex monitor dashboard at `/`, with a grouped monitor list at `/list`
