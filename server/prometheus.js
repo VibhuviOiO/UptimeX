@@ -44,6 +44,13 @@ class Prometheus {
     monitorLabelValues = {};
 
     /**
+     * Label names registered on the gauges in init(). Tags added after startup
+     * are not part of this set until the next restart.
+     * @type {string[]|null}
+     */
+    static commonLabels = null;
+
+    /**
      * @param {object} monitor Monitor object to monitor
      * @param {Array<{name:string,value:?string}>} tags Tags to add to the monitor
      */
@@ -89,6 +96,7 @@ class Prometheus {
             "monitor_hostname",
             "monitor_port",
         ];
+        Prometheus.commonLabels = commonLabels;
 
         monitorCertDaysRemaining = new PrometheusClient.Gauge({
             name: "monitor_cert_days_remaining",
@@ -174,6 +182,27 @@ class Prometheus {
     }
 
     /**
+     * Return only the label values that the gauges were initialized with.
+     * A tag created after Prometheus.init() is not in the gauge label set;
+     * passing it to prom-client throws and drops every metric update.
+     * @param {object} extraLabels Per-gauge labels such as window
+     * @returns {object} Labels accepted by the gauge
+     */
+    labelsForGauge(extraLabels = {}) {
+        if (!Prometheus.commonLabels) {
+            return { ...this.monitorLabelValues, ...extraLabels };
+        }
+
+        const labels = {};
+        for (const labelName of Prometheus.commonLabels) {
+            if (this.monitorLabelValues[labelName] !== undefined) {
+                labels[labelName] = this.monitorLabelValues[labelName];
+            }
+        }
+        return { ...labels, ...extraLabels };
+    }
+
+    /**
      * Update the metrics page
      * @typedef {import("./uptime-data-result").UptimeDataResult} UptimeDataResult
      * @param {object} heartbeat Heartbeat details
@@ -182,6 +211,8 @@ class Prometheus {
      * @returns {void}
      */
     update(heartbeat, tlsInfo, uptime) {
+        const labels = this.labelsForGauge();
+
         if (typeof tlsInfo !== "undefined") {
             try {
                 let isValid;
@@ -190,14 +221,14 @@ class Prometheus {
                 } else {
                     isValid = 0;
                 }
-                monitorCertIsValid.set(this.monitorLabelValues, isValid);
+                monitorCertIsValid.set(labels, isValid);
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
             }
 
             try {
                 if (tlsInfo.certInfo != null) {
-                    monitorCertDaysRemaining.set(this.monitorLabelValues, tlsInfo.certInfo.daysRemaining);
+                    monitorCertDaysRemaining.set(labels, tlsInfo.certInfo.daysRemaining);
                 }
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
@@ -207,7 +238,7 @@ class Prometheus {
         if (uptime) {
             try {
                 monitorAverageResponseTimeSeconds.set(
-                    { ...this.monitorLabelValues, window: "1d" },
+                    { ...labels, window: "1d" },
                     uptime.data24h.avgPing / 1000
                 );
             } catch (e) {
@@ -215,7 +246,7 @@ class Prometheus {
             }
             try {
                 monitorAverageResponseTimeSeconds.set(
-                    { ...this.monitorLabelValues, window: "30d" },
+                    { ...labels, window: "30d" },
                     uptime.data30d.avgPing / 1000
                 );
             } catch (e) {
@@ -223,24 +254,24 @@ class Prometheus {
             }
             try {
                 monitorAverageResponseTimeSeconds.set(
-                    { ...this.monitorLabelValues, window: "365d" },
+                    { ...labels, window: "365d" },
                     uptime.data1y.avgPing / 1000
                 );
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
             }
             try {
-                monitorUptimeRatio.set({ ...this.monitorLabelValues, window: "1d" }, uptime.data24h.uptime);
+                monitorUptimeRatio.set({ ...labels, window: "1d" }, uptime.data24h.uptime);
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
             }
             try {
-                monitorUptimeRatio.set({ ...this.monitorLabelValues, window: "30d" }, uptime.data30d.uptime);
+                monitorUptimeRatio.set({ ...labels, window: "30d" }, uptime.data30d.uptime);
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
             }
             try {
-                monitorUptimeRatio.set({ ...this.monitorLabelValues, window: "365d" }, uptime.data1y.uptime);
+                monitorUptimeRatio.set({ ...labels, window: "365d" }, uptime.data1y.uptime);
             } catch (e) {
                 log.error("prometheus", "Caught error", e);
             }
@@ -248,7 +279,7 @@ class Prometheus {
 
         if (heartbeat) {
             try {
-                monitorStatus.set(this.monitorLabelValues, heartbeat.status);
+                monitorStatus.set(labels, heartbeat.status);
             } catch (e) {
                 log.error("prometheus", "Caught error");
                 log.error("prometheus", e);
@@ -256,10 +287,10 @@ class Prometheus {
 
             try {
                 if (typeof heartbeat.ping === "number") {
-                    monitorResponseTime.set(this.monitorLabelValues, heartbeat.ping);
+                    monitorResponseTime.set(labels, heartbeat.ping);
                 } else {
                     // Is it good?
-                    monitorResponseTime.set(this.monitorLabelValues, -1);
+                    monitorResponseTime.set(labels, -1);
                 }
             } catch (e) {
                 log.error("prometheus", "Caught error");
@@ -274,14 +305,15 @@ class Prometheus {
      */
     remove() {
         try {
-            monitorCertDaysRemaining.remove(this.monitorLabelValues);
-            monitorCertIsValid.remove(this.monitorLabelValues);
+            const labels = this.labelsForGauge();
+            monitorCertDaysRemaining.remove(labels);
+            monitorCertIsValid.remove(labels);
             ["1d", "30d", "365d"].forEach((window) => {
-                monitorUptimeRatio.remove({ ...this.monitorLabelValues, window });
-                monitorAverageResponseTimeSeconds.remove({ ...this.monitorLabelValues, window });
+                monitorUptimeRatio.remove({ ...labels, window });
+                monitorAverageResponseTimeSeconds.remove({ ...labels, window });
             });
-            monitorResponseTime.remove(this.monitorLabelValues);
-            monitorStatus.remove(this.monitorLabelValues);
+            monitorResponseTime.remove(labels);
+            monitorStatus.remove(labels);
         } catch (e) {
             console.error(e);
         }
