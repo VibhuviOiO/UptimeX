@@ -90,7 +90,7 @@ test("2FA can be enabled, used to sign in, and disabled", async ({ page }) => {
 
     await page.locator("#otp").fill(await currentTOTP(uri));
     await page.getByRole("button", { name: "Log in" }).click();
-    await expect(page.getByText("Add New Monitor")).toBeVisible();
+    await expect(page.getByText("Create Monitor")).toBeVisible();
 
     // Disable 2FA again
     await page.goto("./settings/security");
@@ -107,5 +107,5 @@ test("2FA can be enabled, used to sign in, and disabled", async ({ page }) => {
     await page.getByRole("button", { name: "Log out" }).click();
     await login(page);
     await expect(page.locator("#otp")).toBeHidden();
-    await expect(page.getByText("Add New Monitor")).toBeVisible();
+    await expect(page.getByText("Create Monitor")).toBeVisible();
 });

@@ -22,6 +22,57 @@ export interface PingChartAggregate {
     maxPing: number | null;
 }
 
+/** Aggregation bucket used by the chart API for a period. */
+export type PingChartBucket = "minute" | "hour" | "day";
+
+/**
+ * Match the server's chart aggregation bucket for a period.
+ * @param periodHours Chart period in hours
+ * @returns Bucket size used by the chart API
+ */
+export function getPingChartBucket(periodHours: number): PingChartBucket {
+    if (periodHours <= 24) {
+        return "minute";
+    }
+    if (periodHours <= 720) {
+        return "hour";
+    }
+    return "day";
+}
+
+/**
+ * Length of one chart bucket in seconds.
+ * @param periodHours Chart period in hours
+ * @returns Bucket length in seconds
+ */
+export function getPingChartBucketSeconds(periodHours: number): number {
+    switch (getPingChartBucket(periodHours)) {
+        case "day":
+            return 86400;
+        case "hour":
+            return 3600;
+        default:
+            return 60;
+    }
+}
+
+/**
+ * Distance between two chart points that should be treated as a data gap.
+ *
+ * Daily windows need at least two days; shorter windows use the historical
+ * ten-bucket rule. A monitor interval longer than that raises the threshold
+ * so normal collection gaps are not drawn as outages.
+ * @param periodHours Chart period in hours
+ * @param intervalSeconds Monitor check interval in seconds
+ * @returns Gap threshold in milliseconds
+ */
+export function getPingChartGapThresholdMs(periodHours: number, intervalSeconds: number): number {
+    const bucketSeconds = getPingChartBucketSeconds(periodHours);
+    const minimumSeconds = getPingChartBucket(periodHours) === "day" ? 2 * 86400 : 10 * bucketSeconds;
+    const normalCollectionGap = Math.max(0, Number(intervalSeconds) || 0) * 10;
+    return Math.max(minimumSeconds, normalCollectionGap) * 1000;
+}
+
 /**
  * Number of latency samples represented by a bucket.
  *

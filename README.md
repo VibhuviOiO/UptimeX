@@ -13,11 +13,14 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 ## What is different
 
 - **Honeycomb service view** — a live hex map of every service on one board, with group
-  membership shown by colour, fitted to the screen and filterable by search, group and
-  status. An Events button opens the full alert-history drawer; clicking a tile opens a
-  full stats drawer with monitor details, actions, range-selectable heartbeat history,
-  the target, uptime, recent events and the ping chart. See the
+  membership shown by colour, fitted to the screen and filterable by search, multiple
+  groups and status. An Events button opens the full alert-history drawer; clicking a
+  tile opens a full stats drawer with monitor details, actions, dense range-selectable
+  heartbeat history, the target, uptime, recent events and a ping chart covering up to
+  the one year of retained stats. See the
   [screenshot](./docs/assets/honeycomb-light.png).
+- **Navbar alerts** — important monitor events appear behind a bell with an unread
+  count and a recent-alerts dropdown instead of interrupting the page with toasts.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.

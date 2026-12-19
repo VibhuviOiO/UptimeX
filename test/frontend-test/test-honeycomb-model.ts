@@ -5,6 +5,7 @@ import {
     formatUptimePercent,
     getHeartbeatStatus,
     getHoneycombStatus,
+    matchesGroupFilter,
 } from "../../src/honeycomb-model";
 
 describe("getHeartbeatStatus()", () => {
@@ -42,6 +43,24 @@ describe("getHoneycombStatus()", () => {
 
     test("reports a missing monitor as unknown", () => {
         assert.strictEqual(getHoneycombStatus(null, { status: 1 }), "unknown");
+    });
+});
+
+describe("matchesGroupFilter()", () => {
+    test("includes everything when no groups are selected", () => {
+        assert.strictEqual(matchesGroupFilter(4, []), true);
+        assert.strictEqual(matchesGroupFilter(null, []), true);
+    });
+
+    test("matches any selected group and compares ids as strings", () => {
+        assert.strictEqual(matchesGroupFilter(4, ["4"]), true);
+        assert.strictEqual(matchesGroupFilter(4, ["4", "7"]), true);
+        assert.strictEqual(matchesGroupFilter(4, ["7"]), false);
+    });
+
+    test("excludes ungrouped monitors when a group is selected", () => {
+        assert.strictEqual(matchesGroupFilter(undefined, ["4"]), false);
+        assert.strictEqual(matchesGroupFilter(null, ["4"]), false);
     });
 });
 

@@ -45,7 +45,12 @@ import {
 import "chartjs-adapter-dayjs-4";
 import { Line } from "vue-chartjs";
 import { UP, DOWN, PENDING, MAINTENANCE } from "../util.ts";
-import { aggregatePingChartDatapoints, hasPingSample } from "../ping-chart-model.ts";
+import {
+    aggregatePingChartDatapoints,
+    getPingChartBucketSeconds,
+    getPingChartGapThresholdMs,
+    hasPingSample,
+} from "../ping-chart-model.ts";
 
 Chart.register(
     LineController,
@@ -83,6 +88,9 @@ export default {
                 6: "6h",
                 24: "24h",
                 168: "1w",
+                720: "30d",
+                2160: "90d",
+                8760: this.$t("All"),
             },
 
             chartRawData: null,
@@ -279,7 +287,7 @@ export default {
             }
             this.chartPeriodHrs = period;
         } else {
-            this.chartPeriodHrs = "0";
+            this.chartPeriodHrs = "8760";
         }
     },
     beforeUnmount() {
@@ -446,13 +454,7 @@ export default {
                     // Insert empty datapoint to separate big gaps
                     if (lastHeartbeatTime && monitorInterval) {
                         const diff = Math.abs(beatTime.diff(lastHeartbeatTime));
-                        const oneSecond = 1000;
-                        const oneMinute = oneSecond * 60;
-                        const oneHour = oneMinute * 60;
-                        if (
-                            (period <= 24 && diff > Math.max(oneMinute * 10, monitorInterval * oneSecond * 10)) ||
-                            (period > 24 && diff > Math.max(oneHour * 10, monitorInterval * oneSecond * 10))
-                        ) {
+                        if (diff > getPingChartGapThresholdMs(period, monitorInterval)) {
                             // Big gap detected
                             // Clear the aggregate buffer
                             if (aggregateBuffer.length > 0) {
@@ -463,7 +465,9 @@ export default {
 
                             const gapX = [
                                 lastHeartbeatTime.subtract(monitorInterval, "second").format("YYYY-MM-DD HH:mm:ss"),
-                                this.$root.unixToDateTime(datapoint.timestamp + 60),
+                                this.$root.unixToDateTime(
+                                    datapoint.timestamp + getPingChartBucketSeconds(period)
+                                ),
                             ];
 
                             for (const x of gapX) {

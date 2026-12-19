@@ -2,12 +2,27 @@ import { describe, test } from "node:test";
 import assert from "node:assert";
 import {
     aggregatePingChartDatapoints,
+    getPingChartBucket,
+    getPingChartBucketSeconds,
+    getPingChartGapThresholdMs,
     getPingSampleCount,
     hasPingSample,
     weightedAveragePing,
 } from "../../src/ping-chart-model";
 
 describe("ping chart model", () => {
+    test("matches the server's chart buckets and gap thresholds", () => {
+        assert.strictEqual(getPingChartBucket(24), "minute");
+        assert.strictEqual(getPingChartBucket(168), "hour");
+        assert.strictEqual(getPingChartBucket(2160), "day");
+        assert.strictEqual(getPingChartBucketSeconds(24), 60);
+        assert.strictEqual(getPingChartBucketSeconds(168), 3600);
+        assert.strictEqual(getPingChartBucketSeconds(8760), 86400);
+        assert.strictEqual(getPingChartGapThresholdMs(168, 60), 10 * 3600 * 1000);
+        assert.strictEqual(getPingChartGapThresholdMs(2160, 60), 48 * 3600 * 1000);
+        assert.strictEqual(getPingChartGapThresholdMs(2160, 86400), 10 * 86400 * 1000);
+    });
+
     test("falls back to the UP count for legacy buckets", () => {
         assert.strictEqual(getPingSampleCount({ up: 3, down: 1, avgPing: 100, minPing: 50, maxPing: 150 }), 3);
         assert.strictEqual(hasPingSample({ up: 3, down: 1, avgPing: 100, minPing: 50, maxPing: 150 }), true);

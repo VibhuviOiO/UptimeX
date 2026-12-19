@@ -15,7 +15,7 @@ async function openSecuritySettings(page) {
     if (await page.getByPlaceholder("Username").isVisible()) {
         await login(page);
         // The login request has to finish before leaving the page, or the cookie is lost
-        await expect(page.getByText("Add New Monitor")).toBeVisible();
+        await expect(page.getByText("Create Monitor")).toBeVisible();
         await page.goto("./settings/security");
     }
     await expect(page.locator("#disableAuth-btn")).toBeVisible();
@@ -56,7 +56,7 @@ test.describe("Disable Auth", () => {
             // A browser without the session cookie can open the dashboard
             const anonymous = await openAnonymousDashboard(browser);
             try {
-                await expect(anonymous.getByText("Add New Monitor")).toBeVisible();
+                await expect(anonymous.getByText("Create Monitor")).toBeVisible();
             } finally {
                 await anonymous.context().close();
             }

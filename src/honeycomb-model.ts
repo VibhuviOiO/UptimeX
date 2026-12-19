@@ -48,6 +48,25 @@ export function getHoneycombStatus(
 }
 
 /**
+ * Check whether a monitor passes the multi-select group filter.
+ *
+ * An empty selection means all groups. Ungrouped monitors are only shown when
+ * no group is selected, because they belong to no selected group.
+ * @param parent Monitor's group id.
+ * @param selectedGroupIDs Selected group ids.
+ * @returns True when the monitor should be included.
+ */
+export function matchesGroupFilter(
+    parent: unknown,
+    selectedGroupIDs: readonly (string | number)[]
+): boolean {
+    if (selectedGroupIDs.length === 0) {
+        return true;
+    }
+    return selectedGroupIDs.map(String).includes(String(parent ?? ""));
+}
+
+/**
  * Format a 0..1 uptime ratio for display.
  *
  * Out-of-range and non-numeric values are handled explicitly. A ratio above 1

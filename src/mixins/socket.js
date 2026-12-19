@@ -6,7 +6,6 @@ import dayjs from "dayjs";
 import mitt from "mitt";
 
 import { DOWN, MAINTENANCE, PENDING, UP } from "../util.ts";
-import { getToastSuccessTimeout, getToastErrorTimeout } from "../util-frontend";
 import { BeatVersionThrottle } from "../beat-version-throttle";
 import { applyBeat, applyLatestBeats, beatStatusEntry } from "../beat-state";
 import { logout as betterAuthLogout } from "../auth-client";
@@ -267,27 +266,9 @@ export default {
                     this.heartbeatList[data.monitorID].shift();
                 }
 
-                // Add to important list if it is important
-                // Also toast
+                // Important events are surfaced in the navbar alert bell and
+                // the events drawer instead of interrupting the page with toasts.
                 if (data.important) {
-                    if (this.monitorList[data.monitorID] !== undefined) {
-                        if (data.status === 0) {
-                            toast.error(`[${this.monitorList[data.monitorID].name}] [DOWN] ${data.msg}`, {
-                                timeout: getToastErrorTimeout(),
-                                id: `monitor-${data.monitorID}`,
-                            });
-                        } else if (data.status === 1) {
-                            toast.success(`[${this.monitorList[data.monitorID].name}] [Up] ${data.msg}`, {
-                                timeout: getToastSuccessTimeout(),
-                                id: `monitor-${data.monitorID}`,
-                            });
-                        } else {
-                            toast(`[${this.monitorList[data.monitorID].name}] ${data.msg}`, {
-                                id: `monitor-${data.monitorID}`,
-                            });
-                        }
-                    }
-
                     this.emitter.emit("newImportantHeartbeat", data);
                 }
             });

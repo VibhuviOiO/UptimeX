@@ -18,26 +18,12 @@
                     />
                 </label>
 
-                <select
-                    v-if="groups.length > 0"
-                    v-model="selectedGroup"
-                    class="form-select group-select"
-                    :aria-label="$t('Group')"
-                    data-testid="honeycomb-group-filter"
-                >
-                    <option value="all">{{ $t("All groups") }}</option>
-                    <option v-for="group in groups" :key="group.id" :value="String(group.id)">
-                        {{ group.name }}
-                    </option>
-                </select>
-
                 <button type="button" class="btn btn-normal events-button" @click="openEventsDrawer">
                     <font-awesome-icon icon="stream" />
                     {{ $t("Events") }}
                 </button>
 
                 <router-link to="/add" class="btn btn-primary add-button">
-                    <font-awesome-icon icon="plus" />
                     {{ $t("Add New Monitor") }}
                 </router-link>
 
@@ -53,21 +39,96 @@
             </div>
         </div>
 
-        <div class="honeycomb-filters">
-            <button
-                v-for="chip in statusChips"
-                :key="chip.status"
-                type="button"
-                class="status-chip"
-                :class="[{ active: selectedStatus === chip.status }, 'chip-' + chip.status]"
-                :aria-pressed="selectedStatus === chip.status"
-                :data-testid="'honeycomb-status-' + chip.status"
-                @click="selectedStatus = chip.status"
+        <div class="honeycomb-filter-bar">
+            <div
+                v-if="groups.length > 0"
+                ref="groupFilter"
+                class="group-filter"
+                @keydown.esc="groupMenuOpen = false"
             >
-                <span class="chip-dot" aria-hidden="true"></span>
-                <span class="chip-label">{{ $t(chip.labelKey) }}</span>
-                <span class="chip-count">{{ chip.count }}</span>
-            </button>
+                <div class="group-filter-labels" role="group" :aria-label="$t('Group')">
+                    <button
+                        type="button"
+                        class="status-chip group-filter-chip"
+                        :class="{ active: selectedGroups.length === 0 }"
+                        :aria-pressed="selectedGroups.length === 0"
+                        @click="clearGroups"
+                    >
+                        {{ $t("All groups") }}
+                    </button>
+                    <button
+                        v-for="group in selectedGroupOptions"
+                        :key="group.id"
+                        type="button"
+                        class="status-chip group-filter-chip group-filter-selected active"
+                        :style="{ '--chip-color': group.color }"
+                        :aria-label="$t('Remove') + ' ' + group.name"
+                        @click="toggleGroupSelection(group.id)"
+                    >
+                        <span class="chip-dot" aria-hidden="true"></span>
+                        <span>{{ group.name }}</span>
+                        <font-awesome-icon icon="times" />
+                    </button>
+                </div>
+                <button
+                    type="button"
+                    class="status-chip group-filter-toggle"
+                    :class="{ active: groupMenuOpen }"
+                    :aria-expanded="groupMenuOpen"
+                    :aria-label="$t('Group')"
+                    data-testid="honeycomb-group-filter"
+                    @click="groupMenuOpen = !groupMenuOpen"
+                >
+                    <font-awesome-icon icon="filter" />
+                    <span>{{ $t("Group") }}</span>
+                    <font-awesome-icon icon="angle-down" />
+                </button>
+                <div v-if="groupMenuOpen" class="group-filter-menu">
+                    <label
+                        v-for="group in groupOptions"
+                        :key="group.id"
+                        class="group-filter-option"
+                    >
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            :checked="isGroupSelected(group.id)"
+                            @change="toggleGroupSelection(group.id)"
+                        />
+                        <span
+                            class="group-filter-dot"
+                            :style="{ backgroundColor: group.color }"
+                            aria-hidden="true"
+                        ></span>
+                        <span>{{ group.name }}</span>
+                    </label>
+                    <button
+                        v-if="selectedGroups.length > 0"
+                        type="button"
+                        class="group-filter-clear"
+                        @click="clearGroups"
+                    >
+                        {{ $t("Clear") }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="honeycomb-filters">
+                <button
+                    v-for="chip in statusChips"
+                    :key="chip.status"
+                    type="button"
+                    class="status-chip"
+                    :class="[{ active: selectedStatus === chip.status }, 'chip-' + chip.status]"
+                    :aria-pressed="selectedStatus === chip.status"
+                    :data-testid="'honeycomb-status-' + chip.status"
+                    @click="selectedStatus = chip.status"
+                >
+                    <span class="chip-dot" aria-hidden="true"></span>
+                    <span class="chip-label">{{ $t(chip.labelKey) }}</span>
+                    <span class="chip-count">{{ chip.count }}</span>
+                </button>
+            </div>
         </div>
 
         <div ref="stage" class="honeycomb-canvas" :style="stageStyle">
@@ -115,11 +176,6 @@
             @close="closeStatsCard"
         />
         <MonitorStatsDrawer :monitor="drawerMonitor" @close="closeStatsDrawer" />
-        <MonitorEventsDrawer
-            :open="eventsDrawerOpen"
-            @close="eventsDrawerOpen = false"
-            @select-monitor="selectEventMonitor"
-        />
     </div>
 </template>
 
@@ -127,14 +183,13 @@
 import HoneycombTile from "../components/HoneycombTile.vue";
 import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
 import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
-import MonitorEventsDrawer from "../components/MonitorEventsDrawer.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
     splitIntoHoneycombRows,
 } from "../honeycomb-layout";
-import { buildHoneycombClusters } from "../honeycomb-groups";
-import { getHoneycombStatus } from "../honeycomb-model";
+import { buildHoneycombClusters, HONEYCOMB_GROUP_COLORS } from "../honeycomb-groups";
+import { getHoneycombStatus, matchesGroupFilter } from "../honeycomb-model";
 
 const STATUS_FILTERS = [
     { status: "all", labelKey: "All" },
@@ -152,12 +207,12 @@ export default {
         HoneycombTile,
         HoneycombStatsCard,
         MonitorStatsDrawer,
-        MonitorEventsDrawer,
     },
     data() {
         return {
             searchText: "",
-            selectedGroup: "all",
+            selectedGroups: [],
+            groupMenuOpen: false,
             selectedStatus: "all",
             stageWidth: 0,
             stageHeight: null,
@@ -165,7 +220,6 @@ export default {
             statsTile: null,
             statsCloseTimer: null,
             drawerMonitor: null,
-            eventsDrawerOpen: false,
         };
     },
     computed: {
@@ -183,6 +237,17 @@ export default {
                 .filter((monitor) => monitor.type === "group")
                 .sort((a, b) => String(a.name ?? "").localeCompare(String(b.name ?? "")));
         },
+        groupOptions() {
+            return this.groups.map((group, index) => ({
+                ...group,
+                color: HONEYCOMB_GROUP_COLORS[index % HONEYCOMB_GROUP_COLORS.length].color,
+            }));
+        },
+        selectedGroupOptions() {
+            return this.groupOptions.filter((group) =>
+                this.selectedGroups.includes(String(group.id))
+            );
+        },
         /**
          * Search and group filters; status is applied afterwards.
          * @returns {Array} Monitors matching the text and group filters.
@@ -190,10 +255,8 @@ export default {
         baseMonitors() {
             const query = this.searchText.trim().toLowerCase();
             return this.tileMonitors.filter((monitor) => {
-                if (this.selectedGroup !== "all") {
-                    if (String(monitor.parent ?? "") !== this.selectedGroup) {
-                        return false;
-                    }
+                if (!matchesGroupFilter(monitor.parent, this.selectedGroups)) {
+                    return false;
                 }
                 if (!query) {
                     return true;
@@ -286,13 +349,18 @@ export default {
         groupCount() {
             this.scheduleMeasure();
         },
+        selectedGroupOptions() {
+            this.scheduleMeasure();
+        },
     },
     mounted() {
         window.addEventListener("resize", this.handleResize);
+        document.addEventListener("click", this.handleDocumentClick);
         this.$nextTick(() => this.scheduleMeasure());
     },
     beforeUnmount() {
         window.removeEventListener("resize", this.handleResize);
+        document.removeEventListener("click", this.handleDocumentClick);
         if (this.measureFrame != null) {
             cancelAnimationFrame(this.measureFrame);
         }
@@ -301,6 +369,30 @@ export default {
     methods: {
         handleResize() {
             this.scheduleMeasure();
+        },
+        handleDocumentClick(event) {
+            if (
+                this.groupMenuOpen &&
+                this.$refs.groupFilter &&
+                !this.$refs.groupFilter.contains(event.target)
+            ) {
+                this.groupMenuOpen = false;
+            }
+        },
+        isGroupSelected(groupID) {
+            return this.selectedGroups.includes(String(groupID));
+        },
+        toggleGroupSelection(groupID) {
+            const value = String(groupID);
+            const index = this.selectedGroups.indexOf(value);
+            if (index >= 0) {
+                this.selectedGroups.splice(index, 1);
+            } else {
+                this.selectedGroups.push(value);
+            }
+        },
+        clearGroups() {
+            this.selectedGroups = [];
         },
         scheduleMeasure() {
             if (this.measureFrame != null) {
@@ -335,15 +427,7 @@ export default {
         },
         openEventsDrawer() {
             this.closeStatsCard();
-            this.eventsDrawerOpen = true;
-        },
-        selectEventMonitor(monitorID) {
-            const monitor = this.$root.monitorList[monitorID];
-            if (!monitor) {
-                return;
-            }
-            this.eventsDrawerOpen = false;
-            this.openStatsDrawer({ monitor });
+            this.$root.emitter.emit("openEventsDrawer");
         },
         keepStatsCard() {
             this.clearStatsCloseTimer();
@@ -441,23 +525,104 @@ export default {
     }
 }
 
-.group-select {
-    width: auto;
-    min-width: 150px;
-    border-radius: 999px;
-    font-size: 0.9rem;
-}
-
 .add-button {
     white-space: nowrap;
     font-size: 0.9rem;
 }
 
+.honeycomb-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 18px;
+}
+
 .honeycomb-filters {
     display: flex;
     flex-wrap: wrap;
+    flex: 1 1 auto;
+    justify-content: flex-end;
     gap: 8px;
-    margin-bottom: 18px;
+}
+
+.group-filter {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.group-filter-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.group-filter-chip {
+    gap: 6px;
+}
+
+.group-filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 220px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 1px solid var(--hc-page-border);
+    border-radius: 14px;
+    background: var(--hc-page-surface);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+.group-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: var(--hc-page-text);
+    cursor: pointer;
+    font-size: 0.82rem;
+
+    &:hover {
+        background: var(--hc-page-chip);
+    }
+
+    .form-check-input {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+}
+
+.group-filter-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.group-filter-clear {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 7px 8px 2px;
+    border: 0;
+    border-top: 1px solid var(--hc-page-border);
+    background: transparent;
+    color: var(--hc-page-muted);
+    cursor: pointer;
+    font-size: 0.75rem;
+    text-align: left;
+
+    &:hover {
+        color: var(--hc-page-text);
+    }
 }
 
 .status-chip {

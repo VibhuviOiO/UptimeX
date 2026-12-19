@@ -54,6 +54,11 @@ export default {
             type: String,
             default: "big",
         },
+        /** Render more, tighter beats for dense time windows */
+        density: {
+            type: String,
+            default: "normal",
+        },
         /** ID of the monitor */
         monitorId: {
             type: Number,
@@ -350,6 +355,11 @@ export default {
             this.beatWidth = 5;
             this.beatHeight = 16;
             this.beatHoverAreaPadding = 2;
+        }
+
+        if (this.density === "compact") {
+            this.beatWidth = this.size === "big" ? 6 : 4;
+            this.beatHoverAreaPadding = 1;
         }
 
         // Suddenly, have an idea how to handle it universally.

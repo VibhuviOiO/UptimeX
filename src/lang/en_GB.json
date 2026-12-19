@@ -15,7 +15,7 @@
     "versionIs": "Version: {version}",
     "List": "List",
     "Home": "Home",
-    "Add New Monitor": "Add New Monitor",
+    "Add New Monitor": "Create Monitor",
     "Quick Stats": "Quick Stats",
     "Up": "Up",
     "Down": "Down",
@@ -1642,5 +1642,7 @@
     "Pattern Code ID": "Pattern Code ID",
     "Amoot SMS pattern help": "Enter the Pattern Code ID from your Amoot SMS panel. {0}",
     "Create an Amoot SMS pattern": "Create an Amoot SMS pattern",
-    "Use Own Line for Pattern": "Use Own Line for Pattern"
+    "Use Own Line for Pattern": "Use Own Line for Pattern",
+    "Alerts": "Alerts",
+    "View all events": "View all events"
 }

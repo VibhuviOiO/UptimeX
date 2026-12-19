@@ -59,8 +59,9 @@ call them.
   tile; there are no group headings or group cards. The board chooses its
   column count and tile size against both the available width and height;
   partial rows reserve invisible slots so the half-tile row offset never
-  collides with the row above. It keeps search, group/status filters and
-  light/dark themes. Hovering a tile opens an interactive white stats card
+  collides with the row above. It keeps search, a multi-select group filter
+  with removable selected-group chips, status filters and light/dark themes.
+  Hovering a tile opens an interactive white stats card
   with a compact heartbeat bar, current/average response or ping, and 24h,
   30-day and 1-year uptime. The page owns that single card, so rapid hovering
   cannot leave duplicate popups open. The card stays open while the pointer is
@@ -70,17 +71,25 @@ call them.
   available, the ping chart and recent events. The heartbeat bar has a
   persisted range selector (auto, 24h, 7d, 30d, 90d, 1y) stored in
   localStorage; longer ranges come from the server's aggregated stat buckets.
+  Heartbeat bars use a compact density so the drawer shows more, tighter
+  strips. The drawer header is two lines: monitor name/id and status, then
+  group/target and check interval.
   The drawer header/top also carries the monitor's description, tags, target
   and Pause/Resume, Edit, Clone and Delete actions; delete of a group supports
   the child-monitor option, and destructive actions use the normal confirms.
   It does not navigate to the dashboard details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
-  the same side padding as the navbar. Its single filter list is also the
-  service KPI list, so it counts the 55 service tiles rather than group
-  containers. A header Events button opens
+  the same side padding as the navbar. Its status filter chips are also the
+  service KPI list, so they count the 55 service tiles rather than group
+  containers; they sit beside the multi-select group filter. A header Events button opens
   a slide-over of all important events with load-more pagination. Its toggle
-  sits at the right edge of the Add New Monitor row in the Dashboard sidebar;
+  sits at the right edge of the Create Monitor row in the Dashboard sidebar;
   the Monitors header has a list icon back to the Dashboard.
+  Important events are announced by a navbar bell (unread badge plus a
+  recent-alerts dropdown that can open the full events drawer), not by
+  heartbeat toasts. The drawer's ping chart now offers 30d, 90d and All (the
+  server's one-year retained history) and defaults to All when no period is
+  saved.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers
@@ -96,8 +105,9 @@ call them.
 - GitHub Actions workflows are manual-only (`workflow_dispatch`) to conserve
   the repository's Actions minutes. Leave new workflows manual unless the
   operator asks for automatic runs.
-- Heartbeat toasts are capped at three visible toasts and coalesced per
-  monitor; the Events drawer is the place for the full alert history.
+- Heartbeat alert toasts are intentionally replaced by the navbar bell,
+  unread count and recent-alerts dropdown; the Events drawer holds the full
+  alert history.
 
 ## Verification
 

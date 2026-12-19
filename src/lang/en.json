@@ -26,7 +26,7 @@
     "List": "List",
     "Home": "Home",
     "Add": "Add",
-    "Add New Monitor": "Add New Monitor",
+    "Add New Monitor": "Create Monitor",
     "Quick Stats": "Quick Stats",
     "Up": "Up",
     "Down": "Down",
@@ -1124,6 +1124,7 @@
     "Badge value (For Testing only.)": "Badge value (For Testing only.)",
     "Badge URL": "Badge URL",
     "Group": "Group",
+    "Remove": "Remove",
     "Monitor Group": "Monitor Group",
     "monitorToastMessagesLabel": "Monitor Toast notifications",
     "monitorToastMessagesDescription": "Toast notifications for monitors disappear after given time in seconds. Set to -1 disables timeout. Set to 0 disables toast notifications.",
@@ -1690,5 +1691,7 @@
     "All groups": "All groups",
     "Ungrouped": "Ungrouped",
     "Paused": "Paused",
-    "setupDatabasePostgres": "Connect to an external PostgreSQL database. Create the database and user beforehand."
+    "setupDatabasePostgres": "Connect to an external PostgreSQL database. Create the database and user beforehand.",
+    "Alerts": "Alerts",
+    "View all events": "View all events"
 }

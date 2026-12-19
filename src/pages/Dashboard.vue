@@ -4,7 +4,6 @@
             <div v-if="!$root.isMobile" class="col-12 col-md-5 col-xl-4 ps-0">
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <router-link to="/add" class="btn btn-primary">
-                        <font-awesome-icon icon="plus" />
                         {{ $t("Add New Monitor") }}
                     </router-link>
                     <router-link

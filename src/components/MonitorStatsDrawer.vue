@@ -12,27 +12,40 @@
                     data-testid="honeycomb-stats-drawer"
                 >
                     <header class="stats-drawer-header">
-                        <div class="stats-drawer-heading">
-                            <div v-if="groupName" class="stats-drawer-group">{{ groupName }}</div>
-                            <h2 class="stats-drawer-title">
-                                {{ monitor.name }}
-                                <span class="stats-drawer-id">#{{ monitor.id }}</span>
-                            </h2>
-                            <div v-if="targetText" class="stats-drawer-target">
-                                <a
-                                    v-if="targetHref"
-                                    :href="targetHref"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    {{ targetText }}
-                                </a>
-                                <span v-else>{{ targetText }}</span>
-                            </div>
-                            <div class="stats-drawer-meta">
+                        <div class="stats-drawer-identity">
+                            <div class="stats-drawer-identity-row">
+                                <h2 class="stats-drawer-title">
+                                    {{ monitor.name }}
+                                    <span class="stats-drawer-id">#{{ monitor.id }}</span>
+                                </h2>
                                 <span class="stats-drawer-status" :class="'is-' + status">
                                     {{ statusLabel }}
                                 </span>
+                            </div>
+                            <div class="stats-drawer-identity-row stats-drawer-identity-meta">
+                                <div class="stats-drawer-identity-source">
+                                    <span v-if="groupName" class="stats-drawer-group">
+                                        {{ groupName }}
+                                    </span>
+                                    <span
+                                        v-if="groupName && targetText"
+                                        class="stats-drawer-separator"
+                                        aria-hidden="true"
+                                    >
+                                        ·
+                                    </span>
+                                    <span v-if="targetText" class="stats-drawer-target">
+                                        <a
+                                            v-if="targetHref"
+                                            :href="targetHref"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            {{ targetText }}
+                                        </a>
+                                        <span v-else>{{ targetText }}</span>
+                                    </span>
+                                </div>
                                 <span v-if="monitor.interval" class="stats-drawer-interval">
                                     {{ $t("checkEverySecond", [monitor.interval]) }}
                                 </span>
@@ -122,6 +135,7 @@
                                 v-if="heartbeatRange === 'auto'"
                                 :key="monitor.id + '-auto'"
                                 :monitor-id="monitor.id"
+                                density="compact"
                             />
                             <HeartbeatBar
                                 v-else
@@ -129,6 +143,7 @@
                                 :monitor-id="monitor.id"
                                 :heartbeat-list="heartbeatRangeBeats"
                                 :heartbeat-bar-days="heartbeatRangeDays"
+                                density="compact"
                             />
                             <div v-if="heartbeatRangeLoading" class="stats-drawer-range-loading">
                                 <font-awesome-icon icon="spinner" spin />
@@ -529,7 +544,8 @@ export default {
         heartbeatSegmentCount() {
             const drawerWidth = Math.min(760, window.innerWidth);
             const contentWidth = Math.max(120, drawerWidth - 76);
-            return Math.max(6, Math.min(36, Math.floor(contentWidth / 18)));
+            // Each compact beat is 6px wide with 1px of hover padding per side.
+            return Math.max(6, Math.min(96, Math.floor(contentWidth / 8)));
         },
         loadHeartbeatRange(monitorID) {
             const option = getHeartbeatRange(this.heartbeatRange);
@@ -629,27 +645,67 @@ export default {
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    padding: 22px 24px 16px;
+    padding: 18px 24px 14px;
     border-bottom: 1px solid var(--sd-border);
     background: var(--sd-background);
 }
 
-.stats-drawer-heading {
+.stats-drawer-identity {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
     min-width: 0;
 }
 
+.stats-drawer-identity-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.stats-drawer-identity-meta {
+    align-items: center;
+}
+
+.stats-drawer-identity-source {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
 .stats-drawer-group {
-    margin-bottom: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
     color: var(--sd-muted);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stats-drawer-separator {
+    flex: 0 0 auto;
+    color: var(--sd-muted);
+    font-size: 0.82rem;
 }
 
 .stats-drawer-title {
+    flex: 1 1 auto;
     margin: 0;
-    overflow-wrap: anywhere;
-    font-size: 1.35rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 1.6rem;
     font-weight: 700;
-    line-height: 1.25;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .stats-drawer-id {
@@ -659,32 +715,28 @@ export default {
 }
 
 .stats-drawer-target {
-    margin-top: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
     color: var(--sd-muted);
-    font-size: 0.78rem;
-    overflow-wrap: anywhere;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     a {
         color: inherit;
     }
 }
 
-.stats-drawer-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
 .stats-drawer-status {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
-    padding: 2px 9px;
+    padding: 3px 11px;
     border: 1px solid var(--sd-border);
     border-radius: 999px;
     background: var(--sd-panel);
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: 700;
     text-transform: capitalize;
 
@@ -737,8 +789,11 @@ export default {
 }
 
 .stats-drawer-interval {
+    flex: 0 0 auto;
+    margin-left: auto;
     color: var(--sd-muted);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
 }
 
 .stats-drawer-close {

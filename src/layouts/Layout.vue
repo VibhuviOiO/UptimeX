@@ -34,6 +34,9 @@
 
             <ul class="nav nav-pills">
                 <li v-if="$root.loggedIn" class="nav-item me-2">
+                    <NotificationBell />
+                </li>
+                <li v-if="$root.loggedIn" class="nav-item me-2">
                     <router-link to="/manage-status-page" class="nav-link">
                         <font-awesome-icon icon="stream" />
                         {{ $t("Status Pages") }}
@@ -118,11 +121,12 @@
         </header>
 
         <!-- Mobile header -->
-        <header v-else class="d-flex flex-wrap justify-content-center pt-2 pb-2 mb-3">
+        <header v-else class="d-flex align-items-center justify-content-between pt-2 pb-2 mb-3 px-3">
             <router-link to="/dashboard" class="d-flex align-items-center text-dark text-decoration-none">
                 <object class="bi" width="40" height="40" data="/icon.svg" />
                 <span class="fs-4 title ms-2">{{ $root.appName }}</span>
             </router-link>
+            <NotificationBell v-if="$root.loggedIn" />
         </header>
 
         <main>
@@ -167,12 +171,20 @@
         >
             <font-awesome-icon icon="times" />
         </button>
+
+        <MonitorEventsDrawer
+            :open="eventsDrawerOpen"
+            @close="eventsDrawerOpen = false"
+            @select-monitor="openMonitorFromEvents"
+        />
     </div>
 </template>
 
 <script>
 import Login from "../components/Login.vue";
 import HoneycombIcon from "../components/HoneycombIcon.vue";
+import NotificationBell from "../components/NotificationBell.vue";
+import MonitorEventsDrawer from "../components/MonitorEventsDrawer.vue";
 import compareVersions from "compare-versions";
 import { BRAND } from "../brand";
 import { useToast } from "vue-toastification";
@@ -182,6 +194,8 @@ export default {
     components: {
         Login,
         HoneycombIcon,
+        NotificationBell,
+        MonitorEventsDrawer,
     },
 
     data() {
@@ -190,6 +204,7 @@ export default {
             toastContainer: null,
             numActiveToasts: 0,
             toastContainerObserver: null,
+            eventsDrawerOpen: false,
         };
     },
 
@@ -228,10 +243,12 @@ export default {
         if (this.toastContainer != null) {
             this.toastContainerObserver.observe(this.toastContainer, { childList: true });
         }
+        this.$root.emitter?.on("openEventsDrawer", this.openEventsDrawer);
     },
 
     beforeUnmount() {
         this.toastContainerObserver.disconnect();
+        this.$root.emitter?.off("openEventsDrawer", this.openEventsDrawer);
     },
 
     methods: {
@@ -241,6 +258,13 @@ export default {
          */
         clearToasts() {
             toast.clear();
+        },
+        openEventsDrawer() {
+            this.eventsDrawerOpen = true;
+        },
+        openMonitorFromEvents(monitorID) {
+            this.eventsDrawerOpen = false;
+            this.$router.push(`/dashboard/${monitorID}`);
         },
     },
 };

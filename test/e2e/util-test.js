@@ -29,7 +29,7 @@ export async function login(page) {
     await page.getByPlaceholder("Password").fill("Kuma-E2E-8f4Q2xR9p");
     await page.getByLabel("Remember me").check();
     await page.getByRole("button", { name: "Log in" }).click();
-    await page.isVisible("text=Add New Monitor");
+    await page.isVisible("text=Create Monitor");
 }
 
 /**
