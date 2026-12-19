@@ -91,8 +91,9 @@ call them.
   containers; they sit beside the multi-select group filter. The navbar has a
   Home icon and the brand logo both returning to `/monitors`; Events is not a
   navbar item because the alerts bell's "View all events" opens the global
-  events drawer. Status Pages is also in the profile menu before Maintenance.
-  The list icon sits to the left of the Monitors title. The legacy Dashboard route is
+  events drawer. Status Pages is in the profile menu before Maintenance, not
+  the top navbar. The list icon sits to the left of the Monitors title. The
+  legacy Dashboard route is
   hidden from navigation and retained for monitor detail routes and existing
   automation; it no longer lays out a monitor-list sidebar. The hidden
   `/dashboard` page renders the legacy monitor list full-width for automation,

@@ -59,7 +59,8 @@ test.describe("Setup and settings sliders", () => {
         await page.goto("./monitors");
         await login(page);
 
-        await page.getByRole("link", { name: "Status Pages" }).click();
+        await page.locator(".dropdown-profile-pic .nav-link").click();
+        await page.locator(".dropdown-profile-pic .dropdown-menu .dropdown-item").nth(0).click();
         await expect(page).toHaveURL(/\/manage-status-page\?from=\/monitors$/);
         await expect(page.getByTestId("form-slider")).toBeVisible();
         await expect(page.locator(".form-slider-title")).toHaveText("Status Pages");

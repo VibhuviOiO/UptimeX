@@ -45,15 +45,6 @@
                     </router-link>
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <router-link
-                        :to="{ path: '/manage-status-page', query: { from: $route.path } }"
-                        class="nav-link"
-                    >
-                        <font-awesome-icon icon="stream" />
-                        {{ $t("Status Pages") }}
-                    </router-link>
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
                     <NotificationBell />
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item">

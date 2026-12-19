@@ -12,6 +12,7 @@ test.describe("Navigation", () => {
 
         await expect(page.getByTestId("nav-home")).toBeVisible();
         await expect(page.locator("header .nav-pills").getByRole("button", { name: "Events" })).toHaveCount(0);
+        await expect(page.locator("header .nav-pills > li > a[href^='/manage-status-page']")).toHaveCount(0);
 
         await page.goto("./list");
         await page.getByTestId("monitor-list-page").waitFor();
