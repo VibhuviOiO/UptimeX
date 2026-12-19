@@ -189,9 +189,9 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     }
 
     .hex-icon {
-        width: 16px;
-        height: 16px;
-        font-size: 8px;
+        width: 26px;
+        height: 26px;
+        font-size: 15px;
     }
 
     .hex-name {
@@ -254,6 +254,9 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
         --hc-accent: #9ca3af;
         --hc-accent-soft: rgba(156, 163, 175, 0.16);
         --hc-accent-ink: #4b5563;
+        --hc-group-color: #94a3b8;
+        filter: grayscale(1);
+        opacity: 0.65;
     }
 }
 
@@ -261,6 +264,11 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 .hex-link:focus-visible .hex-frame {
     transform: translateY(-2px);
     filter: brightness(1.05);
+}
+
+.hex-link:hover .hex-frame.is-paused,
+.hex-link:focus-visible .hex-frame.is-paused {
+    filter: grayscale(1) brightness(1.05);
 }
 
 .hex-link:focus-visible {
@@ -297,13 +305,13 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 32px;
+    height: 32px;
     flex: 0 0 auto;
     border-radius: 50%;
     background: var(--hc-accent-soft);
     color: var(--hc-accent-ink);
-    font-size: 11px;
+    font-size: 18px;
 
     .dark & {
         color: var(--hc-accent);

@@ -34,9 +34,6 @@
 
             <ul class="nav nav-pills">
                 <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <NotificationBell />
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
                     <router-link to="/manage-status-page" class="nav-link">
                         <font-awesome-icon icon="stream" />
                         {{ $t("Status Pages") }}
@@ -47,6 +44,15 @@
                         <font-awesome-icon icon="tachometer-alt" />
                         {{ $t("Dashboard") }}
                     </router-link>
+                </li>
+                <li v-if="$root.loggedIn" class="nav-item me-2">
+                    <button type="button" class="nav-link nav-link-button" @click="openEventsDrawer">
+                        <font-awesome-icon icon="stream" />
+                        {{ $t("Events") }}
+                    </button>
+                </li>
+                <li v-if="$root.loggedIn" class="nav-item me-2">
+                    <NotificationBell />
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item">
                     <div class="dropdown dropdown-profile-pic">
@@ -126,7 +132,18 @@
                 <object class="bi" width="40" height="40" data="/icon.svg" />
                 <span class="fs-4 title ms-2">{{ $root.appName }}</span>
             </router-link>
-            <NotificationBell v-if="$root.loggedIn" />
+            <div v-if="$root.loggedIn" class="d-flex align-items-center gap-2">
+                <button
+                    type="button"
+                    class="btn btn-outline-primary icon-button"
+                    :title="$t('Events')"
+                    :aria-label="$t('Events')"
+                    @click="openEventsDrawer"
+                >
+                    <font-awesome-icon icon="stream" />
+                </button>
+                <NotificationBell />
+            </div>
         </header>
 
         <main>
@@ -292,6 +309,12 @@ export default {
     &.status-page {
         background-color: rgba(255, 255, 255, 0.1);
     }
+}
+
+.nav-link-button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
 .bottom-nav {

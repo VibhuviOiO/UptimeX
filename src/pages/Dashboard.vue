@@ -3,17 +3,17 @@
         <div class="row">
             <div v-if="!$root.isMobile" class="col-12 col-md-5 col-xl-4 ps-0">
                 <div class="d-flex align-items-center gap-2 mb-3">
-                    <router-link to="/add" class="btn btn-primary">
-                        {{ $t("Add New Monitor") }}
-                    </router-link>
                     <router-link
                         to="/honeycomb"
-                        class="btn icon-button honeycomb-toggle ms-auto"
+                        class="btn icon-button honeycomb-toggle"
                         :title="$t('MonitorsView')"
                         :aria-label="$t('MonitorsView')"
                         data-testid="honeycomb-open-button"
                     >
                         <HoneycombIcon />
+                    </router-link>
+                    <router-link to="/add" class="btn btn-primary">
+                        {{ $t("Add New Monitor") }}
                     </router-link>
                 </div>
                 <MonitorList :scrollbar="true" />

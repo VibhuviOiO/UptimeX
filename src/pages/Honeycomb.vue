@@ -2,6 +2,15 @@
     <div class="honeycomb-page" data-testid="honeycomb-page">
         <div class="honeycomb-header">
             <div class="honeycomb-heading">
+                <router-link
+                    to="/dashboard"
+                    class="btn btn-outline-primary icon-button"
+                    :title="$t('Dashboard')"
+                    :aria-label="$t('Dashboard')"
+                    data-testid="honeycomb-back-button"
+                >
+                    <font-awesome-icon icon="list" />
+                </router-link>
                 <h1 class="honeycomb-title">{{ $t("MonitorsView") }}</h1>
             </div>
 
@@ -18,23 +27,8 @@
                     />
                 </label>
 
-                <button type="button" class="btn btn-normal events-button" @click="openEventsDrawer">
-                    <font-awesome-icon icon="stream" />
-                    {{ $t("Events") }}
-                </button>
-
                 <router-link to="/add" class="btn btn-primary add-button">
                     {{ $t("Add New Monitor") }}
-                </router-link>
-
-                <router-link
-                    to="/dashboard"
-                    class="btn btn-outline-primary icon-button"
-                    :title="$t('Dashboard')"
-                    :aria-label="$t('Dashboard')"
-                    data-testid="honeycomb-back-button"
-                >
-                    <font-awesome-icon icon="list" />
                 </router-link>
             </div>
         </div>
@@ -54,7 +48,9 @@
                         :aria-pressed="selectedGroups.length === 0"
                         @click="clearGroups"
                     >
-                        {{ $t("All groups") }}
+                        <span class="chip-dot" aria-hidden="true"></span>
+                        <span>{{ $t("All groups") }}</span>
+                        <span class="chip-count">{{ allServiceCount }}</span>
                     </button>
                     <button
                         v-for="group in selectedGroupOptions"
@@ -67,6 +63,7 @@
                     >
                         <span class="chip-dot" aria-hidden="true"></span>
                         <span>{{ group.name }}</span>
+                        <span class="chip-count">{{ group.count }}</span>
                         <font-awesome-icon icon="times" />
                     </button>
                 </div>
@@ -101,6 +98,7 @@
                             aria-hidden="true"
                         ></span>
                         <span>{{ group.name }}</span>
+                        <span class="group-filter-count">{{ group.count }}</span>
                     </label>
                     <button
                         v-if="selectedGroups.length > 0"
@@ -241,7 +239,13 @@ export default {
             return this.groups.map((group, index) => ({
                 ...group,
                 color: HONEYCOMB_GROUP_COLORS[index % HONEYCOMB_GROUP_COLORS.length].color,
+                count: this.tileMonitors.filter(
+                    (monitor) => String(monitor.parent ?? "") === String(group.id)
+                ).length,
             }));
+        },
+        allServiceCount() {
+            return this.tileMonitors.length;
         },
         selectedGroupOptions() {
             return this.groupOptions.filter((group) =>
@@ -425,10 +429,6 @@ export default {
         closeStatsDrawer() {
             this.drawerMonitor = null;
         },
-        openEventsDrawer() {
-            this.closeStatsCard();
-            this.$root.emitter.emit("openEventsDrawer");
-        },
         keepStatsCard() {
             this.clearStatsCloseTimer();
         },
@@ -486,6 +486,12 @@ export default {
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 14px;
+}
+
+.honeycomb-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .honeycomb-title {
@@ -605,6 +611,13 @@ export default {
     width: 8px;
     height: 8px;
     border-radius: 50%;
+}
+
+.group-filter-count {
+    margin-left: auto;
+    color: var(--hc-page-muted);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .group-filter-clear {

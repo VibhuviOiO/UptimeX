@@ -60,7 +60,8 @@ call them.
   column count and tile size against both the available width and height;
   partial rows reserve invisible slots so the half-tile row offset never
   collides with the row above. It keeps search, a multi-select group filter
-  with removable selected-group chips, status filters and light/dark themes.
+  with removable selected-group chips (matching the status chips with colour
+  dots and counts), status filters and light/dark themes.
   Hovering a tile opens an interactive white stats card
   with a compact heartbeat bar, current/average response or ping, and 24h,
   30-day and 1-year uptime. The page owns that single card, so rapid hovering
@@ -75,21 +76,24 @@ call them.
   strips. The drawer header is two lines: monitor name/id and status, then
   group/target and check interval.
   The drawer header/top also carries the monitor's description, tags, target
-  and Pause/Resume, Edit, Clone and Delete actions; delete of a group supports
-  the child-monitor option, and destructive actions use the normal confirms.
+  and Pause/Resume, Edit, Clone, Schedule Maintenance and Delete actions;
+  delete of a group supports the child-monitor option, and destructive actions
+  use the normal confirms. Schedule Maintenance opens the maintenance form
+  with this monitor preselected and the Manual strategy selected. Paused
+  tiles are greyed; status icons are larger; under-maintenance detection uses
+  the monitor's maintenance flag as well as heartbeat status.
   It does not navigate to the dashboard details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
   the same side padding as the navbar. Its status filter chips are also the
   service KPI list, so they count the 55 service tiles rather than group
-  containers; they sit beside the multi-select group filter. A header Events button opens
-  a slide-over of all important events with load-more pagination. Its toggle
-  sits at the right edge of the Create Monitor row in the Dashboard sidebar;
-  the Monitors header has a list icon back to the Dashboard.
-  Important events are announced by a navbar bell (unread badge plus a
-  recent-alerts dropdown that can open the full events drawer), not by
-  heartbeat toasts. The drawer's ping chart now offers 30d, 90d and All (the
-  server's one-year retained history) and defaults to All when no period is
-  saved.
+  containers; they sit beside the multi-select group filter. Events is a
+  navbar item next to Dashboard and opens the global events drawer; the list
+  icon sits to the left of the Monitors title. The honeycomb toggle sits to
+  the left of Create Monitor in the Dashboard sidebar. The navbar bell sits
+  beside the profile menu and shows an unread badge plus a recent-alerts
+  dropdown that can open the full events drawer, not heartbeat toasts. The
+  drawer's ping chart now offers 30d, 90d and All (the server's one-year
+  retained history) and defaults to All when no period is saved.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers

@@ -41,6 +41,11 @@ describe("getHoneycombStatus()", () => {
         assert.strictEqual(getHoneycombStatus({}, { status: 3 }), "maintenance");
     });
 
+    test("reports a monitor maintenance window as maintenance", () => {
+        assert.strictEqual(getHoneycombStatus({ active: true, maintenance: true }, { status: 1 }), "maintenance");
+        assert.strictEqual(getHoneycombStatus({ active: true, maintenance: true }, undefined), "maintenance");
+    });
+
     test("reports a missing monitor as unknown", () => {
         assert.strictEqual(getHoneycombStatus(null, { status: 1 }), "unknown");
     });

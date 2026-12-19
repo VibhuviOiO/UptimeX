@@ -32,7 +32,7 @@ export function getHeartbeatStatus(status: unknown): HoneycombStatus {
  * @returns Visual state of the monitor.
  */
 export function getHoneycombStatus(
-    monitor: { active?: boolean } | null | undefined,
+    monitor: { active?: boolean; maintenance?: boolean } | null | undefined,
     beat: { status?: unknown } | null | undefined
 ): HoneycombStatus {
     if (!monitor) {
@@ -40,6 +40,9 @@ export function getHoneycombStatus(
     }
     if (monitor.active === false) {
         return "paused";
+    }
+    if (monitor.maintenance) {
+        return "maintenance";
     }
     if (!beat) {
         return "unknown";

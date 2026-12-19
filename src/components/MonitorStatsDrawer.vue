@@ -92,6 +92,13 @@
                                     <font-awesome-icon icon="clone" />
                                     {{ $t("Clone") }}
                                 </router-link>
+                                <router-link
+                                    :to="'/add-maintenance?monitor=' + monitor.id + '&strategy=manual'"
+                                    class="btn btn-normal btn-sm"
+                                >
+                                    <font-awesome-icon icon="wrench" />
+                                    {{ $t("Schedule Maintenance") }}
+                                </router-link>
                                 <button
                                     type="button"
                                     class="btn btn-normal btn-sm text-danger"
@@ -325,7 +332,17 @@ export default {
             return this.monitor ? this.$root.lastHeartbeatList[this.monitor.id] : undefined;
         },
         status() {
-            return getHoneycombStatus(this.monitor, this.lastBeat);
+            const base = this.fullMonitor ?? this.monitor;
+            if (!base) {
+                return "unknown";
+            }
+            return getHoneycombStatus(
+                {
+                    ...base,
+                    active: this.activeOverride ?? base.active,
+                },
+                this.lastBeat
+            );
         },
         statusLabel() {
             return this.$t(STATUS_LABELS[this.status] ?? STATUS_LABELS.unknown);
