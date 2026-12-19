@@ -1,6 +1,6 @@
 services:
-  uptime-kuma:
-    image: louislam/uptime-kuma:2
+  uptimex:
+    image: vibhuvioio/uptimex:latest
     restart: unless-stopped
     volumes:
       - ./data:/app/data

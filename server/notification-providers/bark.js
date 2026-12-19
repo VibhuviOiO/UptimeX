@@ -12,7 +12,7 @@ const { default: axios } = require("axios");
 
 // bark is an APN bridge that sends notifications to Apple devices.
 
-const barkNotificationAvatar = "https://github.com/louislam/uptime-kuma/raw/master/public/icon.png";
+const barkNotificationAvatar = "https://raw.githubusercontent.com/VibhuviOiO/UptimeX/main/public/icon.png";
 const successMessage = "Successes!";
 
 class Bark extends NotificationProvider {

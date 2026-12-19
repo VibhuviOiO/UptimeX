@@ -1,5 +1,5 @@
 // Merge stage of a release:
-// Squash merge the release PR into master.
+// Squash merge the release PR into main.
 // Safe to re-run: skips if the PR is already merged, and records the merge commit SHA
 // in ./tmp/merge-sha.txt for the draft release stage.
 //

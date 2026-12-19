@@ -1,7 +1,7 @@
 ---
 name: ❓ Ask for help
 description: |
-  Submit any question related to Uptime Kuma
+  Submit any question related to UptimeX
 #title: "[Help]"
 labels: ["help"]
 body:
@@ -16,10 +16,10 @@ body:
       label: ⚠️ Please verify that your question has not already been reported
       description: |
         To avoid duplicate reports, please search for any existing issues before submitting a new one.
-        You can find the list of existing issues **[HERE](https://github.com/louislam/uptime-kuma/issues?q=is%3Aissue%20sort%3Acreated-desc%20)**.
+        You can find the list of existing issues **[HERE](https://github.com/VibhuviOiO/UptimeX/issues?q=is%3Aissue%20sort%3Acreated-desc%20)**.
       options:
         - label: |
-            I have searched the [existing issues](https://github.com/louislam/uptime-kuma/issues?q=is%3Aissue%20sort%3Acreated-desc%20) and found no similar reports.
+            I have searched the [existing issues](https://github.com/VibhuviOiO/UptimeX/issues?q=is%3Aissue%20sort%3Acreated-desc%20) and found no similar reports.
           required: true
 
   - type: checkboxes
@@ -28,10 +28,10 @@ body:
       label: 🛡️ Security Policy
       description: |
         Please review and acknowledge the Security Policy before reporting any security-related issues or bugs.
-        You can find the full Security Policy **[HERE](https://github.com/louislam/uptime-kuma/security/policy)**.
+        You can find the full Security Policy **[HERE](https://github.com/VibhuviOiO/UptimeX/security/policy)**.
       options:
         - label: |
-            I have read and agree to Uptime Kuma's [Security Policy](https://github.com/louislam/uptime-kuma/security/policy).
+            I have read and agree to UptimeX's [Security Policy](https://github.com/VibhuviOiO/UptimeX/security/policy).
           required: true
 
   - type: textarea
@@ -58,14 +58,14 @@ body:
       required: false
 
   - type: input
-    id: uptime-kuma-version
+    id: uptimex-version
     attributes:
-      label: 🐻 Uptime-Kuma Version
+      label: 🐻 UptimeX Version
       description: |
-        What version of Uptime-Kuma are you running?
+        What version of UptimeX are you running?
         Please do not provide Docker tags like `latest` or `1`.
       placeholder: |
-        e.g., 1.23.16 or 2.0.0-beta.2
+        e.g., 1.0.0 or 1.0.1
     validations:
       required: true
 
@@ -117,7 +117,7 @@ body:
             - macOS: APFS/ HFS+
             - Windows: NTFS/ReFS
           - **Storage Medium**: HDD/eMMC/SSD/NVMe
-        - **Uptime Kuma Setup**:
+        - **UptimeX Setup**:
           - Number of monitors: `X`
     validations:
       required: true

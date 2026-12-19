@@ -94,7 +94,7 @@ export function getRepoNames() {
         // Split by comma
         return process.env.RELEASE_REPO_NAMES.split(",").map((name) => name.trim());
     }
-    return ["louislam/uptime-kuma", "ghcr.io/louislam/uptime-kuma"];
+    return ["vibhuvioio/uptimex", "ghcr.io/vibhuvioio/uptimex"];
 }
 
 /**
@@ -160,7 +160,7 @@ export function buildImage(
 
 /**
  * Fail when a pushed tag is missing from ghcr.io (it can be skipped without failing buildx)
- * @param {string[]} repoNames Image repositories, e.g. ghcr.io/louislam/uptime-kuma
+ * @param {string[]} repoNames Image repositories, e.g. ghcr.io/vibhuvioio/uptimex
  * @param {string[]} tags Tags that must be pullable from ghcr.io
  * @returns {Promise<void>}
  */
@@ -206,7 +206,7 @@ export async function verifyGhcrTags(repoNames, tags) {
  */
 export async function checkTagExists(repoNames, version) {
     // Skip if the tag is not on Docker Hub
-    // louislam/uptime-kuma
+    // vibhuvioio/uptimex and ghcr.io/vibhuvioio/uptimex
     let dockerHubRepoNames = repoNames.filter((name) => {
         return name.split("/").length === 2;
     });
@@ -395,7 +395,7 @@ ${changelog}`;
 
     console.log(`Draft release ${version} created.`);
     console.log("Next steps:");
-    console.log(`  1. Review the draft release: https://github.com/louislam/uptime-kuma/releases/tag/${version}`);
+    console.log(`  1. Review the draft release: https://github.com/VibhuviOiO/UptimeX/releases/tag/${version}`);
     console.log("  2. Edit if needed and publish.");
     return true;
 }
@@ -436,20 +436,18 @@ export async function uploadReleaseAssets(version, files) {
  */
 export function buildAllImages(repoNames, version, isBeta) {
     const majorVersion = semver.parse(version).major;
-    const slimBase = `BASE_IMAGE=louislam/uptime-kuma:base${majorVersion}-slim`;
 
     const images = isBeta
         ? [
-              { tags: ["beta-slim-rootless", ver(version, "slim-rootless")], target: "rootless", buildArgs: slimBase },
+              { tags: ["beta-slim-rootless", ver(version, "slim-rootless")], target: "slim-rootless" },
               { tags: ["beta-rootless", ver(version, "rootless")], target: "rootless" },
-              { tags: ["beta-slim", ver(version, "slim")], target: "release", buildArgs: slimBase },
+              { tags: ["beta-slim", ver(version, "slim")], target: "slim" },
               { tags: ["beta", version], target: "release" },
           ]
         : [
               {
                   tags: ["next-slim-rootless", `${majorVersion}-slim-rootless`, ver(version, "slim-rootless")],
-                  target: "rootless",
-                  buildArgs: slimBase,
+                  target: "slim-rootless",
               },
               {
                   tags: ["next-rootless", `${majorVersion}-rootless`, ver(version, "rootless")],
@@ -457,8 +455,7 @@ export function buildAllImages(repoNames, version, isBeta) {
               },
               {
                   tags: ["next-slim", `${majorVersion}-slim`, ver(version, "slim")],
-                  target: "release",
-                  buildArgs: slimBase,
+                  target: "slim",
               },
               { tags: ["next", `${majorVersion}`, version], target: "release" },
           ];
@@ -507,7 +504,7 @@ export function ver(version, identifier) {
 
 /**
  * Upload artifacts to GitHub
- * docker buildx build -f docker/dockerfile --platform linux/amd64 -t louislam/uptime-kuma:upload-artifact --build-arg VERSION --build-arg GITHUB_TOKEN --target upload-artifact . --progress plain
+ * docker buildx build -f docker/dockerfile --platform linux/amd64 -t vibhuvioio/uptimex:upload-artifact --build-arg VERSION --build-arg GITHUB_TOKEN --target upload-artifact . --progress plain
  * @param {string} version Version
  * @param {string} githubToken GitHub token
  * @returns {void}
@@ -522,7 +519,7 @@ export function uploadArtifacts(version, githubToken) {
         "--platform",
         "linux/amd64",
         "-t",
-        "louislam/uptime-kuma:upload-artifact",
+        "vibhuvioio/uptimex:upload-artifact",
         "--build-arg",
         `VERSION=${version}`,
         "--build-arg",
@@ -634,8 +631,8 @@ export async function createReleasePR(version, previousVersion, dryRun, branchNa
 
     // Build the artifact link - use direct run link if available, otherwise link to workflow file
     const artifactLink = githubRunId
-        ? `https://github.com/louislam/uptime-kuma/actions/runs/${githubRunId}/workflow`
-        : `https://github.com/louislam/uptime-kuma/actions/workflows/release.yml`;
+        ? `https://github.com/VibhuviOiO/UptimeX/actions/runs/${githubRunId}/workflow`
+        : `https://github.com/VibhuviOiO/UptimeX/actions/workflows/release.yml`;
 
     const tmpDir = "./tmp";
     if (!fs.existsSync(tmpDir)) {
@@ -651,8 +648,8 @@ The \`dist.tar.gz\` archive will be available as an artifact in the [workflow ru
 `;
 
     // Create the PR using gh CLI
-    // RELEASE_BASE_BRANCH lets the release workflow target a maintenance branch (e.g. 2.5.X) instead of master
-    const baseBranch = process.env.RELEASE_BASE_BRANCH || "master";
+    // RELEASE_BASE_BRANCH lets the release workflow target a maintenance branch (e.g. 2.5.X) instead of main
+    const baseBranch = process.env.RELEASE_BASE_BRANCH || "main";
     const args = ["pr", "create", "--title", title, "--body", body, "--base", baseBranch, "--head", branchName];
 
     console.log(`Creating PR: ${title}`);
@@ -671,7 +668,7 @@ The \`dist.tar.gz\` archive will be available as an artifact in the [workflow ru
     const prUrl = result.stdout.trim();
     console.log(prUrl);
 
-    // Extract PR number from URL (e.g., https://github.com/louislam/uptime-kuma/pull/1234)
+    // Extract PR number from URL (e.g., https://github.com/VibhuviOiO/UptimeX/pull/1234)
     const prNumberMatch = prUrl.match(/\/pull\/(\d+)/);
     const prNumber = prNumberMatch ? parseInt(prNumberMatch[1], 10) : null;
 

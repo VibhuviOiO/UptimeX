@@ -45,7 +45,7 @@ export async function runCreateDraftRelease() {
         return;
     }
 
-    // Tag the exact merge commit when publishing, even if master moved on in the meantime
+    // Tag the exact merge commit when publishing, even if main moved on in the meantime
     const targetSha = readMergeSha();
 
     await createDraftRelease(version, changelog, isBeta, targetSha);

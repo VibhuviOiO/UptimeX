@@ -3,11 +3,10 @@
 //
 // Sequence:
 //   1. Prepare: validate version, bump it on the release branch, create the draft PR
-//   2. Merge: squash merge the PR into master
+//   2. Merge: squash merge the PR into main
 //   3. Draft release: generate changelog (LLM) and create the draft GitHub Release
 //   4. Images: build the frontend dist once, then build and push all docker images
 //   5. Assets: upload dist.tar.gz to the draft release
-//   6. Wiki: bump the version on the "How to Update" wiki page
 //
 // Usage:
 //   node extra/release/release.mjs          # final release
@@ -20,7 +19,6 @@ import { runMergePR } from "./merge-pr.mjs";
 import { runCreateDraftRelease } from "./create-draft-release.mjs";
 import { runBuildImages } from "./build-images.mjs";
 import { runBuildAndUploadAssets } from "./build-and-upload-assets.mjs";
-import { runUpdateWiki } from "./update-wiki.mjs";
 
 if (process.argv.includes("--beta")) {
     process.env.RELEASE_IS_BETA = "true";
@@ -42,7 +40,7 @@ checkDocker();
 //    (reuses the existing open PR if there is one)
 await runPrepare();
 
-// 2. Squash merge the PR into master
+// 2. Squash merge the PR into main
 await runMergePR();
 
 // 3. Generate changelog (LLM categorization) and create the draft release
@@ -54,6 +52,3 @@ await runBuildImages();
 
 // 5. Upload dist.tar.gz to the draft release
 await runBuildAndUploadAssets();
-
-// 6. Bump the version on the "How to Update" wiki page
-await runUpdateWiki();

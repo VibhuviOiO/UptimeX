@@ -1,7 +1,7 @@
 module.exports = {
     apps: [
         {
-            name: "uptime-kuma",
+            name: "uptimex",
             script: "node",
             args: "--run start-server",
             interpreter: "none",

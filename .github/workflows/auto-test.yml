@@ -103,7 +103,7 @@ jobs:
       - run: npm run build
 
       - name: Login to Docker Hub
-        if: github.repository == 'louislam/uptime-kuma' && runner.os == 'Linux' && runner.arch == 'X64'
+        if: github.repository == 'VibhuviOiO/UptimeX' && runner.os == 'Linux' && runner.arch == 'X64'
         continue-on-error: true
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -112,7 +112,7 @@ jobs:
 
       # The SFTP testcontainer is pulled from GHCR; anonymous pulls share the runner IP's rate limit.
       - name: Login to GitHub Container Registry
-        if: github.repository == 'louislam/uptime-kuma' && runner.os == 'Linux' && runner.arch == 'X64'
+        if: github.repository == 'VibhuviOiO/UptimeX' && runner.os == 'Linux' && runner.arch == 'X64'
         continue-on-error: true
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

@@ -1,9 +1,9 @@
 version: "3.8"
 
 services:
-  uptime-kuma:
-    container_name: uptime-kuma-dev
-    image: louislam/uptime-kuma:nightly3
+  uptimex:
+    container_name: uptimex-dev
+    image: vibhuvioio/uptimex:nightly3
     volumes:
       #- ./data:/app/data
       - ../server:/app/server

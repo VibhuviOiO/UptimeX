@@ -321,7 +321,7 @@ export async function getPullRequestList(previousVersion, removeAuthor = false) 
             "--state",
             "merged",
             "--base",
-            process.env.RELEASE_BASE_BRANCH || "master",
+            process.env.RELEASE_BASE_BRANCH || "main",
             "--search",
             `merged:>=${previousVersionDate}`,
             "--json",
