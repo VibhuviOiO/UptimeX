@@ -45,7 +45,7 @@ import {
 import "chartjs-adapter-dayjs-4";
 import { Line } from "vue-chartjs";
 import { UP, DOWN, PENDING, MAINTENANCE } from "../util.ts";
-import { hasPingSample, weightedAveragePing } from "../ping-chart-model.ts";
+import { aggregatePingChartDatapoints, hasPingSample } from "../ping-chart-model.ts";
 
 Chart.register(
     LineController,
@@ -329,27 +329,6 @@ export default {
 
             colorData.push(this.getBarColorForDatapoint(datapoint));
         },
-        // get the average of a set of datapoints
-        getAverage(datapoints) {
-            const totalUp = datapoints.reduce((total, current) => total + current.up, 0);
-            const totalDown = datapoints.reduce((total, current) => total + current.down, 0);
-            const totalMaintenance = datapoints.reduce((total, current) => total + (current.maintenance || 0), 0);
-            const minPing = datapoints.reduce((min, current) => Math.min(min, current.minPing), Infinity);
-            const maxPing = datapoints.reduce((max, current) => Math.max(max, current.maxPing), 0);
-
-            // Find the middle timestamp to use
-            let midpoint = Math.floor(datapoints.length / 2);
-
-            return {
-                timestamp: datapoints[midpoint].timestamp,
-                up: totalUp,
-                down: totalDown,
-                maintenance: totalMaintenance > 0 ? totalMaintenance : undefined,
-                avgPing: weightedAveragePing(datapoints),
-                minPing,
-                maxPing,
-            };
-        },
         getChartDatapointsFromHeartbeatList() {
             // Render chart using heartbeatList
             let lastHeartbeatTime;
@@ -477,7 +456,7 @@ export default {
                             // Big gap detected
                             // Clear the aggregate buffer
                             if (aggregateBuffer.length > 0) {
-                                const average = this.getAverage(aggregateBuffer);
+                                const average = aggregatePingChartDatapoints(aggregateBuffer);
                                 this.pushDatapoint(average, avgPingData, minPingData, maxPingData, downData, colorData);
                                 aggregateBuffer = [];
                             }
@@ -514,7 +493,7 @@ export default {
                         aggregateBuffer.push(datapoint);
 
                         if (aggregateBuffer.length === aggregatePoints) {
-                            const average = this.getAverage(aggregateBuffer);
+                            const average = aggregatePingChartDatapoints(aggregateBuffer);
                             this.pushDatapoint(average, avgPingData, minPingData, maxPingData, downData, colorData);
                             // Remove the first half of the buffer
                             aggregateBuffer = aggregateBuffer.slice(Math.floor(aggregatePoints / 2));
@@ -523,7 +502,7 @@ export default {
                         // datapoint is fully down or too few datapoints, no need to aggregate
                         // Clear the aggregate buffer
                         if (aggregateBuffer.length > 0) {
-                            const average = this.getAverage(aggregateBuffer);
+                            const average = aggregatePingChartDatapoints(aggregateBuffer);
                             this.pushDatapoint(average, avgPingData, minPingData, maxPingData, downData, colorData);
                             aggregateBuffer = [];
                         }
@@ -535,7 +514,7 @@ export default {
                 }
                 // Clear the aggregate buffer if there are still datapoints
                 if (aggregateBuffer.length > 0) {
-                    const average = this.getAverage(aggregateBuffer);
+                    const average = aggregatePingChartDatapoints(aggregateBuffer);
                     this.pushDatapoint(average, avgPingData, minPingData, maxPingData, downData, colorData);
                     aggregateBuffer = [];
                 }

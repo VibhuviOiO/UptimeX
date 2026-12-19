@@ -29,6 +29,20 @@ npm run test-backend
 
 For UI flows, also run the relevant Playwright spec after `npm run build`.
 
+## E2E timing
+
+Do not run the Playwright E2E suite as part of an intermediate edit loop. It is
+slow and is a milestone check, not a unit test. During development use lint,
+build and the fast unit/integration tests. Run E2E at the end of a milestone or
+when the operator explicitly asks. When the operator should run it, hand them
+the commands instead:
+
+```bash
+npm run build
+npm run test-e2e
+npx playwright test test/e2e/specs/<spec>.spec.js
+```
+
 ## Uptime math
 
 - Uptime is stored as a ratio in `[0, 1]`; display clamps it to `[0, 100]` and formats two

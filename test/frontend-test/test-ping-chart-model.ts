@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
 import {
+    aggregatePingChartDatapoints,
     getPingSampleCount,
     hasPingSample,
     weightedAveragePing,
@@ -37,5 +38,57 @@ describe("ping chart model", () => {
             weightedAveragePing([{ up: 2, down: 0, avgPing: 0, minPing: 0, maxPing: 0, pingCount: 0 }]),
             0
         );
+    });
+
+    test("aggregates counts and latency while ignoring buckets without samples", () => {
+        const aggregate = aggregatePingChartDatapoints([
+            {
+                timestamp: 100,
+                up: 2,
+                down: 1,
+                maintenance: 1,
+                avgPing: 100,
+                minPing: 80,
+                maxPing: 120,
+                pingCount: 1,
+            },
+            {
+                timestamp: 200,
+                up: 3,
+                down: 0,
+                avgPing: 0,
+                minPing: 0,
+                maxPing: 0,
+                pingCount: 0,
+            },
+            {
+                timestamp: 300,
+                up: 1,
+                down: 0,
+                avgPing: 200,
+                minPing: 200,
+                maxPing: 200,
+                pingCount: 1,
+            },
+        ]);
+
+        assert.strictEqual(aggregate.timestamp, 200);
+        assert.strictEqual(aggregate.up, 6);
+        assert.strictEqual(aggregate.down, 1);
+        assert.strictEqual(aggregate.maintenance, 1);
+        assert.strictEqual(aggregate.avgPing, 150);
+        assert.strictEqual(aggregate.minPing, 80);
+        assert.strictEqual(aggregate.maxPing, 200);
+    });
+
+    test("returns zero counts and no latency for an empty aggregation", () => {
+        assert.deepStrictEqual(aggregatePingChartDatapoints([]), {
+            timestamp: undefined,
+            up: 0,
+            down: 0,
+            avgPing: 0,
+            minPing: null,
+            maxPing: null,
+        });
     });
 });

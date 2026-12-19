@@ -2,6 +2,7 @@
 # Database tests use Testcontainers and need Docker available.
 # Local development is native Node: `npm run dev` runs Vite + tsx --watch.
 # Set SKIP_TESTCONTAINER=1 for a local test run without Docker.
+# E2E is a milestone check: run it at the end or when the operator asks.
 repo: uptimex
 client: VibhuviOiO
 project: uptimex

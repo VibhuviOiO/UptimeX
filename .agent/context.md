@@ -77,6 +77,11 @@ npm run test-backend
 npm run test-e2e
 ```
 
+Do not run the Playwright E2E suite between incremental changes. Use it as a
+milestone check or when the operator asks; otherwise give the operator the
+commands above. Local app runs are native (`npm run dev`, hot reload), not
+containers.
+
 Database integration tests need Docker. A PostgreSQL change is not done until
 the testcontainer migration/auth/CRUD test passes and SQLite/MariaDB remain
 green.
