@@ -38,21 +38,25 @@ test.describe("Setup and settings sliders", () => {
         await expect(page).toHaveURL(/\/list$/);
     });
 
-    test("Maintenance is standalone and opens its form in a slider", async ({ page }) => {
+    test("Maintenance list and its form open in a slider", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
-        await page.goto("./maintenance");
 
-        await expect(page.getByRole("heading", { name: "Maintenance" })).toBeVisible();
+        await page.locator(".dropdown-profile-pic .nav-link").click();
+        await page.locator(".dropdown-profile-pic .dropdown-menu .dropdown-item", { hasText: "Maintenance" }).click();
+        await expect(page).toHaveURL(/\/maintenance\?from=\/monitors$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.locator(".form-slider-title")).toHaveText("Maintenance");
         await expect(page.getByTestId("monitor-list")).toHaveCount(0);
 
-        await page.locator('a[href="/add-maintenance"]').click();
-        await expect(page).toHaveURL(/\/add-maintenance$/);
+        await page.locator('a[href^="/add-maintenance"]').click();
+        await expect(page).toHaveURL(/\/add-maintenance\?from=\/monitors$/);
         await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.locator(".form-slider-title")).toHaveText("Schedule Maintenance");
         await expect(page.locator("#name")).toBeVisible();
 
         await page.locator("[data-testid=form-slider] .form-slider-close").click();
-        await expect(page).toHaveURL(/\/maintenance$/);
+        await expect(page).toHaveURL(/\/monitors$/);
     });
 
     test("Status Pages opens as a slider and Add Status Page stays in it", async ({ page }) => {

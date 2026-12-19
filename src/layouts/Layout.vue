@@ -90,7 +90,7 @@
                             </li>
                             <li>
                                 <router-link
-                                    to="/maintenance"
+                                    :to="{ path: '/maintenance', query: { from: $route.path } }"
                                     class="dropdown-item"
                                     :class="{ active: $route.path.includes('maintenance') }"
                                 >

@@ -6,7 +6,7 @@
             </h1>
 
             <div>
-                <router-link to="/add-maintenance" class="btn btn-primary mb-3">
+                <router-link :to="{ path: '/add-maintenance', query: $route.query }" class="btn btn-primary mb-3">
                     <font-awesome-icon icon="plus" />
                     {{ $t("Schedule Maintenance") }}
                 </router-link>
@@ -56,7 +56,7 @@
                             </button>
 
                             <router-link
-                                :to="'/maintenance/clone/' + item.id"
+                                :to="{ path: '/maintenance/clone/' + item.id, query: $route.query }"
                                 class="btn btn-normal"
                                 :aria-label="$t('ariaCloneMaintenance')"
                             >
@@ -65,7 +65,7 @@
                             </router-link>
 
                             <router-link
-                                :to="'/maintenance/edit/' + item.id"
+                                :to="{ path: '/maintenance/edit/' + item.id, query: $route.query }"
                                 class="btn btn-normal"
                                 :aria-label="$t('ariaEditMaintenance')"
                             >

@@ -1,36 +1,63 @@
 <template>
     <div class="slider-page">
-        <ManageMaintenance />
+        <component :is="background" />
         <FormSlider
             :open="true"
-            :title="$t('Schedule Maintenance')"
-            width="min(1040px, 100vw)"
+            :title="title"
+            width="min(1120px, 100vw)"
             @close="close"
         >
-            <EditMaintenance />
+            <router-view />
         </FormSlider>
     </div>
 </template>
 
 <script>
 import FormSlider from "../components/FormSlider.vue";
-import EditMaintenance from "./EditMaintenance.vue";
-import ManageMaintenance from "./ManageMaintenance.vue";
+import Honeycomb from "./Honeycomb.vue";
+import List from "./List.vue";
 
 export default {
     name: "MaintenanceFormSlider",
     components: {
         FormSlider,
-        EditMaintenance,
-        ManageMaintenance,
+        Honeycomb,
+        List,
+    },
+    data() {
+        return {
+            backgroundPath: "/monitors",
+        };
+    },
+    computed: {
+        background() {
+            return this.backgroundPath === "/list" ? "List" : "Honeycomb";
+        },
+        title() {
+            if (this.$route.path.startsWith("/add-maintenance")) {
+                return this.$t("Schedule Maintenance");
+            }
+            if (this.$route.path.startsWith("/maintenance/edit")) {
+                return this.$t("Edit Maintenance");
+            }
+            if (this.$route.path.startsWith("/maintenance/clone")) {
+                return this.$t("Clone Maintenance");
+            }
+            return this.$t("Maintenance");
+        },
+    },
+    created() {
+        if (this.$route.query.from === "/list") {
+            this.backgroundPath = "/list";
+        }
     },
     methods: {
         /**
-         * Close the slider and return to the maintenance list.
+         * Close the maintenance slider and return to the page it was opened from.
          * @returns {void}
          */
         close() {
-            this.$router.push("/maintenance");
+            this.$router.push(this.backgroundPath);
         },
     },
 };

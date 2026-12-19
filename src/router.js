@@ -85,10 +85,6 @@ const routes = [
                 component: MonitorFormSlider,
             },
             {
-                path: "/add-maintenance",
-                component: MaintenanceFormSlider,
-            },
-            {
                 path: "/settings",
                 component: SettingsFormSlider,
                 children: [
@@ -160,19 +156,50 @@ const routes = [
                         path: "/add-status-page",
                         component: AddStatusPage,
                     },
+                    {
+                        path: "/manage-status-page/edit/:slug",
+                        component: StatusPage,
+                        props: {
+                            embedded: true,
+                        },
+                        beforeEnter(to) {
+                            if (to.query.edit == null) {
+                                return {
+                                    path: to.path,
+                                    query: {
+                                        ...to.query,
+                                        edit: "1",
+                                    },
+                                    hash: to.hash,
+                                    replace: true,
+                                };
+                            }
+                            return true;
+                        },
+                    },
                 ],
             },
             {
                 path: "/maintenance",
-                component: ManageMaintenance,
-            },
-            {
-                path: "/maintenance/edit/:id",
-                component: EditMaintenance,
-            },
-            {
-                path: "/maintenance/clone/:id",
-                component: EditMaintenance,
+                component: MaintenanceFormSlider,
+                children: [
+                    {
+                        path: "",
+                        component: ManageMaintenance,
+                    },
+                    {
+                        path: "/add-maintenance",
+                        component: EditMaintenance,
+                    },
+                    {
+                        path: "/maintenance/edit/:id",
+                        component: EditMaintenance,
+                    },
+                    {
+                        path: "/maintenance/clone/:id",
+                        component: EditMaintenance,
+                    },
+                ],
             },
             {
                 path: "/list",

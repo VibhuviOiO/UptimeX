@@ -35,6 +35,13 @@
                         </div>
                         <div class="actions">
                             <button
+                                class="btn btn-primary edit-status-page me-2"
+                                @click.stop.prevent="editStatusPage(statusPage.slug)"
+                            >
+                                <font-awesome-icon icon="edit" />
+                                <span>{{ $t("Edit") }}</span>
+                            </button>
+                            <button
                                 class="btn btn-danger delete-status-page"
                                 @click.stop.prevent="deleteDialog(statusPage.slug)"
                             >
@@ -98,6 +105,15 @@ export default {
         deleteDialog(slug) {
             this.$data.selectedStatusSlug = slug;
             this.$refs.confirmDelete.show();
+        },
+        editStatusPage(slug) {
+            this.$router.push({
+                path: "/manage-status-page/edit/" + slug,
+                query: {
+                    ...this.$route.query,
+                    edit: "1",
+                },
+            });
         },
         deleteStatusPage() {
             this.$root.getSocket().emit("deleteStatusPage", this.$data.selectedStatusSlug, (res) => {

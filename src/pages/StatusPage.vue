@@ -1,5 +1,5 @@
 <template>
-    <div v-if="loadedTheme" class="container mt-3">
+    <div v-if="loadedTheme" class="container mt-3" :class="{ 'status-page-embedded': embedded }">
         <!-- Sidebar for edit mode -->
         <div v-if="enableEditMode" class="sidebar" data-testid="edit-sidebar" :data-status-page-id="config.id">
             <div class="sidebar-body">
@@ -289,7 +289,7 @@
             <!-- Admin functions -->
             <div v-if="authenticated" class="mb-2">
                 <div v-if="!enableEditMode">
-                    <button class="btn btn-primary mb-2 me-2" data-testid="edit-button" @click="edit">
+                    <button class="btn btn-primary mb-2 me-2" data-testid="edit-button" @click="openEditSlider">
                         <font-awesome-icon icon="edit" />
                         {{ $t("Edit Status Page") }}
                     </button>
@@ -712,6 +712,11 @@ export default {
             required: false,
             default: null,
         },
+        /** Render the editor inside a slide-over instead of as a full page. */
+        embedded: {
+            type: Boolean,
+            default: false,
+        },
     },
 
     data() {
@@ -1066,6 +1071,13 @@ export default {
         // null means ?edit present, but no value
         if (this.$route.query.edit || this.$route.query.edit === null) {
             await this._authPromise;
+            if (!this.embedded) {
+                this.$router.replace({
+                    path: "/manage-status-page/edit/" + this.slug,
+                    query: { edit: "1" },
+                });
+                return;
+            }
             this.edit();
         }
     },
@@ -1169,6 +1181,17 @@ export default {
                 // Try to fix #1658
                 this.loadedData = true;
             }
+        },
+
+        /**
+         * Open the status page editor in the admin slide-over.
+         * @returns {void}
+         */
+        openEditSlider() {
+            this.$router.push({
+                path: "/manage-status-page/edit/" + this.slug,
+                query: { edit: "1" },
+            });
         },
 
         /**
@@ -1558,6 +1581,33 @@ h1 {
 
     &.edit {
         margin-left: 300px;
+    }
+}
+
+.status-page-embedded {
+    max-width: none;
+
+    .main.edit {
+        margin-left: 0;
+    }
+
+    .sidebar {
+        position: static;
+        width: auto;
+        height: auto;
+        border-right: 0;
+
+        .sidebar-body {
+            height: auto;
+            overflow: visible;
+        }
+
+        .sidebar-footer {
+            position: static;
+            width: auto;
+            height: auto;
+            border-right: 0;
+        }
     }
 }
 

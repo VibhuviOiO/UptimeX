@@ -51,7 +51,7 @@ async function addStatusPageWithMonitor(page, name, slug, monitorName) {
     await page.getByTestId("name-input").fill(name);
     await page.getByTestId("slug-input").fill(slug);
     await page.getByTestId("submit-button").click();
-    await page.waitForURL(`/status/${slug}?edit`);
+    await page.waitForURL(`/manage-status-page/edit/${slug}?edit=1`);
     await expect(page.getByTestId("edit-sidebar")).toHaveAttribute("data-status-page-id", /^\d+$/);
 
     await page.getByTestId("add-group-button").click();

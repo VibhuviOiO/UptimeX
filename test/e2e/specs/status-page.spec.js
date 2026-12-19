@@ -11,6 +11,7 @@ import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
  */
 async function waitForConfigLoaded(page) {
     await expect(page.getByTestId("edit-sidebar")).toHaveAttribute("data-status-page-id", /^\d+$/);
+    await expect(page.getByTestId("form-slider")).toBeVisible();
 }
 
 /**
@@ -94,7 +95,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("name-input").fill("Example");
         await page.getByTestId("slug-input").fill("example");
         await page.getByTestId("submit-button").click();
-        await page.waitForURL("/status/example?edit"); // wait for the page to be created
+        await page.waitForURL("/manage-status-page/edit/example?edit=1"); // wait for the page to be created
         await waitForConfigLoaded(page); // editing connects the socket, which reloads the config
 
         // Fill in some details
@@ -264,7 +265,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("name-input").fill("Security Test");
         await page.getByTestId("slug-input").fill("security-test");
         await page.getByTestId("submit-button").click();
-        await page.waitForURL("/status/security-test?edit");
+        await page.waitForURL("/manage-status-page/edit/security-test?edit=1");
         await waitForConfigLoaded(page); // editing connects the socket, which reloads the config
 
         // Add a group and all monitors

@@ -35,11 +35,11 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   received before a lazy row mounts are merged with the fetched heartbeat
   history, so the bar does not shrink to only recent live beats.
 - **Setup sliders** — Create Monitor and Schedule Maintenance open their
-  existing forms in right-side sliders over the current page. Settings and all
-  its subpages and Status Pages management/Add Status Page open in the same
-  slider over Monitors or the List. Create Group, Set Up Notification, Set Up
-  Proxy, Set Up Docker Host and Add Remote Browser open the same way from their
-  existing triggers, with their logic unchanged.
+  existing forms in right-side sliders over the current page. The maintenance
+  list, Settings and all its subpages, and Status Pages management/Add/Edit
+  status page open in the same slider over Monitors or the List. Create Group,
+  Set Up Notification, Set Up Proxy, Set Up Docker Host and Add Remote Browser
+  open the same way from their existing triggers, with their logic unchanged.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
   has a Testcontainers integration test for bootstrap, migrations, auth and CRUD.

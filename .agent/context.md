@@ -133,19 +133,19 @@ call them.
   for existing detail links and automation.
 - Setup forms are slides, not separate pages: Create Monitor (`/add`) opens the
   existing `EditMonitor` form in a right-side `FormSlider` over the Monitors
-  home (or `/list` when opened from the list), and Schedule Maintenance
-  (`/add-maintenance`) opens `EditMaintenance` in a slider over Manage
-  Maintenance. Settings (`/settings` and every `/settings/*` subpage) opens the
-  existing Settings layout and subpages in a slider, preserving the Monitors or
-  List page behind it. Status Pages management and Add Status Page open in the
-  same slider over the current Monitors or List page. Manage Maintenance, and
-  its edit/clone pages, are standalone Layout routes; existing edit/clone
-  monitor routes remain full pages. Create Group, Set Up Notification, Set Up
-  Proxy, Set Up Docker Host and Add Remote Browser use right-side Bootstrap
-  modal sliders (`modal-slider`) from their existing triggers, including nested
-  over the create-monitor and settings sliders. Their submit/IPC logic is
-  unchanged. The unused Twemoji country-flag font is not bundled, so no
-  CC-BY emoji-font credit is shown.
+  home (or `/list` when opened from the list). The maintenance list, Schedule
+  Maintenance and maintenance edit/clone routes all open in the same slider.
+  Settings (`/settings` and every `/settings/*` subpage) opens the existing
+  Settings layout and subpages in a slider, preserving the Monitors or List
+  page behind it. Status Pages management, Add Status Page and Edit Status Page
+  open in the same slider over the current Monitors or List page; the status
+  page editor is embedded in the slider. Existing edit/clone monitor routes
+  remain full pages. Create Group, Set Up Notification, Set Up Proxy, Set Up
+  Docker Host and Add Remote Browser use right-side Bootstrap modal sliders
+  (`modal-slider`) from their existing triggers, including nested over the
+  create-monitor and settings sliders. Their submit/IPC logic is unchanged.
+  The unused Twemoji country-flag font is not bundled, so no CC-BY emoji-font
+  credit is shown.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists, plus one ungrouped

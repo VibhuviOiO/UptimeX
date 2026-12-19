@@ -34,6 +34,9 @@ export default {
             return this.backgroundPath === "/list" ? "List" : "Honeycomb";
         },
         title() {
+            if (this.$route.path.startsWith("/manage-status-page/edit/")) {
+                return this.$t("Edit Status Page");
+            }
             return this.$route.path.startsWith("/add-status-page")
                 ? this.$t("Add New Status Page")
                 : this.$t("Status Pages");
