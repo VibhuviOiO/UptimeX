@@ -8,7 +8,7 @@
             :selected-status="selectedStatus"
             :status-counts="statusCounts"
             switch-icon="honeycomb"
-            switch-to="/honeycomb"
+            switch-to="/monitors"
             :switch-label="$t('MonitorsView')"
             @update:search-text="searchText = $event"
             @update:selected-groups="selectedGroups = $event"

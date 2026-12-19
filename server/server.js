@@ -277,7 +277,7 @@ app.use(function (req, res, next) {
         } else if (uptimeKumaEntryPage && uptimeKumaEntryPage.startsWith("statusPage-")) {
             response.redirect("/status/" + uptimeKumaEntryPage.replace("statusPage-", ""));
         } else {
-            response.redirect("/dashboard");
+            response.redirect("/monitors");
         }
     });
 

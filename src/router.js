@@ -165,8 +165,12 @@ const routes = [
                 component: List,
             },
             {
-                path: "/honeycomb",
+                path: "/monitors",
                 component: Honeycomb,
+            },
+            {
+                path: "/honeycomb",
+                redirect: "/monitors",
             },
         ],
     },

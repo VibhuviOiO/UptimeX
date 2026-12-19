@@ -72,9 +72,11 @@ test.describe("Monitor details", () => {
 
         await page.getByRole("button", { name: "Delete" }).click();
         await confirmDialog(page);
-        await page.waitForURL(/\/dashboard$/);
+        await page.waitForURL(/\/monitors$/);
 
+        await page.goto("./dashboard");
         const list = page.getByTestId("monitor-list");
+        await expect(list).toBeVisible();
         await expect(list).not.toContainText(name);
     });
     test("clears the important events", async ({ page }) => {

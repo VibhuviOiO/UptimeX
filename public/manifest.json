@@ -20,10 +20,10 @@
     ],
     "shortcuts": [
         {
-            "name": "Dashboard",
-            "short_name": "Dashboard",
-            "description": "View monitoring dashboard",
-            "url": "/dashboard",
+            "name": "Monitors",
+            "short_name": "Monitors",
+            "description": "View all monitors",
+            "url": "/monitors",
             "icons": [
                 {
                     "src": "icon-192x192.png",

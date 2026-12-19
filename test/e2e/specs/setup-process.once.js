@@ -27,8 +27,8 @@ test.describe("UptimeX Setup", () => {
         await page.getByRole("textbox", { name: "Password", exact: true }).fill("Kuma-E2E-8f4Q2xR9p");
         await page.getByRole("textbox", { name: "Repeat Password" }).fill("Kuma-E2E-8f4Q2xR9p");
         await page.getByRole("button", { name: "Create" }).click();
-        // User is auto-logged in and redirected to dashboard
-        await page.waitForURL("/dashboard");
+        // User is auto-logged in and redirected to the Monitors home page
+        await page.waitForURL("/monitors");
     });
 
     /*

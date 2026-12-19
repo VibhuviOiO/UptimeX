@@ -54,8 +54,8 @@ call them.
 ## Product state
 
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
-- The `/honeycomb` route is titled **Monitors** and renders every service on
-  one honeycomb board. Group membership is shown only by the colour of each
+- The `/monitors` route is the default home and is titled **Monitors**. It
+  renders every service on one honeycomb-style board. Group membership is shown only by the colour of each
   tile; there are no group headings or group cards. The board chooses its
   column count and tile size against both the available width and height;
   partial rows reserve invisible slots so the half-tile row offset never
@@ -82,14 +82,15 @@ call them.
   status icons are larger; under-maintenance detection uses the monitor's
   maintenance flag as well as heartbeat status. Compact tiles still show the
   heartbeat strips; only the ping text is hidden in compact mode.
-  It does not navigate to the dashboard details page; modified clicks still
+  It does not navigate to the monitor details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
   the same side padding as the navbar. Its status filter chips are also the
   service KPI list, so they count the 55 service tiles rather than group
   containers; they sit beside the multi-select group filter. Events is a
-  navbar item next to Dashboard and opens the global events drawer; the list
-  icon sits to the left of the Monitors title. The honeycomb toggle sits to
-  the left of Create Monitor in the Dashboard sidebar. The navbar bell sits
+  navbar item next to Monitors and opens the global events drawer; the list
+  icon sits to the left of the Monitors title. The legacy Dashboard route is
+  hidden from navigation and retained for monitor detail routes and existing
+  automation; `/honeycomb` redirects to `/monitors`. The navbar bell sits
   beside the profile menu and shows the current down-service count (matching
   the favicon and Down filter, with paused and group containers excluded)
   plus a recent-alerts dropdown that can open the full events drawer, not
@@ -109,7 +110,7 @@ call them.
   list, rendered as a compact table on desktop and cards on mobile. Both views
   use the same service-only filter helpers, so option sets and counts stay in
   sync. Groups keep their collapse chevrons; rows show status, 24h uptime,
-  average ping and the full heartbeat bar and open the same stats drawer as the honeycomb
+  average ping and the full heartbeat bar and open the same stats drawer as Monitors home
   (modified clicks still open the detail page). Clicking a group row opens its
   drawer; the chevron is the collapse control. A **checkbox** in the
   table header, left of the Name column, enters bulk selection; mobile shows a
@@ -128,10 +129,14 @@ call them.
   "Example Website" monitor. The sample set covers
   HTTP, keyword, JSON query, HTTPS, port, Redis, ping, DNS and public HTTPS
   checks.
+- Playwright bulk-import coverage lives in
+  `test/e2e/specs/bulk-import.spec.js`: template downloads, all-34-type YAML
+  import with starting disabled, CSV row errors, continue-on-error behavior,
+  missing parent group creation and group/child rendering in the list.
 - Database support includes PostgreSQL connection, schema bootstrap,
   migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
   integration test. An app-level smoke (setup page, admin creation, HTTP
-  monitor, heartbeat and honeycomb view) also passed on PostgreSQL.
+  monitor, heartbeat and Monitors view) also passed on PostgreSQL.
 - Existing Uptime Kuma features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.

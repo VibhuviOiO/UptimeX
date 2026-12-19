@@ -4,7 +4,7 @@
             <div v-if="!$root.isMobile" class="col-12 col-md-5 col-xl-4 ps-0">
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <router-link
-                        to="/honeycomb"
+                        to="/monitors"
                         class="btn icon-button honeycomb-toggle"
                         :title="$t('MonitorsView')"
                         :aria-label="$t('MonitorsView')"

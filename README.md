@@ -12,7 +12,7 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
 ## What is different
 
-- **Honeycomb service view** — a live hex map of every service on one board, with group
+- **Monitors home** — the default `/monitors` page shows a live hex map of every service on one board, with group
   membership shown by colour, fitted to the screen and filterable by search, multiple
   groups and status. A navbar Events item opens the full alert-history drawer; clicking
   a tile opens a full stats drawer with monitor details, actions, dense range-selectable
@@ -26,10 +26,10 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   (Excel-compatible) and YAML templates covering every monitor type. The
   server processes the file and reports progress and row errors in the dialog.
 - **Monitor List page** — `/list` is a full-page grouped monitor list sharing the
-  same header and search/group/status/tag filter bar as the honeycomb, with the
+  same header and search/group/status/tag filter bar as the Monitors home, with the
   table view as its only content on desktop (cards on mobile). Rows show status,
   24h uptime, average ping and the full heartbeat bar, and open the same stats
-  drawer as the honeycomb, while modified clicks still follow the detail-page
+  drawer as the Monitors home, while modified clicks still follow the detail-page
   link. The **checkbox** left of the Name column enables bulk
   pause/resume/delete with group-to-service selection cascading. Live beats
   received before a lazy row mounts are merged with the fetched heartbeat
@@ -42,13 +42,13 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
 ## Hub
 
-![UptimeX honeycomb view](./docs/assets/honeycomb-light.png)
+![UptimeX Monitors view](./docs/assets/honeycomb-light.png)
 
 ## Features
 
 - Uptime monitoring for HTTP(s), TCP, HTTP(s) keyword/JSON query, WebSocket, ping, DNS, push,
   Docker, gRPC, MQTT, Redis, SNMP, Steam, real-browser and database checks.
-- Real-time updates over Socket.IO with a reactive dashboard.
+- Real-time updates over Socket.IO with a reactive Monitors home.
 - Notification support for 90+ services (Telegram, Discord, Slack, email, webhooks, …).
 - Status pages, maintenance windows, incidents, tags, groups, badges and metrics.
 - Built-in authentication with 2FA, API keys, and user management.
@@ -80,6 +80,7 @@ npx playwright install chromium
 HEADLESS_E2E_TESTS=1 npm run test-e2e
 # Or a single spec
 HEADLESS_E2E_TESTS=1 npx playwright test test/e2e/specs/monitor-details.spec.js
+HEADLESS_E2E_TESTS=1 npx playwright test test/e2e/specs/bulk-import.spec.js
 ```
 
 Local development is native Node.js and does **not** need Docker. Use SQLite
@@ -91,7 +92,7 @@ available. It is not required to run or build the app locally.
 ### Local demo data
 
 Lightweight HTTP, HTTPS and Redis target containers are available for testing
-the Honeycomb view and monitor checks:
+the Monitors view and monitor checks:
 
 ```bash
 npm run test-targets:up
