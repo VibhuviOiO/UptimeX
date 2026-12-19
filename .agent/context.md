@@ -60,11 +60,12 @@ call them.
   column count and tile size against both the available width and height;
   partial rows reserve invisible slots so the half-tile row offset never
   collides with the row above. It keeps search, group/status filters and
-  light/dark themes. Hovering a tile
-  opens a white tooltip with the group, status, 24h uptime and average ping.
-  Its toggle sits at the right edge of the Add New Monitor row in the
-  Dashboard sidebar; the Monitors header has a list icon back to the
-  Dashboard.
+  light/dark themes. Hovering a tile opens an interactive white stats card
+  with a compact heartbeat bar, current/average response or ping, and 24h,
+  30-day and 1-year uptime. The card stays open while the pointer is inside
+  it and closes shortly after leaving. Its toggle sits at the right edge of
+  the Add New Monitor row in the Dashboard sidebar; the Monitors header has a
+  list icon back to the Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers
@@ -77,6 +78,9 @@ call them.
 - Existing Uptime Kuma features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.
+- GitHub Actions workflows are manual-only (`workflow_dispatch`) to conserve
+  the repository's Actions minutes. Leave new workflows manual unless the
+  operator asks for automatic runs.
 
 ## Verification
 
