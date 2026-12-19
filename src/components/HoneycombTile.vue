@@ -1,11 +1,12 @@
 <template>
-    <router-link
-        :to="monitorURL"
+    <a
+        :href="monitorURL"
         class="hex-link"
         :class="{ 'is-compact': compact }"
         :style="{ '--hc-group-color': groupColor }"
         :aria-label="ariaLabel"
         data-testid="honeycomb-tile"
+        @click="handleClick"
         @focus="emitShow"
         @focusout="$emit('tile-focusout', $event)"
         @keydown.esc="$emit('tile-close')"
@@ -33,7 +34,7 @@
                 <span class="hex-ping">{{ ping }}</span>
             </span>
         </span>
-    </router-link>
+    </a>
 </template>
 
 <script>
@@ -85,7 +86,7 @@ export default {
             default: "#64748b",
         },
     },
-    emits: ["tile-show", "tile-request-close", "tile-focusout", "tile-close"],
+    emits: ["tile-show", "tile-select", "tile-request-close", "tile-focusout", "tile-close"],
     computed: {
         monitorURL() {
             return getMonitorRelativeURL(this.monitor.id);
@@ -156,6 +157,13 @@ export default {
                 monitor: this.monitor,
                 anchor: this.$el.getBoundingClientRect(),
             });
+        },
+        handleClick(event) {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            event.preventDefault();
+            this.$emit("tile-select", { monitor: this.monitor });
         },
     },
 };

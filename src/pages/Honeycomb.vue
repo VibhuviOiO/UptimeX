@@ -93,6 +93,7 @@
                             :group-color="tile.groupColor"
                             :compact="layout.cellWidth < 150"
                             @tile-show="showStatsCard"
+                            @tile-select="openStatsDrawer"
                             @tile-request-close="scheduleStatsCardClose"
                             @tile-focusout="handleTileFocusOut"
                             @tile-close="closeStatsCard"
@@ -108,12 +109,14 @@
             @request-close="scheduleStatsCardClose"
             @close="closeStatsCard"
         />
+        <MonitorStatsDrawer :monitor="drawerMonitor" @close="closeStatsDrawer" />
     </div>
 </template>
 
 <script>
 import HoneycombTile from "../components/HoneycombTile.vue";
 import HoneycombStatsCard from "../components/HoneycombStatsCard.vue";
+import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
 import {
     computeHoneycombFitLayout,
     padHoneycombRows,
@@ -137,6 +140,7 @@ export default {
     components: {
         HoneycombTile,
         HoneycombStatsCard,
+        MonitorStatsDrawer,
     },
     data() {
         return {
@@ -148,6 +152,7 @@ export default {
             measureFrame: null,
             statsTile: null,
             statsCloseTimer: null,
+            drawerMonitor: null,
         };
     },
     computed: {
@@ -307,6 +312,13 @@ export default {
         showStatsCard({ monitor, anchor }) {
             this.clearStatsCloseTimer();
             this.statsTile = { monitor, anchor };
+        },
+        openStatsDrawer({ monitor }) {
+            this.closeStatsCard();
+            this.drawerMonitor = monitor;
+        },
+        closeStatsDrawer() {
+            this.drawerMonitor = null;
         },
         keepStatsCard() {
             this.clearStatsCloseTimer();

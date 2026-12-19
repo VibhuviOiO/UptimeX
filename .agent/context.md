@@ -64,9 +64,13 @@ call them.
   with a compact heartbeat bar, current/average response or ping, and 24h,
   30-day and 1-year uptime. The page owns that single card, so rapid hovering
   cannot leave duplicate popups open. The card stays open while the pointer is
-  inside it and closes shortly after leaving. Its toggle sits at the right edge of
-  the Add New Monitor row in the Dashboard sidebar; the Monitors header has a
-  list icon back to the Dashboard.
+  inside it and closes shortly after leaving. Clicking a tile opens a page-owned
+  slide-over drawer with the full stats view: heartbeat history, the same
+  uptime/ping metrics, certificate/domain expiry when available, and the ping
+  chart. It does not navigate to the dashboard details page; modified clicks
+  still follow the tile link. Its toggle sits at the right edge of the Add New
+  Monitor row in the Dashboard sidebar; the Monitors header has a list icon
+  back to the Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers
