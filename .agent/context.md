@@ -70,10 +70,14 @@ call them.
   available, the ping chart and recent events. The heartbeat bar has a
   persisted range selector (auto, 24h, 7d, 30d, 90d, 1y) stored in
   localStorage; longer ranges come from the server's aggregated stat buckets.
+  The drawer header/top also carries the monitor's description, tags, target
+  and Pause/Resume, Edit, Clone and Delete actions; delete of a group supports
+  the child-monitor option, and destructive actions use the normal confirms.
   It does not navigate to the dashboard details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
-  the same side padding as the navbar, and an all-monitors KPI strip shows the
-  Quick Stats totals (including group monitors). A header Events button opens
+  the same side padding as the navbar. Its single filter list is also the
+  service KPI list, so it counts the 55 service tiles rather than group
+  containers. A header Events button opens
   a slide-over of all important events with load-more pagination. Its toggle
   sits at the right edge of the Add New Monitor row in the Dashboard sidebar;
   the Monitors header has a list icon back to the Dashboard.

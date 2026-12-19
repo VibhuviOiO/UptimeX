@@ -14,7 +14,10 @@
                     <header class="stats-drawer-header">
                         <div class="stats-drawer-heading">
                             <div v-if="groupName" class="stats-drawer-group">{{ groupName }}</div>
-                            <h2 class="stats-drawer-title">{{ monitor.name }}</h2>
+                            <h2 class="stats-drawer-title">
+                                {{ monitor.name }}
+                                <span class="stats-drawer-id">#{{ monitor.id }}</span>
+                            </h2>
                             <div v-if="targetText" class="stats-drawer-target">
                                 <a
                                     v-if="targetHref"
@@ -47,6 +50,57 @@
                     </header>
 
                     <div class="stats-drawer-body">
+                        <section class="stats-drawer-overview">
+                            <div class="stats-drawer-actions">
+                                <button
+                                    v-if="active"
+                                    type="button"
+                                    class="btn btn-normal btn-sm"
+                                    @click="pauseDialog"
+                                >
+                                    <font-awesome-icon icon="pause" />
+                                    {{ $t("Pause") }}
+                                </button>
+                                <button
+                                    v-else
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    :disabled="!fullMonitor"
+                                    @click="resumeMonitor"
+                                >
+                                    <font-awesome-icon icon="play" />
+                                    {{ $t("Resume") }}
+                                </button>
+                                <router-link :to="'/edit/' + monitor.id" class="btn btn-normal btn-sm">
+                                    <font-awesome-icon icon="edit" />
+                                    {{ $t("Edit") }}
+                                </router-link>
+                                <router-link :to="'/clone/' + monitor.id" class="btn btn-normal btn-sm">
+                                    <font-awesome-icon icon="clone" />
+                                    {{ $t("Clone") }}
+                                </router-link>
+                                <button
+                                    type="button"
+                                    class="btn btn-normal btn-sm text-danger"
+                                    @click="deleteDialog"
+                                >
+                                    <font-awesome-icon icon="trash" />
+                                    {{ $t("Delete") }}
+                                </button>
+                            </div>
+                            <p v-if="description" class="stats-drawer-description">{{ description }}</p>
+                            <div v-if="tags.length" class="stats-drawer-tags">
+                                <Tag
+                                    v-for="tag in tags"
+                                    :key="tag.id ?? tag.name"
+                                    :item="tag"
+                                    size="sm"
+                                    :scrollable="true"
+                                    :constrained="true"
+                                />
+                            </div>
+                        </section>
+
                         <section class="stats-drawer-heartbeat">
                             <div class="stats-drawer-section-head">
                                 <h3 class="stats-drawer-section-title">{{ $t("Heartbeats") }}</h3>
@@ -144,6 +198,34 @@
             </div>
         </Transition>
     </Teleport>
+    <Confirm ref="confirmPause" :yes-text="$t('Yes')" :no-text="$t('No')" @yes="pauseMonitor">
+        {{ $t("pauseMonitorMsg") }}
+    </Confirm>
+    <Confirm
+        ref="confirmDelete"
+        btn-style="btn-danger"
+        :yes-text="$t('Yes')"
+        :no-text="$t('No')"
+        @yes="deleteMonitor"
+    >
+        <div v-if="monitor && monitor.type === 'group'">
+            <div>{{ $t("deleteGroupMsg") }}</div>
+            <div v-if="hasChildren" class="form-check">
+                <input
+                    id="honeycomb-delete-children-checkbox"
+                    v-model="deleteChildrenMonitors"
+                    class="form-check-input"
+                    type="checkbox"
+                />
+                <label class="form-check-label" for="honeycomb-delete-children-checkbox">
+                    {{ $t("deleteChildrenMonitors", childrenCount) }}
+                </label>
+            </div>
+        </div>
+        <div v-else>
+            {{ $t("deleteMonitorMsg") }}
+        </div>
+    </Confirm>
 </template>
 
 <script>
@@ -151,6 +233,8 @@ import { defineAsyncComponent } from "vue";
 import HeartbeatBar from "./HeartbeatBar.vue";
 import Status from "./Status.vue";
 import Datetime from "./Datetime.vue";
+import Confirm from "./Confirm.vue";
+import Tag from "./Tag.vue";
 import {
     buildHeartbeatRangeBuckets,
     getHeartbeatRange,
@@ -197,6 +281,8 @@ export default {
         PingChart,
         Status,
         Datetime,
+        Confirm,
+        Tag,
     },
     props: {
         /** Monitor whose stats should be shown. */
@@ -215,6 +301,8 @@ export default {
             heartbeatRangeBeats: [],
             heartbeatRangeLoading: false,
             heartbeatRangeRequest: 0,
+            deleteChildrenMonitors: false,
+            activeOverride: null,
         };
     },
     computed: {
@@ -307,6 +395,26 @@ export default {
         heartbeatRangeDays() {
             return getHeartbeatRange(this.heartbeatRange).days;
         },
+        active() {
+            return this.activeOverride ?? this.fullMonitor?.active ?? this.monitor?.active ?? true;
+        },
+        description() {
+            return this.fullMonitor?.description ?? this.monitor?.description ?? "";
+        },
+        tags() {
+            return this.fullMonitor?.tags ?? this.monitor?.tags ?? [];
+        },
+        childrenCount() {
+            if (!this.monitor || this.monitor.type !== "group") {
+                return 0;
+            }
+            return Object.values(this.$root.monitorList).filter(
+                (child) => child.parent === this.monitor.id
+            ).length;
+        },
+        hasChildren() {
+            return this.childrenCount > 0;
+        },
     },
     watch: {
         monitor: {
@@ -315,6 +423,7 @@ export default {
                 this.fullMonitor = null;
                 this.recentEvents = [];
                 this.eventsLoading = false;
+                this.activeOverride = null;
                 this.heartbeatRangeBeats = [];
                 this.heartbeatRangeLoading = false;
                 this.heartbeatRangeRequest++;
@@ -349,6 +458,42 @@ export default {
             if (event.key === "Escape" && this.monitor) {
                 this.$emit("close");
             }
+        },
+        setActive(active) {
+            if (this.fullMonitor) {
+                this.fullMonitor.active = active;
+            }
+            this.activeOverride = active;
+        },
+        pauseDialog() {
+            this.$refs.confirmPause?.show();
+        },
+        pauseMonitor() {
+            this.$root.getSocket().emit("pauseMonitor", this.monitor.id, (res) => {
+                if (res.ok) {
+                    this.setActive(false);
+                }
+                this.$root.toastRes(res);
+            });
+        },
+        resumeMonitor() {
+            this.$root.getSocket().emit("resumeMonitor", this.monitor.id, (res) => {
+                if (res.ok) {
+                    this.setActive(true);
+                }
+                this.$root.toastRes(res);
+            });
+        },
+        deleteDialog() {
+            this.$refs.confirmDelete?.show();
+        },
+        deleteMonitor() {
+            this.$root.deleteMonitor(this.monitor.id, this.deleteChildrenMonitors, (res) => {
+                this.$root.toastRes(res);
+                if (res.ok) {
+                    this.$emit("close");
+                }
+            });
         },
         loadMonitor(id) {
             const socket = this.$root.getSocket();
@@ -444,7 +589,7 @@ export default {
 
     position: fixed;
     inset: 0;
-    z-index: 1100;
+    z-index: 1040;
     display: flex;
     justify-content: flex-end;
 
@@ -505,6 +650,12 @@ export default {
     font-size: 1.35rem;
     font-weight: 700;
     line-height: 1.25;
+}
+
+.stats-drawer-id {
+    color: var(--sd-muted);
+    font-size: 0.72rem;
+    font-weight: 500;
 }
 
 .stats-drawer-target {
@@ -612,6 +763,38 @@ export default {
     flex-direction: column;
     gap: 18px;
     padding: 20px 24px 32px;
+}
+
+.stats-drawer-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+.stats-drawer-description {
+    margin: 0;
+    color: var(--sd-muted);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.stats-drawer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .stats-drawer-heartbeat,
