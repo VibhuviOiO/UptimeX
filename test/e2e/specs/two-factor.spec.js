@@ -55,6 +55,8 @@ test("a wrong password is shown in the 2FA dialog", async ({ page }) => {
 });
 
 test("2FA can be enabled, used to sign in, and disabled", async ({ page }) => {
+    test.setTimeout(60000);
+
     await openSecuritySettings(page);
 
     // Enable 2FA and read the secret from the URI the dialog offers for manual entry

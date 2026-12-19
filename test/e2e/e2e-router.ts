@@ -6,6 +6,8 @@ import * as Database from "../../server/database.js";
 import { auth } from "../../server/better-auth";
 import { MonitorStats } from "../../server/monitor-stats";
 import { Settings } from "../../server/settings";
+import { UptimeCalculator } from "../../server/uptime-calculator";
+import { UptimeKumaServer } from "../../server/uptime-kuma-server";
 import passwordHash from "../../server/password-hash";
 
 export const e2eRouter = express.Router();
@@ -22,6 +24,15 @@ e2eRouter.get("/_e2e/restore-sqlite-snapshot", async (request, response) => {
     if (!fs.existsSync(`${Database.sqlitePath}.e2e-snapshot`)) {
         throw new Error("Snapshot doesn't exist.");
     }
+
+    // Monitors from the previous test still have timers and in-flight checks.
+    // Stop them before swapping the database, otherwise they keep writing to
+    // rows that the restored snapshot no longer contains (SQLite FK failures).
+    const server = UptimeKumaServer.getInstance();
+    for (const monitor of Object.values(server.monitorList)) {
+        await monitor.stop();
+    }
+    server.monitorList = {};
 
     await Database.close();
     try {
@@ -40,6 +51,7 @@ e2eRouter.get("/_e2e/restore-sqlite-snapshot", async (request, response) => {
     MonitorStats.cache.clear();
     MonitorStats.windows.clear();
     MonitorStats.lastRefresh = 0;
+    await UptimeCalculator.removeAll();
 
     response.send("Snapshot restored.");
 });

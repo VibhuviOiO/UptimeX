@@ -702,10 +702,29 @@ class Monitor extends BeanModel {
                     let tlsInfo = {};
                     // Store tlsInfo when secureConnect event is emitted
                     // The keylog event listener is a workaround to access the tlsSocket
-                    options.httpsAgent.once("keylog", async (line, tlsSocket) => {
-                        tlsSocket.once("secureConnect", async () => {
-                            tlsInfo = readTlsInfo(tlsSocket, this.getUrl()?.hostname);
-                            await this.handleTlsInfo(tlsInfo);
+                    options.httpsAgent.once("keylog", (line, tlsSocket) => {
+                        tlsSocket.once("secureConnect", () => {
+                            if (this.isStop) {
+                                return;
+                            }
+                            try {
+                                tlsInfo = readTlsInfo(tlsSocket, this.getUrl()?.hostname);
+                                // The secureConnect event has no awaitable caller; persist
+                                // without letting a deleted monitor produce an unhandled
+                                // rejection (for example during a database restore).
+                                this.handleTlsInfo(tlsInfo).catch((error) => {
+                                    if (!this.isStop) {
+                                        log.warn(
+                                            "monitor",
+                                            `[${this.name}] Failed to store TLS info: ${error.message}`
+                                        );
+                                    }
+                                });
+                            } catch (error) {
+                                if (!this.isStop) {
+                                    log.warn("monitor", `[${this.name}] Failed to read TLS info: ${error.message}`);
+                                }
+                            }
                         });
                     });
 
@@ -1016,6 +1035,10 @@ class Monitor extends BeanModel {
 
             bean.retries = retries;
 
+            if (this.isStop) {
+                return;
+            }
+
             log.debug("monitor", `[${this.name}] Check isImportant`);
             let isImportant = Monitor.isImportantBeat(isFirstBeat, previousBeat?.status, bean.status);
 
@@ -1163,6 +1186,12 @@ class Monitor extends BeanModel {
             try {
                 await beat();
             } catch (e) {
+                // A stop can race an in-flight check (for example while a test
+                // database snapshot is replaced). Do not reschedule or log the
+                // expected writes to the removed monitor.
+                if (this.isStop) {
+                    return;
+                }
                 console.trace(e);
                 UptimeKumaServer.errorLog(e, false);
                 log.error("monitor", "Please report to https://github.com/louislam/uptime-kuma/issues");
