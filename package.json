@@ -1,6 +1,6 @@
 {
     "name": "uptimex",
-    "version": "3.0.0-beta.4",
+    "version": "1.0.0",
     "description": "UptimeX is an open-source, self-hosted uptime monitoring tool.",
     "license": "MIT",
     "repository": {

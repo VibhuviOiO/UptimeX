@@ -1,4 +1,5 @@
 import vue from "@vitejs/plugin-vue";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import visualizer from "rollup-plugin-visualizer";
 import viteCompression from "vite-plugin-compression";
@@ -6,6 +7,7 @@ import postCssScss from "postcss-scss";
 import postcssRTLCSS from "postcss-rtlcss";
 
 const viteCompressionFilter = /\.(js|mjs|json|css|html|svg)$/i;
+const packageJson = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -13,7 +15,7 @@ export default defineConfig({
         port: 3000,
     },
     define: {
-        FRONTEND_VERSION: JSON.stringify(process.env.npm_package_version),
+        FRONTEND_VERSION: JSON.stringify(packageJson.version),
         "process.env": {},
     },
     plugins: [

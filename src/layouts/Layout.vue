@@ -88,7 +88,7 @@
 
                             <li>
                                 <router-link
-                                    to="/settings/general"
+                                    :to="{ path: '/settings/general', query: { from: $route.path } }"
                                     class="dropdown-item"
                                     :class="{ active: $route.path.includes('settings') }"
                                 >
@@ -163,7 +163,7 @@
                 {{ $t("Add") }}
             </router-link>
 
-            <router-link to="/settings" class="nav-link">
+            <router-link :to="{ path: '/settings', query: { from: $route.path } }" class="nav-link">
                 <div><font-awesome-icon icon="cog" /></div>
                 {{ $t("Settings") }}
             </router-link>

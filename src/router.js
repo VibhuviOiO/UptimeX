@@ -22,6 +22,7 @@ import SetupDatabase from "./pages/SetupDatabase.vue";
 import Honeycomb from "./pages/Honeycomb.vue";
 import MonitorFormSlider from "./pages/MonitorFormSlider.vue";
 import MaintenanceFormSlider from "./pages/MaintenanceFormSlider.vue";
+import SettingsFormSlider from "./pages/SettingsFormSlider.vue";
 
 // Settings - Sub Pages
 import Appearance from "./components/settings/Appearance.vue";
@@ -77,7 +78,29 @@ const routes = [
                         component: EditMonitor,
                     },
                     {
-                        path: "/settings",
+                        path: "/manage-status-page",
+                        component: ManageStatusPage,
+                    },
+                    {
+                        path: "/add-status-page",
+                        component: AddStatusPage,
+                    },
+                ],
+            },
+            {
+                path: "/add",
+                component: MonitorFormSlider,
+            },
+            {
+                path: "/add-maintenance",
+                component: MaintenanceFormSlider,
+            },
+            {
+                path: "/settings",
+                component: SettingsFormSlider,
+                children: [
+                    {
+                        path: "",
                         component: Settings,
                         children: [
                             {
@@ -130,35 +153,19 @@ const routes = [
                             },
                         ],
                     },
-                    {
-                        path: "/manage-status-page",
-                        component: ManageStatusPage,
-                    },
-                    {
-                        path: "/add-status-page",
-                        component: AddStatusPage,
-                    },
-                    {
-                        path: "/maintenance",
-                        component: ManageMaintenance,
-                    },
-                    {
-                        path: "/maintenance/edit/:id",
-                        component: EditMaintenance,
-                    },
-                    {
-                        path: "/maintenance/clone/:id",
-                        component: EditMaintenance,
-                    },
                 ],
             },
             {
-                path: "/add",
-                component: MonitorFormSlider,
+                path: "/maintenance",
+                component: ManageMaintenance,
             },
             {
-                path: "/add-maintenance",
-                component: MaintenanceFormSlider,
+                path: "/maintenance/edit/:id",
+                component: EditMaintenance,
+            },
+            {
+                path: "/maintenance/clone/:id",
+                component: EditMaintenance,
             },
             {
                 path: "/list",

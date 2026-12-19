@@ -8,6 +8,8 @@
   `VibhuviOiO/UptimeX`.
 - **Attribution:** keep the upstream copyright and permission notice in
   `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
+- **Version:** `package.json` is the source of truth (`1.0.0`). The server and
+  the About page's frontend/backend version both derive from it.
 - **AI Factory owner:** `uptimex_engineer`. All UptimeX requests in the OiO
   workspace are routed to that agent.
 
@@ -127,11 +129,14 @@ call them.
   existing `EditMonitor` form in a right-side `FormSlider` over the Monitors
   home (or `/list` when opened from the list), and Schedule Maintenance
   (`/add-maintenance`) opens `EditMaintenance` in a slider over Manage
-  Maintenance. Existing edit/clone monitor and maintenance routes remain full
-  pages. Create Group, Set Up Notification and Set Up Proxy use right-side
-  Bootstrap modal sliders (`modal-slider`) from their existing triggers,
-  including nested over the create-monitor form. Their submit/IPC logic is
-  unchanged.
+  Maintenance. Settings (`/settings` and every `/settings/*` subpage) opens the
+  existing Settings layout and subpages in a slider, preserving the Monitors or
+  List page behind it. Manage Maintenance, and its edit/clone pages, are
+  standalone Layout routes without the legacy Dashboard monitor list. Existing
+  edit/clone monitor routes remain full pages. Create Group, Set Up Notification,
+  Set Up Proxy and Set Up Docker Host use right-side Bootstrap modal sliders
+  (`modal-slider`) from their existing triggers, including nested over the
+  create-monitor and settings sliders. Their submit/IPC logic is unchanged.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists, plus one ungrouped

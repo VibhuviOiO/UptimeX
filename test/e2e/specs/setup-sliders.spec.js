@@ -1,0 +1,106 @@
+import { expect, test } from "../fixtures";
+import { login, restoreSqliteSnapshot } from "../util-test";
+
+test.beforeEach(async ({ page }) => {
+    await restoreSqliteSnapshot(page);
+});
+
+test.describe("Setup and settings sliders", () => {
+    test("Create Monitor opens as a slider from Monitors and List", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+        await expect(page).toHaveURL(/\/monitors$/);
+        await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
+        await expect(page.locator("header .nav-pills a[href='/monitors']")).toHaveCount(0);
+
+        await page.locator(".monitors-shared-header a.add-button").click();
+        await page.waitForURL(/\/add\?from=\/monitors$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.getByTestId("monitor-type-select")).toBeVisible();
+
+        await page.locator("#monitorGroupSelector + button").click();
+        const groupSlider = page.locator(".modal.show.modal-slider");
+        await expect(groupSlider).toBeVisible();
+        await expect(groupSlider).toHaveClass(/modal-slider-sm/);
+        await groupSlider.locator(".btn-secondary").click();
+        await expect(groupSlider).toBeHidden();
+
+        await page.locator("[data-testid=form-slider] .form-slider-close").click();
+        await expect(page).toHaveURL(/\/monitors$/);
+
+        await page.goto("./list");
+        await expect(page.getByTestId("monitor-list-page")).toBeVisible();
+        await page.locator(".monitors-shared-header a.add-button").click();
+        await page.waitForURL(/\/add\?from=\/list$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await page.locator("[data-testid=form-slider] .form-slider-close").click();
+        await expect(page).toHaveURL(/\/list$/);
+    });
+
+    test("Maintenance is standalone and opens its form in a slider", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+        await page.goto("./maintenance");
+
+        await expect(page.getByRole("heading", { name: "Maintenance" })).toBeVisible();
+        await expect(page.getByTestId("monitor-list")).toHaveCount(0);
+
+        await page.locator('a[href="/add-maintenance"]').click();
+        await expect(page).toHaveURL(/\/add-maintenance$/);
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.locator("#name")).toBeVisible();
+
+        await page.locator("[data-testid=form-slider] .form-slider-close").click();
+        await expect(page).toHaveURL(/\/maintenance$/);
+    });
+
+    test("Settings, notification, proxy and Docker host setup open as sliders", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+        await page.goto("./settings/general");
+
+        const settingsSlider = page.getByTestId("form-slider");
+        await expect(settingsSlider).toBeVisible();
+        await expect(page.locator(".settings-menu")).toBeVisible();
+        await expect(page.getByTestId("monitor-list")).toHaveCount(0);
+
+        await page.locator(".settings-menu a", { hasText: "Docker Hosts" }).click();
+        await expect(page).toHaveURL(/\/settings\/docker-hosts$/);
+        await page.getByRole("button", { name: "Set Up Docker Host" }).click();
+        let dialog = page.locator(".modal.show");
+        await expect(dialog).toHaveClass(/modal-slider/);
+        await expect(dialog).toHaveClass(/modal-slider-sm/);
+        await dialog.locator(".btn-close").click();
+        await expect(dialog).toBeHidden();
+
+        await page.locator(".settings-menu a", { hasText: "Notifications" }).click();
+        await expect(page).toHaveURL(/\/settings\/notifications$/);
+        await page.getByRole("button", { name: "Set Up Notification" }).click();
+        dialog = page.locator(".modal.show");
+        await expect(dialog).toHaveClass(/modal-slider/);
+        await dialog.locator(".btn-close").click();
+        await expect(dialog).toBeHidden();
+
+        await page.locator(".settings-menu a", { hasText: "Proxies" }).click();
+        await expect(page).toHaveURL(/\/settings\/proxies$/);
+        await page.getByRole("button", { name: "Set Up Proxy" }).click();
+        dialog = page.locator(".modal.show");
+        await expect(dialog).toHaveClass(/modal-slider/);
+        await dialog.locator(".btn-close").click();
+        await expect(dialog).toBeHidden();
+
+        await settingsSlider.locator(".form-slider-close").click();
+        await expect(page).toHaveURL(/\/monitors$/);
+    });
+
+    test("About shows version 1.0.0 and keeps upstream attribution", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+        await page.goto("./settings/about");
+
+        await expect(page.getByTestId("form-slider")).toBeVisible();
+        await expect(page.getByText("Version: 1.0.0", { exact: true })).toBeVisible();
+        await expect(page.getByText("Frontend Version: 1.0.0", { exact: true })).toBeVisible();
+        await expect(page.locator('a[href="https://github.com/louislam/uptime-kuma"]')).toBeVisible();
+    });
+});
