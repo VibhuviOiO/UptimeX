@@ -27,7 +27,7 @@
                     v-if="hasChildren"
                     class="table-collapse"
                     data-testid="monitor-collapse"
-                    @click.prevent.stop="changeCollapsed"
+                    @click.prevent.stop="toggleCollapse(monitor.id)"
                 >
                     <font-awesome-icon
                         icon="chevron-down"
@@ -68,35 +68,14 @@
             <div class="table-cell ping-cell">{{ avgPing }}</div>
 
             <div class="table-cell heartbeat-cell">
-                <HeartbeatStrip :monitor-id="monitor.id" />
+                <HeartbeatBar size="small" :monitor-id="monitor.id" />
             </div>
         </component>
-
-        <div v-if="!isCollapsed" class="table-children">
-            <MonitorTableItem
-                v-for="item in sortedChildMonitorList"
-                :key="item.id"
-                :monitor="item"
-                :children-by-parent="childrenByParent"
-                :isSelectMode="isSelectMode"
-                :isSelected="isSelected"
-                :select="select"
-                :deselect="deselect"
-                :isGroupSelected="isGroupSelected"
-                :isGroupIndeterminate="isGroupIndeterminate"
-                :toggleGroupSelection="toggleGroupSelection"
-                :depth="depth + 1"
-                :filter-func="filterFunc"
-                :sort-func="sortFunc"
-                :use-drawer="useDrawer"
-                @monitor-select="$emit('monitor-select', $event)"
-            />
-        </div>
     </div>
 </template>
 
 <script>
-import HeartbeatStrip from "../components/HeartbeatStrip.vue";
+import HeartbeatBar from "../components/HeartbeatBar.vue";
 import Status from "../components/Status.vue";
 import Tag from "../components/Tag.vue";
 import Uptime from "../components/Uptime.vue";
@@ -106,17 +85,12 @@ import { getMonitorRelativeURL } from "../util.ts";
 export default {
     name: "MonitorTableItem",
     components: {
-        HeartbeatStrip,
+        HeartbeatBar,
         Status,
         Tag,
         Uptime,
     },
     props: {
-        /** Parent id -> children index, shared by the whole list */
-        childrenByParent: {
-            type: Map,
-            default: () => new Map(),
-        },
         /** Monitor this row represents */
         monitor: {
             type: Object,
@@ -127,13 +101,18 @@ export default {
             type: Number,
             default: 0,
         },
-        /** Function to filter child monitors */
-        filterFunc: {
-            type: Function,
-            default: () => {},
+        /** Whether this group has visible children */
+        hasChildren: {
+            type: Boolean,
+            default: false,
         },
-        /** Function to sort child monitors */
-        sortFunc: {
+        /** Whether this group's children are hidden */
+        isCollapsed: {
+            type: Boolean,
+            default: true,
+        },
+        /** Toggle this group's children in the flat table */
+        toggleCollapse: {
             type: Function,
             default: () => {},
         },
@@ -179,21 +158,7 @@ export default {
         },
     },
     emits: ["monitor-select"],
-    data() {
-        return {
-            isCollapsed: true,
-        };
-    },
     computed: {
-        sortedChildMonitorList() {
-            let result = this.childrenByParent.get(this.monitor.id) ?? [];
-            result = result.filter(this.filterFunc);
-            result.sort(this.sortFunc);
-            return result;
-        },
-        hasChildren() {
-            return this.sortedChildMonitorList.length > 0;
-        },
         isGroup() {
             return this.monitor.type === "group";
         },
@@ -208,23 +173,6 @@ export default {
         avgPing() {
             return formatPing(this.$root.avgPingList[this.monitor.id]);
         },
-    },
-    beforeMount() {
-        // Always unfold if monitor is accessed directly.
-        if (this.monitor.childrenIDs.includes(parseInt(this.$route.params.id))) {
-            this.isCollapsed = false;
-            return;
-        }
-
-        // Share the group collapse state with the card view.
-        const storage = window.localStorage.getItem("monitorCollapsed");
-        if (storage === null) {
-            return;
-        }
-        const storageObject = JSON.parse(storage);
-        if (storageObject[`monitor_${this.monitor.id}`] != null) {
-            this.isCollapsed = storageObject[`monitor_${this.monitor.id}`];
-        }
     },
     methods: {
         /**
@@ -247,21 +195,6 @@ export default {
             }
             event.preventDefault();
             this.$emit("monitor-select", this.monitor);
-        },
-        /**
-         * Toggle this row's children and persist the shared collapse state.
-         * @returns {void}
-         */
-        changeCollapsed() {
-            this.isCollapsed = !this.isCollapsed;
-
-            let storageObject = {};
-            const storage = window.localStorage.getItem("monitorCollapsed");
-            if (storage !== null) {
-                storageObject = JSON.parse(storage);
-            }
-            storageObject[`monitor_${this.monitor.id}`] = this.isCollapsed;
-            window.localStorage.setItem("monitorCollapsed", JSON.stringify(storageObject));
         },
         /**
          * Get URL of monitor.
@@ -385,6 +318,8 @@ export default {
 
 .table-select-input {
     flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
     margin: 0;
     cursor: pointer;
 }

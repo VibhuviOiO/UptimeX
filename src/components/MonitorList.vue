@@ -106,18 +106,17 @@
             </div>
         </div>
         <div v-if="hideHeader && !showTable" class="mobile-selection-bar">
-            <button
-                type="button"
-                class="monitor-select-toggle"
-                :class="{ active: selectMode }"
-                :aria-pressed="selectMode"
-                :title="selectMode ? $t('Cancel') : $t('Select')"
-                data-testid="monitor-select-toggle"
-                @click="toggleSelectionMode"
-            >
-                <font-awesome-icon icon="check" />
-                <span>{{ selectMode ? $t("Cancel") : $t("Select") }}</span>
-            </button>
+            <label class="monitor-select-field">
+                <input
+                    class="form-check-input monitor-select-checkbox"
+                    type="checkbox"
+                    :checked="selectMode"
+                    :aria-label="$t('Select')"
+                    data-testid="monitor-select-toggle"
+                    @change="toggleSelectionMode"
+                />
+                <span>{{ $t("Select") }}</span>
+            </label>
         </div>
         <div
             v-if="hideHeader && selectMode && selectedMonitorCount > 0"
@@ -177,17 +176,15 @@
         </div>
         <div v-if="showTable" class="monitor-table-header" data-testid="monitor-table-header">
             <div class="monitor-table-name">
-                <button
-                    type="button"
-                    class="monitor-select-toggle"
-                    :class="{ active: selectMode }"
-                    :aria-pressed="selectMode"
+                <input
+                    class="form-check-input monitor-select-checkbox"
+                    type="checkbox"
+                    :checked="selectMode"
+                    :aria-label="$t('Select')"
                     :title="selectMode ? $t('Cancel') : $t('Select')"
                     data-testid="monitor-select-toggle"
-                    @click="toggleSelectionMode"
-                >
-                    <font-awesome-icon icon="check" />
-                </button>
+                    @change="toggleSelectionMode"
+                />
                 <span>{{ $t("Name") }}</span>
             </div>
             <span>{{ $t("Status") }}</span>
@@ -214,11 +211,14 @@
             <div :style="{ height: renderedRows.top + 'px' }"></div>
             <template v-if="showTable">
                 <MonitorTableItem
-                    v-for="item in renderedRows.items"
-                    :key="`${item.id}-${collapseKey}`"
-                    :ref="(el) => setRowRef(el, item.id)"
-                    :monitor="item"
-                    :children-by-parent="childrenByParent"
+                    v-for="row in renderedRows.items"
+                    :key="row.monitor.id"
+                    :ref="(el) => setRowRef(el, row.monitor.id)"
+                    :monitor="row.monitor"
+                    :depth="row.depth"
+                    :has-children="row.hasChildren"
+                    :is-collapsed="row.isCollapsed"
+                    :toggle-collapse="toggleTableGroup"
                     :isSelectMode="selectMode"
                     :isSelected="isSelected"
                     :select="select"
@@ -226,8 +226,6 @@
                     :isGroupSelected="isGroupFullySelected"
                     :isGroupIndeterminate="isGroupPartiallySelected"
                     :toggleGroupSelection="toggleGroupSelection"
-                    :filter-func="filterFunc"
-                    :sort-func="sortFunc"
                     :use-drawer="useDrawer"
                     @monitor-select="$emit('monitor-select', $event)"
                 />
@@ -364,7 +362,7 @@ export default {
          * @returns {{heights: number[], offsets: number[], total: number}} Layout data
          */
         rowMetrics() {
-            const ids = this.sortedMonitorList.map((monitor) => monitor.id);
+            const ids = this.rowList.map((item) => (this.showTable ? item.monitor.id : item.id));
             return computeRowMetrics(ids, this.rowHeights);
         },
 
@@ -374,7 +372,7 @@ export default {
          * @returns {{items: Array, top: number, bottom: number}} Visible slice and spacers
          */
         renderedRows() {
-            const list = this.sortedMonitorList;
+            const list = this.rowList;
             const { heights, offsets, total } = this.rowMetrics;
             const window = computeListWindow(offsets, heights, total, this.scrollTop, this.viewportHeight);
 
@@ -405,6 +403,43 @@ export default {
         },
         showTable() {
             return this.tableView && !this.$root.isMobile;
+        },
+        /**
+         * The flat, windowed table rows matching the current filters and
+         * collapse state. The card view keeps its recursive row tree.
+         * @returns {Array} Flat rows or monitors
+         */
+        rowList() {
+            return this.showTable ? this.tableRows : this.sortedMonitorList;
+        },
+        /**
+         * Flatten visible groups and services for the table.
+         * @returns {Array<object>} Table row descriptors
+         */
+        tableRows() {
+            this.collapseKey;
+            const rows = [];
+            const visit = (monitor, depth) => {
+                const isGroup = monitor.type === "group";
+                const children = isGroup
+                    ? (this.childrenByParent.get(monitor.id) ?? [])
+                          .filter(this.filterFunc)
+                          .sort(this.sortFunc)
+                    : [];
+                const collapsed = isGroup && this.isTableGroupCollapsed(monitor.id);
+                rows.push({
+                    monitor,
+                    depth,
+                    isGroup,
+                    hasChildren: children.length > 0,
+                    isCollapsed: collapsed,
+                });
+                if (isGroup && !collapsed) {
+                    children.forEach((child) => visit(child, depth + 1));
+                }
+            };
+            this.sortedMonitorList.forEach((monitor) => visit(monitor, 0));
+            return rows;
         },
 
         /**
@@ -664,6 +699,43 @@ export default {
          */
         updateFilter(newFilter) {
             this.filterState = newFilter;
+        },
+        /**
+         * Read a group's collapse state from the shared localStorage map.
+         * @param {number} groupID Group id
+         * @returns {boolean} True when the group is collapsed
+         */
+        isTableGroupCollapsed(groupID) {
+            const storage = window.localStorage.getItem("monitorCollapsed");
+            if (storage === null) {
+                return true;
+            }
+            try {
+                const storageObject = JSON.parse(storage);
+                return storageObject[`monitor_${groupID}`] !== false;
+            } catch {
+                return true;
+            }
+        },
+        /**
+         * Toggle a group's children in the flat table and persist the state.
+         * @param {number} groupID Group id
+         * @returns {void}
+         */
+        toggleTableGroup(groupID) {
+            let storageObject = {};
+            const storage = window.localStorage.getItem("monitorCollapsed");
+            if (storage !== null) {
+                try {
+                    storageObject = JSON.parse(storage);
+                } catch {
+                    storageObject = {};
+                }
+            }
+            const collapsed = storageObject[`monitor_${groupID}`] !== false;
+            storageObject[`monitor_${groupID}`] = !collapsed;
+            window.localStorage.setItem("monitorCollapsed", JSON.stringify(storageObject));
+            this.collapseKey++;
         },
         /**
          * Toggle collapse state for all group monitors
@@ -1095,46 +1167,34 @@ export default {
     }
 }
 
-.monitor-select-toggle {
-    display: inline-flex;
+.monitor-select-checkbox {
     flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: #64748b;
+    width: 16px;
+    height: 16px;
+    margin: 0;
     cursor: pointer;
-    transition:
-        background 120ms ease,
-        color 120ms ease;
 
-    &:hover {
-        background: rgba(100, 116, 139, 0.12);
-        color: #0f172a;
+    &:not(:checked) {
+        border-color: #94a3b8;
+        border-width: 1.5px;
     }
 
-    &.active {
-        background: rgba(25, 163, 55, 0.14);
-        color: #15803d;
+    .dark &:not(:checked) {
+        border-color: #64748b;
     }
+}
+
+.monitor-select-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--hc-page-text, #0f172a);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
 
     .dark & {
-        color: #94a3b8;
-
-        &:hover {
-            background: rgba(148, 163, 184, 0.14);
-            color: #e6edf3;
-        }
-
-        &.active {
-            background: rgba(25, 163, 55, 0.2);
-            color: #86efac;
-        }
+        color: #e6edf3;
     }
 }
 
@@ -1144,13 +1204,6 @@ export default {
     height: 42px;
     padding: 0 24px;
     border-bottom: 1px solid #dee2e6;
-
-    .monitor-select-toggle {
-        width: auto;
-        padding: 0 8px;
-        font-size: 0.82rem;
-        font-weight: 600;
-    }
 
     .dark & {
         border-bottom-color: $dark-border-color;

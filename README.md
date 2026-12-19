@@ -28,9 +28,9 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 - **Monitor List page** — `/list` is a full-page grouped monitor list sharing the
   same header and search/group/status/tag filter bar as the honeycomb, with the
   table view as its only content on desktop (cards on mobile). Rows show status,
-  24h uptime, average ping and compact heartbeat strips, and open the same stats
+  24h uptime, average ping and the full heartbeat bar, and open the same stats
   drawer as the honeycomb, while modified clicks still follow the detail-page
-  link. The **check icon button** left of the Name column enables bulk
+  link. The **checkbox** left of the Name column enables bulk
   pause/resume/delete with group-to-service selection cascading.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally
