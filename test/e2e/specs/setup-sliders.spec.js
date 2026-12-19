@@ -11,7 +11,8 @@ test.describe("Setup and settings sliders", () => {
         await login(page);
         await expect(page).toHaveURL(/\/monitors$/);
         await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
-        await expect(page.locator("header .nav-pills a[href='/monitors']")).toHaveCount(0);
+        await expect(page.getByTestId("nav-home")).toBeVisible();
+        await expect(page.locator("header .nav-pills").getByRole("button", { name: "Events" })).toHaveCount(0);
 
         await page.locator(".monitors-shared-header a.add-button").click();
         await page.waitForURL(/\/add\?from=\/monitors$/);

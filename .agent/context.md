@@ -88,9 +88,11 @@ call them.
   follow the tile link. The Monitors page uses the full viewport width with
   the same side padding as the navbar. Its status filter chips are also the
   service KPI list, so they count the 55 service tiles rather than group
-  containers; they sit beside the multi-select group filter. Events is a
-  navbar item and opens the global events drawer; the list
-  icon sits to the left of the Monitors title. The legacy Dashboard route is
+  containers; they sit beside the multi-select group filter. The navbar has a
+  Home icon and the brand logo both returning to `/monitors`; Events is not a
+  navbar item because the alerts bell's "View all events" opens the global
+  events drawer. Status Pages is also in the profile menu before Maintenance.
+  The list icon sits to the left of the Monitors title. The legacy Dashboard route is
   hidden from navigation and retained for monitor detail routes and existing
   automation; it no longer lays out a monitor-list sidebar. The hidden
   `/dashboard` page renders the legacy monitor list full-width for automation,

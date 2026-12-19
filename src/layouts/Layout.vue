@@ -33,6 +33,17 @@
             </a>
 
             <ul class="nav nav-pills">
+                <li class="nav-item me-2">
+                    <router-link
+                        to="/monitors"
+                        class="nav-link"
+                        :title="$t('Home')"
+                        :aria-label="$t('Home')"
+                        data-testid="nav-home"
+                    >
+                        <font-awesome-icon icon="home" />
+                    </router-link>
+                </li>
                 <li v-if="$root.loggedIn" class="nav-item me-2">
                     <router-link
                         :to="{ path: '/manage-status-page', query: { from: $route.path } }"
@@ -41,12 +52,6 @@
                         <font-awesome-icon icon="stream" />
                         {{ $t("Status Pages") }}
                     </router-link>
-                </li>
-                <li v-if="$root.loggedIn" class="nav-item me-2">
-                    <button type="button" class="nav-link nav-link-button" @click="openEventsDrawer">
-                        <font-awesome-icon icon="stream" />
-                        {{ $t("Events") }}
-                    </button>
                 </li>
                 <li v-if="$root.loggedIn" class="nav-item me-2">
                     <NotificationBell />
@@ -80,9 +85,23 @@
                             <!-- Functions -->
                             <li>
                                 <router-link
+                                    :to="{ path: '/manage-status-page', query: { from: $route.path } }"
+                                    class="dropdown-item"
+                                    :class="{
+                                        active:
+                                            $route.path.includes('manage-status-page') ||
+                                            $route.path.includes('add-status-page'),
+                                    }"
+                                >
+                                    <font-awesome-icon icon="stream" />
+                                    {{ $t("Status Pages") }}
+                                </router-link>
+                            </li>
+                            <li>
+                                <router-link
                                     to="/maintenance"
                                     class="dropdown-item"
-                                    :class="{ active: $route.path.includes('manage-maintenance') }"
+                                    :class="{ active: $route.path.includes('maintenance') }"
                                 >
                                     <font-awesome-icon icon="wrench" />
                                     {{ $t("Maintenance") }}
@@ -130,15 +149,6 @@
                 <span class="fs-4 title ms-2">{{ $root.appName }}</span>
             </router-link>
             <div v-if="$root.loggedIn" class="d-flex align-items-center gap-2">
-                <button
-                    type="button"
-                    class="btn btn-outline-primary icon-button"
-                    :title="$t('Events')"
-                    :aria-label="$t('Events')"
-                    @click="openEventsDrawer"
-                >
-                    <font-awesome-icon icon="stream" />
-                </button>
                 <NotificationBell />
             </div>
         </header>
@@ -301,12 +311,6 @@ export default {
     &.status-page {
         background-color: rgba(255, 255, 255, 0.1);
     }
-}
-
-.nav-link-button {
-    border: 0;
-    background: transparent;
-    cursor: pointer;
 }
 
 .bottom-nav {

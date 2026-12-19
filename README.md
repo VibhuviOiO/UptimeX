@@ -14,7 +14,7 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 
 - **Monitors home** — the default `/monitors` page shows a live hex map of every service on one board, with group
   membership shown by colour, fitted to the screen and filterable by search, multiple
-  groups and status. A navbar Events item opens the full alert-history drawer; clicking
+  groups and status. The alerts bell opens the full alert-history drawer; clicking
   a tile opens a full stats drawer with monitor details, actions, dense range-selectable
   heartbeat history, the target, uptime, recent events and a ping chart covering up to
   the one year of retained stats. See the
