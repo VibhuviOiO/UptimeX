@@ -27,24 +27,24 @@ export interface HoneycombCluster<T extends HoneycombGroupedMonitor = HoneycombG
     monitors: T[];
 }
 
-/** Distinct colors for groups; group order stays stable while filters change. */
+/** Distinct pastel colors for groups; group order stays stable while filters change. */
 export const HONEYCOMB_GROUP_COLORS: readonly HoneycombGroupColor[] = [
-    { color: "#19a337", soft: "rgba(25, 163, 55, 0.14)" },
-    { color: "#2563eb", soft: "rgba(37, 99, 235, 0.12)" },
-    { color: "#7c3aed", soft: "rgba(124, 58, 237, 0.12)" },
-    { color: "#d97706", soft: "rgba(217, 119, 6, 0.12)" },
-    { color: "#db2777", soft: "rgba(219, 39, 119, 0.12)" },
-    { color: "#0891b2", soft: "rgba(8, 145, 178, 0.12)" },
-    { color: "#65a30d", soft: "rgba(101, 163, 13, 0.12)" },
-    { color: "#ea580c", soft: "rgba(234, 88, 12, 0.12)" },
-    { color: "#4f46e5", soft: "rgba(79, 70, 229, 0.12)" },
-    { color: "#0d9488", soft: "rgba(13, 148, 136, 0.12)" },
+    { color: "#A7E3C1", soft: "rgba(167, 227, 193, 0.22)" },
+    { color: "#A9D8F5", soft: "rgba(169, 216, 245, 0.22)" },
+    { color: "#D3C4F3", soft: "rgba(211, 196, 243, 0.22)" },
+    { color: "#F7D1A6", soft: "rgba(247, 209, 166, 0.22)" },
+    { color: "#F7C1D6", soft: "rgba(247, 193, 214, 0.22)" },
+    { color: "#A6E5E0", soft: "rgba(166, 229, 224, 0.22)" },
+    { color: "#D6E7A3", soft: "rgba(214, 231, 163, 0.22)" },
+    { color: "#F5B7A5", soft: "rgba(245, 183, 165, 0.22)" },
+    { color: "#BFC8F4", soft: "rgba(191, 200, 244, 0.22)" },
+    { color: "#F3E2A2", soft: "rgba(243, 226, 162, 0.22)" },
 ];
 
 /** Neutral color for monitors that do not belong to a group. */
 export const HONEYCOMB_UNGROUPED_COLOR: HoneycombGroupColor = {
-    color: "#64748b",
-    soft: "rgba(100, 116, 139, 0.12)",
+    color: "#CBD5E1",
+    soft: "rgba(203, 213, 225, 0.22)",
 };
 
 /**

@@ -292,7 +292,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     padding: 22% 12% 18%;
     clip-path: $hex-shape;
     background:
-        linear-gradient(160deg, rgba(255, 255, 255, 0.93) 0%, rgba(255, 255, 255, 0.8) 100%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.68) 100%),
         var(--hc-group-color, #64748b);
     color: #0f172a;
     text-align: center;
@@ -301,7 +301,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 
     .dark & {
         background:
-            linear-gradient(160deg, rgba(24, 33, 44, 0.9) 0%, rgba(11, 16, 23, 0.8) 100%),
+            linear-gradient(160deg, rgba(24, 33, 44, 0.82) 0%, rgba(11, 16, 23, 0.68) 100%),
             var(--hc-group-color, #64748b);
         color: #e6edf3;
     }
