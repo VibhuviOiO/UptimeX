@@ -54,14 +54,15 @@ call them.
 ## Product state
 
 - Brand and logo are UptimeX (`src/brand.ts`, `public/icon.svg`).
-- The `/honeycomb` route is titled **Monitors** and clusters services by
-  monitor group. Groups are identified by colour rather than card boxes:
-  tiles and group label pills carry the group colour, while a treemap sizes
-  group areas by membership and packs them into the viewport. It keeps
-  search, group/status filters and light/dark themes. Hovering a tile opens a
-  custom tooltip with the group, status, 24h uptime and average ping. Its
-  toggle sits at the right edge of the Add New Monitor row in the Dashboard
-  sidebar; the Monitors header has a list icon back to the Dashboard.
+- The `/honeycomb` route is titled **Monitors** and renders every service on
+  one honeycomb board. Group membership is shown only by the colour of each
+  tile; there are no group headings or group cards. The board chooses its
+  column count and tile size against both the available width and height. It
+  keeps search, group/status filters and light/dark themes. Hovering a tile
+  opens a white tooltip with the group, status, 24h uptime and average ping.
+  Its toggle sits at the right edge of the Add New Monitor row in the
+  Dashboard sidebar; the Monitors header has a list icon back to the
+  Dashboard.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers

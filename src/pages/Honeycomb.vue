@@ -80,24 +80,24 @@
                 {{ $t("No monitors found") }}
             </div>
 
-            <div
-                v-show="$root.monitorListLoaded && clusters.length > 0"
-                class="honeycomb-clusters"
-            >
-                <HoneycombCluster
-                    v-for="cluster in clusters"
-                    :key="cluster.key"
-                    :cluster="cluster"
-                    :rect="clusterRects[cluster.key]"
-                />
+            <div v-else class="honeycomb-board" :style="boardStyle">
+                <div v-for="(row, rowIndex) in rows" :key="rowIndex" class="hex-row">
+                    <HoneycombTile
+                        v-for="tile in row"
+                        :key="tile.monitor.id"
+                        :monitor="tile.monitor"
+                        :group-color="tile.groupColor"
+                        :compact="layout.cellWidth < 150"
+                    />
+                </div>
             </div>
         </div>
     </div>
 </template>
 
 <script>
-import HoneycombCluster from "../components/HoneycombCluster.vue";
-import { computeHoneycombTreemap } from "../honeycomb-layout";
+import HoneycombTile from "../components/HoneycombTile.vue";
+import { computeHoneycombFitLayout, splitIntoHoneycombRows } from "../honeycomb-layout";
 import { buildHoneycombClusters } from "../honeycomb-groups";
 import { getHoneycombStatus } from "../honeycomb-model";
 
@@ -114,7 +114,7 @@ const STATUS_FILTERS = [
 export default {
     name: "Honeycomb",
     components: {
-        HoneycombCluster,
+        HoneycombTile,
     },
     data() {
         return {
@@ -203,8 +203,13 @@ export default {
         clusters() {
             return buildHoneycombClusters(this.visibleMonitors, this.groups, this.$t("Ungrouped"));
         },
-        clusterCount() {
-            return this.clusters.length;
+        tiles() {
+            return this.clusters.flatMap((cluster) =>
+                cluster.monitors.map((monitor) => ({
+                    monitor,
+                    groupColor: cluster.color,
+                }))
+            );
         },
         groupCount() {
             return this.groups.length;
@@ -214,22 +219,25 @@ export default {
                 height: this.stageHeight ? `${this.stageHeight}px` : undefined,
             };
         },
-        clusterRects() {
-            return computeHoneycombTreemap(
-                this.clusters.map((cluster) => ({
-                    key: cluster.key,
-                    weight: cluster.monitors.length,
-                })),
+        layout() {
+            return computeHoneycombFitLayout(
                 this.stageWidth,
                 this.stageHeight ?? 0,
-                14
+                this.tiles.length
             );
+        },
+        rows() {
+            return splitIntoHoneycombRows(this.tiles, this.layout.columns);
+        },
+        boardStyle() {
+            return {
+                "--hex-w": `${this.layout.cellWidth}px`,
+                "--hex-h": `${this.layout.cellHeight}px`,
+                "--hex-gap": `${this.layout.gap}px`,
+            };
         },
     },
     watch: {
-        clusterCount() {
-            this.scheduleMeasure();
-        },
         groupCount() {
             this.scheduleMeasure();
         },
@@ -432,9 +440,23 @@ export default {
     overflow: hidden;
 }
 
-.honeycomb-clusters {
-    position: absolute;
-    inset: 0;
+.honeycomb-board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.hex-row {
+    display: flex;
+    justify-content: center;
+    gap: var(--hex-gap);
+}
+
+.hex-row + .hex-row {
+    margin-top: calc(var(--hex-h) * -0.25 + var(--hex-gap));
 }
 
 .honeycomb-state {

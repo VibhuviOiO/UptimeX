@@ -38,26 +38,6 @@ export interface HoneycombFitLayoutOptions {
     maxCellWidth?: number;
 }
 
-/** A weighted item entered into the cluster treemap. */
-export interface HoneycombTreemapItem {
-    /** Stable cluster key. */
-    key: string;
-    /** Relative area weight. */
-    weight: number;
-}
-
-/** A rectangle inside the cluster stage. */
-export interface HoneycombRect {
-    /** Left edge in CSS pixels. */
-    x: number;
-    /** Top edge in CSS pixels. */
-    y: number;
-    /** Width in CSS pixels. */
-    width: number;
-    /** Height in CSS pixels. */
-    height: number;
-}
-
 const HEX_HEIGHT_RATIO = 2 / Math.sqrt(3);
 
 /**
@@ -181,89 +161,6 @@ export function computeHoneycombFitLayout(
         return computeHoneycombLayout(width, count, { gap, maxCellWidth });
     }
     return best;
-}
-
-/**
- * Pack weighted clusters into rectangles that fill the stage.
- *
- * The split always runs along the longer side so larger groups get wide
- * cards without leaving a strip of unused space. Returned rectangles are
- * inset by half the gap on every side, which creates a full gap between
- * neighbouring cards and a half-gap margin at the stage edge.
- * @param items Clusters with relative weights
- * @param width Stage width in CSS pixels
- * @param height Stage height in CSS pixels
- * @param gap Gap between cards in CSS pixels
- * @returns Rectangle keyed by cluster key
- */
-export function computeHoneycombTreemap(
-    items: HoneycombTreemapItem[],
-    width: number,
-    height: number,
-    gap = 0
-): Record<string, HoneycombRect> {
-    const sorted = items
-        .filter((item) => Number.isFinite(item.weight) && item.weight > 0)
-        .sort((a, b) => b.weight - a.weight);
-    const totalWeight = sorted.reduce((total, item) => total + item.weight, 0);
-    const rects: Record<string, HoneycombRect> = {};
-    if (
-        sorted.length === 0 ||
-        totalWeight <= 0 ||
-        !Number.isFinite(width) ||
-        !Number.isFinite(height) ||
-        width <= 0 ||
-        height <= 0
-    ) {
-        return rects;
-    }
-
-    const place = (group: HoneycombTreemapItem[], x: number, y: number, w: number, h: number) => {
-        if (group.length === 1) {
-            rects[group[0].key] = { x, y, width: w, height: h };
-            return;
-        }
-
-        const groupWeight = group.reduce((total, item) => total + item.weight, 0);
-        let prefixWeight = 0;
-        let splitIndex = 1;
-        let bestDifference = Number.POSITIVE_INFINITY;
-        for (let index = 1; index < group.length; index++) {
-            prefixWeight += group[index - 1].weight;
-            const difference = Math.abs(prefixWeight - groupWeight / 2);
-            if (difference < bestDifference) {
-                bestDifference = difference;
-                splitIndex = index;
-            }
-        }
-
-        const first = group.slice(0, splitIndex);
-        const second = group.slice(splitIndex);
-        const firstWeight = first.reduce((total, item) => total + item.weight, 0);
-        if (w >= h) {
-            const firstWidth = w * (firstWeight / groupWeight);
-            place(first, x, y, firstWidth, h);
-            place(second, x + firstWidth, y, w - firstWidth, h);
-        } else {
-            const firstHeight = h * (firstWeight / groupWeight);
-            place(first, x, y, w, firstHeight);
-            place(second, x, y + firstHeight, w, h - firstHeight);
-        }
-    };
-
-    place(sorted, 0, 0, width, height);
-
-    const inset = Math.max(0, gap) / 2;
-    if (inset > 0) {
-        for (const rect of Object.values(rects)) {
-            rect.x += inset;
-            rect.y += inset;
-            rect.width = Math.max(0, rect.width - inset * 2);
-            rect.height = Math.max(0, rect.height - inset * 2);
-        }
-    }
-
-    return rects;
 }
 
 /**

@@ -3,7 +3,6 @@ import assert from "node:assert";
 import {
     computeHoneycombFitLayout,
     computeHoneycombLayout,
-    computeHoneycombTreemap,
     getHoneycombRowCount,
     splitIntoHoneycombRows,
 } from "../../src/honeycomb-layout";
@@ -130,82 +129,5 @@ describe("computeHoneycombFitLayout()", () => {
 
         assert.ok(layout.columns >= 1);
         assert.ok(layout.cellWidth > 0);
-    });
-});
-
-describe("computeHoneycombTreemap()", () => {
-    test("fills the stage with non-overlapping rectangles", () => {
-        const width = 1000;
-        const height = 600;
-        const rects = computeHoneycombTreemap(
-            [
-                { key: "a", weight: 5 },
-                { key: "b", weight: 4 },
-                { key: "c", weight: 2 },
-                { key: "d", weight: 1 },
-            ],
-            width,
-            height
-        );
-        const list = Object.values(rects);
-
-        assert.strictEqual(list.length, 4);
-        const area = list.reduce((total, rect) => total + rect.width * rect.height, 0);
-        assert.ok(Math.abs(area - width * height) < 0.001);
-        for (const rect of list) {
-            assert.ok(rect.x >= -0.001 && rect.x + rect.width <= width + 0.001);
-            assert.ok(rect.y >= -0.001 && rect.y + rect.height <= height + 0.001);
-        }
-        for (let first = 0; first < list.length; first++) {
-            for (let second = first + 1; second < list.length; second++) {
-                const overlapWidth =
-                    Math.min(list[first].x + list[first].width, list[second].x + list[second].width) -
-                    Math.max(list[first].x, list[second].x);
-                const overlapHeight =
-                    Math.min(list[first].y + list[first].height, list[second].y + list[second].height) -
-                    Math.max(list[first].y, list[second].y);
-                assert.ok(overlapWidth <= 0.001 || overlapHeight <= 0.001);
-            }
-        }
-    });
-
-    test("gives heavier groups proportionally larger areas", () => {
-        const rects = computeHoneycombTreemap(
-            [
-                { key: "large", weight: 3 },
-                { key: "small", weight: 1 },
-            ],
-            800,
-            400
-        );
-        const largeArea = rects.large.width * rects.large.height;
-        const smallArea = rects.small.width * rects.small.height;
-
-        assert.ok(Math.abs(largeArea / smallArea - 3) < 0.001);
-    });
-
-    test("insets cards by the half-gap", () => {
-        const rects = computeHoneycombTreemap(
-            [
-                { key: "left", weight: 1 },
-                { key: "right", weight: 1 },
-            ],
-            400,
-            200,
-            14
-        );
-
-        assert.strictEqual(rects.left.x, 7);
-        assert.strictEqual(rects.left.y, 7);
-        assert.strictEqual(rects.left.width, 200 - 14);
-        assert.strictEqual(rects.right.x, 207);
-        assert.strictEqual(rects.right.width, 200 - 14);
-    });
-
-    test("returns no rectangles before the stage is measured", () => {
-        assert.deepStrictEqual(
-            computeHoneycombTreemap([{ key: "a", weight: 1 }], 0, 400),
-            {}
-        );
     });
 });

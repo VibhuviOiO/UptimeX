@@ -3,6 +3,7 @@
         :to="monitorURL"
         class="hex-link"
         :class="{ 'is-compact': compact }"
+        :style="{ '--hc-group-color': groupColor }"
         :aria-label="ariaLabel"
         data-testid="honeycomb-tile"
         @focus="showTooltip"
@@ -42,7 +43,6 @@
             role="tooltip"
         >
             <div class="hex-tooltip-heading">
-                <span class="hex-tooltip-dot" aria-hidden="true"></span>
                 <span class="hex-tooltip-name">{{ monitor.name }}</span>
             </div>
             <div v-if="groupName" class="hex-tooltip-group">{{ groupName }}</div>
@@ -106,6 +106,11 @@ export default {
         compact: {
             type: Boolean,
             default: false,
+        },
+        /** Group colour used for the tile frame and surface. */
+        groupColor: {
+            type: String,
+            default: "#64748b",
         },
     },
     data() {
@@ -195,14 +200,10 @@ export default {
             const maxLeft = Math.max(minLeft, window.innerWidth - halfWidth - 12);
             const left = Math.min(Math.max(pointerX, minLeft), maxLeft);
             const below = pointerY < window.innerHeight * 0.45;
-            const groupColor =
-                getComputedStyle(target).getPropertyValue("--hc-group-color").trim() || "#19a337";
-
             this.tooltipStyle = {
                 left: `${left}px`,
                 top: `${pointerY}px`,
                 width: `${width}px`,
-                "--hc-tooltip-color": groupColor,
                 transform: below
                     ? "translate(-50%, 14px)"
                     : "translate(-50%, calc(-100% - 14px))",
@@ -229,7 +230,7 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     width: 280px;
     padding: 12px 14px;
     border: 1px solid rgba(15, 23, 42, 0.1);
-    border-top: 3px solid var(--hc-tooltip-color, #19a337);
+    border-top: 1px solid rgba(15, 23, 42, 0.1);
     border-radius: 14px;
     background: #ffffff;
     box-shadow: 0 18px 44px rgba(15, 23, 42, 0.2);
@@ -264,14 +265,6 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
         align-items: center;
         gap: 8px;
         min-width: 0;
-    }
-
-    .hex-tooltip-dot {
-        flex: 0 0 auto;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--hc-tooltip-color, #19a337);
     }
 
     .hex-tooltip-name {
