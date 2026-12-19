@@ -4,7 +4,7 @@
         <FormSlider
             :open="true"
             :title="title"
-            width="min(1120px, 100vw)"
+            :width="sliderWidth"
             @close="close"
         >
             <router-view />
@@ -40,6 +40,11 @@ export default {
             return this.$route.path.startsWith("/add-status-page")
                 ? this.$t("Add New Status Page")
                 : this.$t("Status Pages");
+        },
+        sliderWidth() {
+            return this.$route.path.startsWith("/manage-status-page/edit/")
+                ? "min(1500px, 100vw)"
+                : "min(1120px, 100vw)";
         },
     },
     created() {

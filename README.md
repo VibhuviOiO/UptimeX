@@ -37,7 +37,8 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
 - **Setup sliders** — Create Monitor and Schedule Maintenance open their
   existing forms in right-side sliders over the current page. The maintenance
   list, Settings and all its subpages, and Status Pages management/Add/Edit
-  status page open in the same slider over Monitors or the List. Create Group,
+  status page open in the same slider over Monitors or the List; the status page
+  editor keeps its own edit sidebar and preview. Create Group,
   Set Up Notification, Set Up Proxy, Set Up Docker Host and Add Remote Browser
   open the same way from their existing triggers, with their logic unchanged.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.

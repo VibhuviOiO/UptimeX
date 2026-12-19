@@ -139,8 +139,9 @@ call them.
   Settings layout and subpages in a slider, preserving the Monitors or List
   page behind it. Status Pages management, Add Status Page and Edit Status Page
   open in the same slider over the current Monitors or List page; the status
-  page editor is embedded in the slider. Existing edit/clone monitor routes
-  remain full pages. Create Group, Set Up Notification, Set Up Proxy, Set Up
+  page editor is embedded in the slider with its own edit sidebar and preview.
+  Existing edit/clone monitor routes remain full pages. Create Group, Set Up
+  Notification, Set Up Proxy, Set Up
   Docker Host and Add Remote Browser use right-side Bootstrap modal sliders
   (`modal-slider`) from their existing triggers, including nested over the
   create-monitor and settings sliders. Their submit/IPC logic is unchanged.

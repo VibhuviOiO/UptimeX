@@ -1585,28 +1585,43 @@ h1 {
 }
 
 .status-page-embedded {
+    display: flex;
+    align-items: flex-start;
     max-width: none;
+
+    h1 {
+        display: block;
+    }
 
     .main.edit {
         margin-left: 0;
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     .sidebar {
-        position: static;
-        width: auto;
-        height: auto;
-        border-right: 0;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        flex: 0 0 300px;
+        width: 300px;
+        height: calc(100vh - 110px);
+        overflow: hidden;
 
         .sidebar-body {
             height: auto;
-            overflow: visible;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
         }
 
         .sidebar-footer {
             position: static;
-            width: auto;
-            height: auto;
-            border-right: 0;
+            flex: 0 0 auto;
+            width: 300px;
+            height: 70px;
         }
     }
 }
