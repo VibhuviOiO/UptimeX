@@ -81,10 +81,6 @@ const routes = [
                         ],
                     },
                     {
-                        path: "/list",
-                        component: List,
-                    },
-                    {
                         path: "/settings",
                         component: Settings,
                         children: [
@@ -163,6 +159,10 @@ const routes = [
                         component: EditMaintenance,
                     },
                 ],
+            },
+            {
+                path: "/list",
+                component: List,
             },
             {
                 path: "/honeycomb",

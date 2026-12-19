@@ -132,6 +132,8 @@
                 :deselect="deselect"
                 :filter-func="filterFunc"
                 :sort-func="sortFunc"
+                :use-drawer="useDrawer"
+                @monitor-select="$emit('monitor-select', $event)"
             />
             <div :style="{ height: renderedRows.bottom + 'px' }"></div>
         </div>
@@ -164,7 +166,18 @@ export default {
         scrollbar: {
             type: Boolean,
         },
+        /** Open a monitor in the page-owned stats drawer instead of navigating */
+        useDrawer: {
+            type: Boolean,
+            default: false,
+        },
+        /** Extra vertical space taken by a page header above this list */
+        heightOffset: {
+            type: Number,
+            default: 0,
+        },
     },
+    emits: ["monitor-select"],
     data() {
         return {
             searchText: "",
@@ -237,13 +250,14 @@ export default {
          * @returns {object} Style for monitor list
          */
         boxStyle() {
+            const offset = this.heightOffset;
             if (window.innerWidth > 550) {
                 return {
-                    height: `calc(100vh - 160px + ${this.windowTop}px)`,
+                    height: `calc(100vh - 160px + ${this.windowTop}px - ${offset}px)`,
                 };
             } else {
                 return {
-                    height: "calc(100vh - 160px)",
+                    height: `calc(100vh - 160px - ${offset}px)`,
                 };
             }
         },

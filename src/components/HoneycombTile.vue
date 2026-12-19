@@ -203,7 +203,13 @@ $hex-shape: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
         font-size: 11px;
     }
 
-    .hex-beats,
+    .hex-beats {
+        display: flex;
+        height: 8px;
+        flex-basis: 8px;
+        gap: 1px;
+    }
+
     .hex-ping {
         display: none;
     }

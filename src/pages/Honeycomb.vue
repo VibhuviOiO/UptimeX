@@ -3,10 +3,10 @@
         <div class="honeycomb-header">
             <div class="honeycomb-heading">
                 <router-link
-                    to="/dashboard"
+                    to="/list"
                     class="btn btn-outline-primary icon-button"
-                    :title="$t('Dashboard')"
-                    :aria-label="$t('Dashboard')"
+                    :title="$t('MonitorList')"
+                    :aria-label="$t('MonitorList')"
                     data-testid="honeycomb-back-button"
                 >
                     <font-awesome-icon icon="list" />

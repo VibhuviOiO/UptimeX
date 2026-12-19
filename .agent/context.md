@@ -80,7 +80,8 @@ call them.
   the child-monitor option, and destructive actions use the normal confirms.
   Admin maintenance stays in the Maintenance page. Paused tiles are greyed;
   status icons are larger; under-maintenance detection uses the monitor's
-  maintenance flag as well as heartbeat status.
+  maintenance flag as well as heartbeat status. Compact tiles still show the
+  heartbeat strips; only the ping text is hidden in compact mode.
   It does not navigate to the dashboard details page; modified clicks still
   follow the tile link. The Monitors page uses the full viewport width with
   the same side padding as the navbar. Its status filter chips are also the
@@ -99,6 +100,13 @@ call them.
   The
   drawer's ping chart now offers 30d, 90d and All (the server's one-year
   retained history) and defaults to All when no period is saved.
+- A full-page **Monitor List** is available at `/list`. It has the existing
+  group collapse chevrons and group-aware filtering, but rows open the same
+  stats drawer as the honeycomb (modified clicks still open the detail page).
+  Clicking a group row opens its drawer; the chevron is the collapse control.
+  Selection mode remains available for the planned deletion workflow. The
+  list icon on Monitors opens this page. The legacy Dashboard route is kept
+  for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
   and Redis target containers, and `npm run seed-demo` creates the sample
   groups and monitors after an admin account exists. The sample set covers

@@ -1667,5 +1667,6 @@
     "Row": "Row",
     "ChooseCsvOrYaml": "Choose a CSV or YAML file.",
     "ImportFileTooLarge": "The import file is larger than 5 MB.",
-    "ImportFailed": "Import failed"
+    "ImportFailed": "Import failed",
+    "MonitorList": "Monitor List"
 }

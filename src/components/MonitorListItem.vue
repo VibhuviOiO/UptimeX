@@ -22,7 +22,14 @@
                 />
             </div>
 
-            <router-link :to="monitorURL(monitor.id)" class="item" :class="{ disabled: !monitor.active }">
+            <component
+                :is="useDrawer ? 'a' : 'router-link'"
+                :to="useDrawer ? undefined : monitorURL(monitor.id)"
+                :href="useDrawer ? monitorURL(monitor.id) : undefined"
+                class="item"
+                :class="{ disabled: !monitor.active }"
+                @click="handleRowClick"
+            >
                 <div class="row">
                     <div class="small-padding d-flex gap-2 align-items-center" :class="monitorStyle">
                         <div class="me-1">
@@ -33,7 +40,7 @@
                                 v-if="hasChildren"
                                 class="collapse-padding"
                                 data-testid="monitor-collapse"
-                                @click.prevent="changeCollapsed"
+                                @click.prevent.stop="changeCollapsed"
                             >
                                 <font-awesome-icon
                                     icon="chevron-down"
@@ -65,7 +72,7 @@
                         <HeartbeatBar ref="heartbeatBar" size="small" :monitor-id="monitor.id" />
                     </div>
                 </div>
-            </router-link>
+            </component>
         </div>
 
         <transition name="slide-fade-up">
@@ -82,6 +89,8 @@
                     :depth="depth + 1"
                     :filter-func="filterFunc"
                     :sort-func="sortFunc"
+                    :use-drawer="useDrawer"
+                    @monitor-select="$emit('monitor-select', $event)"
                 />
             </div>
         </transition>
@@ -147,7 +156,13 @@ export default {
             type: Function,
             default: () => {},
         },
+        /** Open this monitor in the page-owned drawer instead of the details page */
+        useDrawer: {
+            type: Boolean,
+            default: false,
+        },
     },
+    emits: ["monitor-select"],
     data() {
         return {
             isCollapsed: true,
@@ -210,6 +225,33 @@ export default {
         this.isCollapsed = storageObject[`monitor_${this.monitor.id}`];
     },
     methods: {
+        /**
+         * Open the monitor in the page-owned drawer, or toggle selection while selecting.
+         * Modified clicks keep normal link navigation.
+         * @param {MouseEvent} event Row click event
+         * @returns {void}
+         */
+        handleRowClick(event) {
+            if (!this.useDrawer) {
+                return;
+            }
+            if (
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+            if (this.isSelectMode) {
+                event.preventDefault();
+                this.toggleSelection();
+                return;
+            }
+            event.preventDefault();
+            this.$emit("monitor-select", this.monitor);
+        },
         /**
          * Changes the collapsed value of the current monitor and saves
          * it to local storage
@@ -379,6 +421,35 @@ export default {
 
 .animated {
     transition: all 0.2s $easing-in;
+}
+
+.collapse-padding {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #64748b;
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        color 120ms ease;
+
+    &:hover {
+        background: rgba(100, 116, 139, 0.12);
+        color: #0f172a;
+    }
+
+    .dark & {
+        color: #94a3b8;
+
+        &:hover {
+            background: rgba(148, 163, 184, 0.14);
+            color: #e6edf3;
+        }
+    }
 }
 
 .select-input-wrapper {
