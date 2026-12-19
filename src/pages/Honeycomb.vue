@@ -356,9 +356,9 @@ export default {
     --hc-page-muted: #64748b;
     --hc-page-chip: rgba(15, 23, 42, 0.045);
 
-    max-width: 1520px;
-    margin: 0 auto;
-    padding: 0 20px 40px;
+    max-width: none;
+    margin: 0;
+    padding: 0 25px 40px 24px;
     color: var(--hc-page-text);
 
     .dark & {

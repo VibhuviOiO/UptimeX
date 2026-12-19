@@ -15,6 +15,17 @@
                         <div class="stats-drawer-heading">
                             <div v-if="groupName" class="stats-drawer-group">{{ groupName }}</div>
                             <h2 class="stats-drawer-title">{{ monitor.name }}</h2>
+                            <div v-if="targetText" class="stats-drawer-target">
+                                <a
+                                    v-if="targetHref"
+                                    :href="targetHref"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {{ targetText }}
+                                </a>
+                                <span v-else>{{ targetText }}</span>
+                            </div>
                             <div class="stats-drawer-meta">
                                 <span class="stats-drawer-status" :class="'is-' + status">
                                     {{ statusLabel }}
@@ -75,6 +86,30 @@
                         <section class="stats-drawer-chart">
                             <PingChart :monitor-id="monitor.id" />
                         </section>
+
+                        <section class="stats-drawer-events">
+                            <h3 class="stats-drawer-section-title">{{ $t("Events") }}</h3>
+                            <div v-if="eventsLoading" class="stats-drawer-event-empty">
+                                <font-awesome-icon icon="spinner" spin />
+                                {{ $t("Loading...") }}
+                            </div>
+                            <p v-else-if="recentEvents.length === 0" class="stats-drawer-event-empty">
+                                {{ $t("No important events") }}
+                            </p>
+                            <div v-else class="stats-drawer-event-list">
+                                <div
+                                    v-for="(beat, index) in recentEvents"
+                                    :key="beat.id ?? index"
+                                    class="stats-drawer-event"
+                                >
+                                    <Status :status="beat.status" />
+                                    <div class="stats-drawer-event-body">
+                                        <div class="stats-drawer-event-message">{{ beat.msg || "—" }}</div>
+                                        <Datetime :value="beat.time" />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
                     </div>
                 </aside>
             </div>
@@ -85,6 +120,8 @@
 <script>
 import { defineAsyncComponent } from "vue";
 import HeartbeatBar from "./HeartbeatBar.vue";
+import Status from "./Status.vue";
+import Datetime from "./Datetime.vue";
 import {
     formatPing,
     formatUptimePercent,
@@ -107,6 +144,8 @@ export default {
     components: {
         HeartbeatBar,
         PingChart,
+        Status,
+        Datetime,
     },
     props: {
         /** Monitor whose stats should be shown. */
@@ -116,6 +155,13 @@ export default {
         },
     },
     emits: ["close"],
+    data() {
+        return {
+            fullMonitor: null,
+            recentEvents: [],
+            eventsLoading: false,
+        };
+    },
     computed: {
         lastBeat() {
             return this.monitor ? this.$root.lastHeartbeatList[this.monitor.id] : undefined;
@@ -163,27 +209,108 @@ export default {
         domainInfo() {
             return this.monitor ? this.$root.domainInfoList[this.monitor.id] ?? null : null;
         },
+        targetText() {
+            const monitor = this.fullMonitor;
+            if (!monitor) {
+                return "";
+            }
+            if (
+                monitor.url &&
+                ["http", "keyword", "json-query", "real-browser", "websocket-upgrade"].includes(monitor.type)
+            ) {
+                return this.filterPassword(monitor.url);
+            }
+            if (monitor.type === "port") {
+                return `TCP ${monitor.hostname}:${monitor.port}`;
+            }
+            if (monitor.type === "ping") {
+                return `Ping ${monitor.hostname}`;
+            }
+            if (monitor.type === "dns") {
+                return `[${monitor.dns_resolve_type}] ${monitor.hostname}`;
+            }
+            if (monitor.type === "globalping") {
+                return monitor.url || monitor.hostname || "";
+            }
+            return monitor.hostname || monitor.url || monitor.type;
+        },
+        targetHref() {
+            const monitor = this.fullMonitor;
+            if (
+                monitor?.url &&
+                ["http", "keyword", "json-query", "real-browser", "websocket-upgrade"].includes(
+                    monitor.type
+                )
+            ) {
+                return monitor.url;
+            }
+            return "";
+        },
     },
     watch: {
         monitor: {
             immediate: true,
             handler(monitor) {
+                this.fullMonitor = null;
+                this.recentEvents = [];
+                this.eventsLoading = false;
                 if (monitor) {
                     this.$nextTick(() => this.$refs.closeButton?.focus());
+                    this.loadMonitor(monitor.id);
                 }
             },
         },
     },
     mounted() {
         window.addEventListener("keydown", this.handleKeydown);
+        this.$root.emitter.on("newImportantHeartbeat", this.onNewImportantHeartbeat);
     },
     beforeUnmount() {
         window.removeEventListener("keydown", this.handleKeydown);
+        this.$root.emitter.off("newImportantHeartbeat", this.onNewImportantHeartbeat);
     },
     methods: {
         handleKeydown(event) {
             if (event.key === "Escape" && this.monitor) {
                 this.$emit("close");
+            }
+        },
+        loadMonitor(id) {
+            const socket = this.$root.getSocket();
+            if (!socket) {
+                return;
+            }
+            this.eventsLoading = true;
+            socket.emit("getMonitor", id, (res) => {
+                if (res.ok && this.monitor?.id === id) {
+                    this.fullMonitor = res.monitor;
+                }
+            });
+            socket.emit("monitorImportantHeartbeatListPaged", id, 0, 6, (res) => {
+                if (this.monitor?.id === id) {
+                    this.eventsLoading = false;
+                    this.recentEvents = res.ok ? res.data : [];
+                }
+            });
+        },
+        onNewImportantHeartbeat(beat) {
+            if (!this.monitor || beat.monitorID !== this.monitor.id) {
+                return;
+            }
+            this.recentEvents = [
+                beat,
+                ...this.recentEvents.filter((event) => event.id !== beat.id),
+            ].slice(0, 6);
+        },
+        filterPassword(urlString) {
+            try {
+                const parsedUrl = new URL(urlString);
+                if (parsedUrl.password !== "") {
+                    parsedUrl.password = "******";
+                }
+                return parsedUrl.toString();
+            } catch {
+                return urlString.replaceAll(/Password=(.+);/gi, "Password=******;");
             }
         },
     },
@@ -263,6 +390,17 @@ export default {
     line-height: 1.25;
 }
 
+.stats-drawer-target {
+    margin-top: 6px;
+    color: var(--sd-muted);
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+
+    a {
+        color: inherit;
+    }
+}
+
 .stats-drawer-meta {
     display: flex;
     flex-wrap: wrap;
@@ -272,6 +410,12 @@ export default {
 }
 
 .stats-drawer-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border: 1px solid var(--sd-border);
+    border-radius: 999px;
+    background: var(--sd-panel);
     font-size: 0.78rem;
     font-weight: 700;
     text-transform: capitalize;
@@ -354,7 +498,8 @@ export default {
 }
 
 .stats-drawer-heartbeat,
-.stats-drawer-chart {
+.stats-drawer-chart,
+.stats-drawer-events {
     padding: 14px;
     border: 1px solid var(--sd-border);
     border-radius: 14px;
@@ -394,6 +539,45 @@ export default {
         font-size: 0.95rem;
         font-variant-numeric: tabular-nums;
     }
+}
+
+.stats-drawer-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stats-drawer-event {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.stats-drawer-event + .stats-drawer-event {
+    padding-top: 10px;
+    border-top: 1px solid var(--sd-border);
+}
+
+.stats-drawer-event-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.stats-drawer-event-message {
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+}
+
+.stats-drawer-event-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--sd-muted);
+    font-size: 0.8rem;
 }
 
 .stats-drawer-enter-active,
