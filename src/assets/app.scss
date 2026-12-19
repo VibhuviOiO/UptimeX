@@ -111,7 +111,7 @@ optgroup {
     right: 0;
     bottom: 0;
     left: auto;
-    width: min(760px, 100vw);
+    width: min(760px, 94vw);
     max-width: none;
     height: 100%;
     margin: 0;
@@ -124,7 +124,7 @@ optgroup {
 }
 
 .modal.modal-slider.modal-slider-sm .modal-dialog {
-    width: min(480px, 100vw);
+    width: min(480px, 94vw);
 }
 
 .modal.modal-slider .modal-content {
@@ -150,6 +150,13 @@ optgroup {
 .modal.modal-slider .modal-body {
     flex: 1 1 auto;
     overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .modal.fade.modal-slider .modal-dialog,
+    .modal.modal-slider.modal-slider-sm .modal-dialog {
+        width: 100vw;
+    }
 }
 
 body.form-slider-open {

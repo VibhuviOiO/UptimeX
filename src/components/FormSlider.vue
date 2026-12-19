@@ -122,7 +122,7 @@ export default {
     position: relative;
     display: flex;
     flex-direction: column;
-    width: var(--form-slider-width, min(760px, 100vw));
+    width: min(var(--form-slider-width, 760px), 94vw);
     height: 100%;
     background: var(--fs-background);
     border-left: 1px solid var(--fs-border);
@@ -141,13 +141,16 @@ export default {
 }
 
 .form-slider-title {
+    min-width: 0;
     margin: 0;
     font-size: 1.35rem;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .form-slider-close {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     width: 34px;
@@ -178,7 +181,26 @@ export default {
     flex: 1 1 auto;
     min-height: 0;
     padding: 16px 24px 24px;
+    overflow-x: hidden;
     overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .form-slider {
+        width: 100vw;
+    }
+
+    .form-slider-header {
+        padding: 12px 16px;
+    }
+
+    .form-slider-title {
+        font-size: 1.15rem;
+    }
+
+    .form-slider-body {
+        padding: 12px 16px 20px;
+    }
 }
 
 .form-slider-enter-active,

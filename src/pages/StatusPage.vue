@@ -1633,6 +1633,39 @@ h1 {
     }
 }
 
+@media (max-width: 1100px) {
+    .status-page-embedded {
+        flex-direction: column;
+
+        .sidebar {
+            position: static;
+            flex: 0 0 auto;
+            width: 100%;
+            height: auto;
+            overflow: visible;
+            border-right: 0;
+            border-bottom: 1px solid #ededed;
+
+            .sidebar-body {
+                height: auto;
+                overflow: visible;
+            }
+
+            .sidebar-footer {
+                position: sticky;
+                bottom: 0;
+                z-index: 5;
+                width: 100%;
+            }
+        }
+
+        .main.edit {
+            flex: 0 0 auto;
+            width: 100%;
+        }
+    }
+}
+
 .sidebar {
     position: fixed;
     left: 0;
