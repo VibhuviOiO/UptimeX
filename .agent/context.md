@@ -90,8 +90,10 @@ call them.
   navbar item next to Dashboard and opens the global events drawer; the list
   icon sits to the left of the Monitors title. The honeycomb toggle sits to
   the left of Create Monitor in the Dashboard sidebar. The navbar bell sits
-  beside the profile menu and shows an unread badge plus a recent-alerts
-  dropdown that can open the full events drawer, not heartbeat toasts. The
+  beside the profile menu and shows the current down-service count (matching
+  the favicon and Down filter, with paused and group containers excluded)
+  plus a recent-alerts dropdown that can open the full events drawer, not
+  heartbeat toasts. Opening the bell does not clear its badge. The
   Monitors header has a Bulk Import button beside Create Monitor. Its modal
   downloads CSV (Excel-compatible) and YAML templates covering all 34 monitor
   types, selects import options, and runs the import as a server socket job
@@ -104,10 +106,12 @@ call them.
   Monitors header and filter bar as the board: title, list/board switch, search,
   Bulk Import, Create Monitor, groups, tags, and status (All, Up, Down, Pending,
   Maintenance, Unknown, Running, Paused). The page content is only the grouped
-  list. Both views use the same service-only filter helpers, so option sets and
-  counts stay in sync. Groups keep their collapse chevrons; rows open the same
-  stats drawer as the honeycomb (modified clicks still open the detail page).
-  Clicking a group row opens its drawer; the chevron is the collapse control.
+  list, rendered as a compact table on desktop and cards on mobile. Both views
+  use the same service-only filter helpers, so option sets and counts stay in
+  sync. Groups keep their collapse chevrons; rows show status, 24h uptime,
+  average ping and heartbeats and open the same stats drawer as the honeycomb
+  (modified clicks still open the detail page). Clicking a group row opens its
+  drawer; the chevron is the collapse control.
   The list icon on Monitors opens this page. The legacy Dashboard route is kept
   for existing detail links and automation.
 - Local demo data: `npm run test-targets:up` starts the lightweight HTTP/HTTPS
@@ -126,8 +130,8 @@ call them.
   the repository's Actions minutes. Leave new workflows manual unless the
   operator asks for automatic runs.
 - Heartbeat alert toasts are intentionally replaced by the navbar bell,
-  unread count and recent-alerts dropdown; the Events drawer holds the full
-  alert history.
+  persistent down-service count and recent-alerts dropdown; the Events drawer
+  holds the full alert history.
 
 ## Verification
 

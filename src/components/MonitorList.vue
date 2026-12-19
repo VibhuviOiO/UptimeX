@@ -105,6 +105,13 @@
                 </span>
             </div>
         </div>
+        <div v-if="showTable" class="monitor-table-header" data-testid="monitor-table-header">
+            <span>{{ $t("Name") }}</span>
+            <span>{{ $t("Status") }}</span>
+            <span>{{ $t("Uptime") }}</span>
+            <span>{{ $t("Avg. Ping") }}</span>
+            <span>{{ $t("Heartbeats") }}</span>
+        </div>
         <div
             ref="monitorList"
             class="monitor-list px-2"
@@ -122,21 +129,36 @@
             </div>
 
             <div :style="{ height: renderedRows.top + 'px' }"></div>
-            <MonitorListItem
-                v-for="item in renderedRows.items"
-                :key="`${item.id}-${collapseKey}`"
-                :ref="(el) => setRowRef(el, item.id)"
-                :monitor="item"
-                :children-by-parent="childrenByParent"
-                :isSelectMode="selectMode"
-                :isSelected="isSelected"
-                :select="select"
-                :deselect="deselect"
-                :filter-func="filterFunc"
-                :sort-func="sortFunc"
-                :use-drawer="useDrawer"
-                @monitor-select="$emit('monitor-select', $event)"
-            />
+            <template v-if="showTable">
+                <MonitorTableItem
+                    v-for="item in renderedRows.items"
+                    :key="`${item.id}-${collapseKey}`"
+                    :ref="(el) => setRowRef(el, item.id)"
+                    :monitor="item"
+                    :children-by-parent="childrenByParent"
+                    :filter-func="filterFunc"
+                    :sort-func="sortFunc"
+                    :use-drawer="useDrawer"
+                    @monitor-select="$emit('monitor-select', $event)"
+                />
+            </template>
+            <template v-else>
+                <MonitorListItem
+                    v-for="item in renderedRows.items"
+                    :key="`${item.id}-${collapseKey}`"
+                    :ref="(el) => setRowRef(el, item.id)"
+                    :monitor="item"
+                    :children-by-parent="childrenByParent"
+                    :isSelectMode="selectMode"
+                    :isSelected="isSelected"
+                    :select="select"
+                    :deselect="deselect"
+                    :filter-func="filterFunc"
+                    :sort-func="sortFunc"
+                    :use-drawer="useDrawer"
+                    @monitor-select="$emit('monitor-select', $event)"
+                />
+            </template>
             <div :style="{ height: renderedRows.bottom + 'px' }"></div>
         </div>
     </div>
@@ -153,6 +175,7 @@
 <script>
 import Confirm from "../components/Confirm.vue";
 import MonitorListItem from "../components/MonitorListItem.vue";
+import MonitorTableItem from "../components/MonitorTableItem.vue";
 import MonitorListFilter from "./MonitorListFilter.vue";
 import { getMonitorRelativeURL } from "../util.ts";
 import { computeListWindow, computeRowMetrics } from "../monitor-list-window";
@@ -162,6 +185,7 @@ export default {
     components: {
         Confirm,
         MonitorListItem,
+        MonitorTableItem,
         MonitorListFilter,
     },
     props: {
@@ -193,6 +217,11 @@ export default {
         allowedMonitorIds: {
             type: Object,
             default: null,
+        },
+        /** Render the desktop list as a compact table instead of cards */
+        tableView: {
+            type: Boolean,
+            default: false,
         },
     },
     emits: ["monitor-select"],
@@ -280,6 +309,9 @@ export default {
                 };
             }
         },
+        showTable() {
+            return this.tableView && !this.$root.isMobile;
+        },
 
         /**
          * Returns a sorted list of monitors based on the applied filters and search text.
@@ -307,6 +339,9 @@ export default {
             // Only add extra height when selection row is visible
             if (!this.hideHeader && this.selectMode && this.selectedMonitorCount > 0) {
                 listHeaderHeight += 42;
+            }
+            if (this.showTable) {
+                listHeaderHeight += 34;
             }
 
             return {
@@ -850,9 +885,36 @@ export default {
 @import "../assets/vars.scss";
 
 .shadow-box {
+    --monitor-table-columns: minmax(200px, 2.4fr) 82px 80px 76px minmax(140px, 1.6fr);
+
     height: calc(100vh - 150px);
     position: sticky;
     top: 10px;
+}
+
+.monitor-table-header {
+    display: grid;
+    grid-template-columns: var(--monitor-table-columns);
+    align-items: center;
+    gap: 12px;
+    height: 34px;
+    margin: 0 8px;
+    padding: 0 16px;
+    border-bottom: 1px solid #dee2e6;
+    color: #64748b;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    > :first-child {
+        padding-left: 32px;
+    }
+
+    .dark & {
+        border-bottom-color: $dark-border-color;
+        color: #94a3b8;
+    }
 }
 
 .small-padding {

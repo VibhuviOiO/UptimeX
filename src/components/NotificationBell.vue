@@ -10,8 +10,8 @@
             @click="toggle"
         >
             <font-awesome-icon icon="bell" />
-            <span v-if="unread > 0" class="notification-badge">
-                {{ unread > 99 ? "99+" : unread }}
+            <span v-if="downCount > 0" class="notification-badge">
+                {{ downCount > 99 ? "99+" : downCount }}
             </span>
         </button>
 
@@ -76,21 +76,7 @@
 import Status from "./Status.vue";
 import Datetime from "./Datetime.vue";
 
-const UNREAD_STORAGE_KEY = "uptimex.alertBellUnread";
 const RECENT_ALERT_LIMIT = 10;
-
-/**
- * Read the saved unread alert count.
- * @returns {number} Non-negative unread count
- */
-function readUnreadCount() {
-    try {
-        const value = Number(localStorage.getItem(UNREAD_STORAGE_KEY));
-        return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
-    } catch {
-        return 0;
-    }
-}
 
 export default {
     name: "NotificationBell",
@@ -104,8 +90,16 @@ export default {
             loading: false,
             alerts: [],
             total: 0,
-            unread: readUnreadCount(),
         };
+    },
+    computed: {
+        /**
+         * Current service down count, matching the favicon badge.
+         * @returns {number} Number of services currently down
+         */
+        downCount() {
+            return this.$root.downServiceCount ?? 0;
+        },
     },
     watch: {
         "$route.fullPath"() {
@@ -116,13 +110,11 @@ export default {
         document.addEventListener("click", this.handleDocumentClick);
         window.addEventListener("keydown", this.handleKeydown);
         this.$root.emitter.on("newImportantHeartbeat", this.onAlert);
-        this.$root.emitter.on("openEventsDrawer", this.markRead);
     },
     beforeUnmount() {
         document.removeEventListener("click", this.handleDocumentClick);
         window.removeEventListener("keydown", this.handleKeydown);
         this.$root.emitter.off("newImportantHeartbeat", this.onAlert);
-        this.$root.emitter.off("openEventsDrawer", this.markRead);
     },
     methods: {
         toggle() {
@@ -131,17 +123,7 @@ export default {
                 return;
             }
             this.open = true;
-            if (this.unread > 0) {
-                this.unread = 0;
-                this.persistUnread();
-            }
             this.refresh();
-        },
-        markRead() {
-            if (this.unread > 0) {
-                this.unread = 0;
-                this.persistUnread();
-            }
         },
         close() {
             this.open = false;
@@ -154,13 +136,6 @@ export default {
         handleKeydown(event) {
             if (event.key === "Escape" && this.open) {
                 this.close();
-            }
-        },
-        persistUnread() {
-            try {
-                localStorage.setItem(UNREAD_STORAGE_KEY, String(this.unread));
-            } catch {
-                // Storage may be unavailable in private browsing.
             }
         },
         monitorName(monitorID) {
@@ -179,9 +154,6 @@ export default {
                 }
                 this.alerts = [beat, ...this.alerts].slice(0, RECENT_ALERT_LIMIT);
                 this.total += 1;
-            } else {
-                this.unread += 1;
-                this.persistUnread();
             }
         },
         refresh() {

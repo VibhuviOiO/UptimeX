@@ -19,14 +19,16 @@ MIT licensed and its copyright notice remains in [LICENSE](./LICENSE).
   heartbeat history, the target, uptime, recent events and a ping chart covering up to
   the one year of retained stats. See the
   [screenshot](./docs/assets/honeycomb-light.png).
-- **Navbar alerts** — important monitor events appear behind a bell with an unread
-  count and a recent-alerts dropdown instead of interrupting the page with toasts.
+- **Navbar alerts** — important monitor events appear behind a bell with a
+  persistent down-service count, matching the favicon and Down filter, and a
+  recent-alerts dropdown instead of interrupting the page with toasts.
 - **Bulk import** — the Monitors header opens a bulk-import dialog with CSV
   (Excel-compatible) and YAML templates covering every monitor type. The
   server processes the file and reports progress and row errors in the dialog.
 - **Monitor List page** — `/list` is a full-page grouped monitor list sharing the
   same header and search/group/status/tag filter bar as the honeycomb, with the
-  grouped list as its only content. Rows open the same stats drawer as the
+  table view as its only content on desktop (cards on mobile). Rows show status,
+  24h uptime, average ping and heartbeats and open the same stats drawer as the
   honeycomb, while modified clicks still follow the detail-page link.
 - **Brand identity** — UptimeX name, logo and dark/light theme defaults.
 - **Multi-database** — SQLite, MariaDB/MySQL and PostgreSQL are supported. PostgreSQL additionally

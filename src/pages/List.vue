@@ -21,6 +21,7 @@
             :scrollbar="true"
             use-drawer
             hide-header
+            table-view
             :height-offset="headerHeight"
             :allowed-monitor-ids="allowedMonitorIds"
             @monitor-select="openDrawer"

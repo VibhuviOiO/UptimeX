@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import mitt from "mitt";
 
 import { DOWN, MAINTENANCE, PENDING, UP } from "../util.ts";
+import { getHoneycombStatus } from "../honeycomb-model";
 import { BeatVersionThrottle } from "../beat-version-throttle";
 import { applyBeat, applyLatestBeats, beatStatusEntry } from "../beat-state";
 import { logout as betterAuthLogout } from "../auth-client";
@@ -740,6 +741,27 @@ export default {
         },
 
         /**
+         * Number of active service monitors whose latest heartbeat is down.
+         * Group containers and paused monitors are excluded, matching the
+         * shared Down filter chip.
+         * @returns {number} Down service count
+         */
+        downServiceCount() {
+            this.heartbeatVersion;
+            const raw = this.lastBeatRaw;
+            let count = 0;
+            for (const monitor of Object.values(this.$root.monitorList)) {
+                if (monitor.type === "group") {
+                    continue;
+                }
+                if (getHoneycombStatus(monitor, raw[monitor.id]) === "down") {
+                    count++;
+                }
+            }
+            return count;
+        },
+
+        /**
          *  Frontend Version
          *  It should be compiled to a static value while building the frontend.
          *  Please see ./config/vite.config.js, it is defined via vite.js
@@ -764,7 +786,7 @@ export default {
 
     watch: {
         // Update Badge
-        "stats.down"(to, from) {
+        downServiceCount(to, from) {
             if (to !== from) {
                 if (this.faviconUpdateDebounce != null) {
                     clearTimeout(this.faviconUpdateDebounce);
