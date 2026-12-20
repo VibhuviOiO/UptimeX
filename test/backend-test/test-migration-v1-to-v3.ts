@@ -101,7 +101,7 @@ test("A v1.23.17 database still works after upgrading to v3 (#7944, #7946)", { t
         const port = await getFreePort();
         child = spawn(process.execPath, ["--import=tsx", "server/server.js"], {
             cwd: path.join(__dirname, "../.."),
-            env: { ...process.env, DATA_DIR: dataDir, UPTIME_KUMA_PORT: String(port), UPTIME_KUMA_DB_TYPE: "sqlite" },
+            env: { ...process.env, DATA_DIR: dataDir, UPTIMEX_PORT: String(port), UPTIMEX_DB_TYPE: "sqlite" },
             stdio: ["ignore", "pipe", "pipe"],
         });
         let serverOutput = "";

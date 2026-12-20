@@ -111,7 +111,7 @@ test.describe("Public status page", () => {
         await page.getByText("Pick Affected Monitors…").click();
         await page.getByRole("option", { name: "Maintenance Monitor" }).click();
         await page.keyboard.press("Escape");
-        await page.getByText("Select status pages…").click();
+        await page.getByText(/Select status pages/).click();
         await page.getByRole("option", { name: "Maintenance Demo" }).click();
         await page.keyboard.press("Escape");
         await page.locator("#monitor-submit-btn").click();

@@ -87,6 +87,10 @@ export default {
             if (document.querySelector(".modal.show")) {
                 return;
             }
+            // An open multiselect consumes Escape to close its own dropdown.
+            if (document.querySelector(".multiselect--active")) {
+                return;
+            }
             this.$emit("close");
         },
     },

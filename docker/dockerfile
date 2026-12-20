@@ -59,7 +59,7 @@ RUN curl -fsSL https://letsencrypt.org/certs/gen-y/root-ye.pem -o /usr/local/sha
 
 # Full runtime base: adds headless Chromium, fonts and embedded MariaDB.
 FROM base-slim AS base
-ENV UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB=1
+ENV UPTIMEX_ENABLE_EMBEDDED_MARIADB=1
 
 RUN apt update && \
     apt --yes --no-install-recommends install chromium fonts-indic fonts-noto fonts-noto-cjk mariadb-server && \
@@ -73,6 +73,7 @@ RUN apt update && \
 
 # Application build
 FROM base-slim AS build
+RUN mkdir -p /app && chown node:node /app
 USER node
 WORKDIR /app
 
@@ -83,9 +84,13 @@ COPY --chown=node:node package-lock.json package-lock.json
 RUN npm ci --omit=dev
 COPY . .
 USER root
+# The release script and tag workflow build the frontend into dist before
+# invoking Docker. Fail early if that artifact is missing.
+RUN test -f dist/index.html
 RUN npm run precompile-server && \
     find server src -name '*.ts' -delete && \
-    rm -rf node_modules/tsx node_modules/esbuild node_modules/@esbuild
+    rm -rf node_modules/tsx node_modules/esbuild node_modules/@esbuild && \
+    node -e "require('./server/model/status_page.js'); require('./server/model/monitor.js');"
 USER node
 COPY --chown=node:node --from=build_healthcheck /app/extra/healthcheck /app/extra/healthcheck
 RUN mkdir ./data
@@ -94,7 +99,7 @@ RUN mkdir ./data
 FROM base AS release
 WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/VibhuviOiO/UptimeX"
-ENV UPTIME_KUMA_IS_CONTAINER=1
+ENV UPTIMEX_IS_CONTAINER=1
 ENV NODE_ENV=production
 ENV DUMB_INIT_SETSID=0
 COPY --chown=node:node --from=build /app /app
@@ -107,7 +112,7 @@ CMD ["node", "server/server.js"]
 FROM base-slim AS slim
 WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/VibhuviOiO/UptimeX"
-ENV UPTIME_KUMA_IS_CONTAINER=1
+ENV UPTIMEX_IS_CONTAINER=1
 ENV NODE_ENV=production
 ENV DUMB_INIT_SETSID=0
 COPY --chown=node:node --from=build /app /app

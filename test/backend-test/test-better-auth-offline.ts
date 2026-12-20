@@ -67,7 +67,7 @@ async function startOfflineServer(dataDir: string) {
     const env: NodeJS.ProcessEnv = { ...process.env };
     delete env.UK_INITIAL_ADMIN_USERNAME;
     delete env.UK_INITIAL_ADMIN_PASSWORD;
-    delete env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK;
+    delete env.UPTIMEX_DISABLE_LEAK_PWD_CHECK;
 
     const child = spawn(process.execPath, ["--import=tsx", "server/server.js"], {
         cwd: ROOT,
@@ -75,8 +75,8 @@ async function startOfflineServer(dataDir: string) {
             ...env,
             ...offlineEnv,
             DATA_DIR: dataDir,
-            UPTIME_KUMA_PORT: String(port),
-            UPTIME_KUMA_DB_TYPE: "sqlite",
+            UPTIMEX_PORT: String(port),
+            UPTIMEX_DB_TYPE: "sqlite",
         },
         stdio: ["ignore", "pipe", "pipe"],
     });
@@ -222,7 +222,7 @@ test("the reset-password tool works when the leaked-password service is unreacha
             ...process.env,
             ...offlineEnv,
             DATA_DIR: dataDir,
-            UPTIME_KUMA_PORT: "39998",
+            UPTIMEX_PORT: "39998",
         };
         // TEST_BACKEND disables the CLI entry point, which is set by the test runner
         delete env.TEST_BACKEND;

@@ -27,3 +27,4 @@ extra/exe-builder/obj
 .vscode
 .devcontainer
 .ai-review/
+/development

@@ -10,7 +10,7 @@ const dbPath = "./../../data/playwright-test/kuma.db";
  * @returns {Promise<void>}
  */
 export async function screenshot(testInfo, page) {
-    const screenshot = await page.screenshot();
+    const screenshot = await page.screenshot({ animations: "disabled" });
     await testInfo.attach("screenshot", {
         body: screenshot,
         contentType: "image/png",
@@ -29,7 +29,7 @@ export async function login(page) {
     await page.getByPlaceholder("Password").fill("Kuma-E2E-8f4Q2xR9p");
     await page.getByLabel("Remember me").check();
     await page.getByRole("button", { name: "Log in" }).click();
-    await page.isVisible("text=Create Monitor");
+    await page.locator(".dropdown-profile-pic").waitFor({ timeout: 15000 });
 }
 
 /**
