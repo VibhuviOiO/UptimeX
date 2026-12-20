@@ -115,22 +115,33 @@
                 </div>
 
                 <div class="my-3">
-                    <label for="heartbeat-bar-days" class="form-label">{{ $t("Heartbeat Bar Days") }}</label>
+                    <div class="form-check form-switch">
+                        <input
+                            id="show-history"
+                            v-model="config.showHistory"
+                            class="form-check-input"
+                            type="checkbox"
+                            data-testid="show-history-checkbox"
+                        />
+                        <label class="form-check-label" for="show-history">{{ $t("Show History") }}</label>
+                    </div>
+                    <label for="heartbeat-bar-days" class="form-label mt-2">{{ $t("Default History Range") }}</label>
                     <select
                         id="heartbeat-bar-days"
                         v-model.number="config.heartbeatBarDays"
                         class="form-select"
+                        :disabled="!config.showHistory"
                         data-testid="heartbeat-bar-days-select"
                     >
                         <option v-for="days in heartbeatBarDayOptions" :key="days" :value="days">
-                            {{ days === 0 ? $t("Last 100 heartbeats") : $t("days", days) }}
+                            {{ $t("days", days) }}
                         </option>
                     </select>
                     <div class="form-text">
                         {{
-                            config.heartbeatBarDays === 0
-                                ? $t("Status page shows the last 100 heartbeats")
-                                : $t("Status page shows heartbeat history days", [config.heartbeatBarDays])
+                            config.showHistory
+                                ? $t("Visitors can change the history range on the public status page.")
+                                : $t("History is hidden from visitors.")
                         }}
                     </div>
                 </div>
@@ -518,6 +529,21 @@
                 </div>
             </div>
 
+            <div v-if="config.showHistory && !enableEditMode" class="status-history-control mb-3">
+                <label for="public-history-range" class="form-label mb-0">{{ $t("History") }}</label>
+                <select
+                    id="public-history-range"
+                    v-model.number="publicHistoryDays"
+                    class="form-select form-select-sm"
+                    data-testid="public-history-range"
+                    @change="changePublicHistoryRange"
+                >
+                    <option v-for="days in heartbeatBarDayOptions" :key="days" :value="days">
+                        {{ $t("days", days) }}
+                    </option>
+                </select>
+            </div>
+
             <div class="mb-4">
                 <div v-if="$root.publicGroupList.length === 0 && loadedData" class="text-center">
                     <!-- 👀 Nothing here, please add a group or a monitor. -->
@@ -528,7 +554,8 @@
                     :edit-mode="enableEditMode"
                     :show-tags="config.showTags"
                     :show-certificate-expiry="config.showCertificateExpiry"
-                    :heartbeat-bar-days="config.heartbeatBarDays || 0"
+                    :show-history="config.showHistory"
+                    :heartbeat-bar-days="displayHistoryDays"
                     :heartbeat-bar-list="heartbeatBarList"
                     :show-only-last-heartbeat="config.showOnlyLastHeartbeat"
                 />
@@ -675,7 +702,9 @@ import AnalyticsConsentBanner from "../components/AnalyticsConsentBanner.vue";
 import { getResBaseURL } from "../util-frontend";
 import { authClient } from "../auth-client";
 import {
+    DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS,
     normalizeStatusPageHeartbeatBarDays,
+    normalizeStatusPageShowHistory,
     STATUS_PAGE_HEARTBEAT_BAR_DAY_OPTIONS,
 } from "../status-page-heartbeat";
 import {
@@ -755,10 +784,12 @@ export default {
             enableEditIncidentMode: false,
             authenticated: false,
             config: {
-                heartbeatBarDays: 0,
+                showHistory: true,
+                heartbeatBarDays: DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS,
                 analyticsType: null,
                 analyticsConsentRequired: false,
             },
+            publicHistoryDays: 0,
             heartbeatBarList: {},
             heartbeatMaxBeats: 0,
             heartbeatBarRequestKey: "",
@@ -839,6 +870,13 @@ export default {
 
         heartbeatBarDayOptions() {
             return STATUS_PAGE_HEARTBEAT_BAR_DAY_OPTIONS;
+        },
+
+        displayHistoryDays() {
+            if (this.enableEditMode) {
+                return normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+            }
+            return normalizeStatusPageHeartbeatBarDays(this.publicHistoryDays || this.config.heartbeatBarDays);
         },
 
         editIncidentMode() {
@@ -986,6 +1024,10 @@ export default {
                         this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(
                             this.config.heartbeatBarDays
                         );
+                        this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
+                        if (!this.publicHistoryDays) {
+                            this.publicHistoryDays = this.config.heartbeatBarDays;
+                        }
 
                         if (!this.config.customCSS) {
                             this.config.customCSS = "body {\n" + "  \n" + "}\n";
@@ -1026,6 +1068,12 @@ export default {
         },
 
         "config.heartbeatBarDays"() {
+            if (this.enableEditMode) {
+                this.loadHeartbeatBarPreview();
+            }
+        },
+
+        "config.showHistory"() {
             if (this.enableEditMode) {
                 this.loadHeartbeatBarPreview();
             }
@@ -1081,6 +1129,8 @@ export default {
             .then((res) => {
                 this.config = res.data.config;
                 this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+                this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
+                this.publicHistoryDays = this.config.heartbeatBarDays;
 
                 if (!this.config.domainNameList) {
                     this.config.domainNameList = [];
@@ -1180,11 +1230,12 @@ export default {
          * @returns {void}
          */
         loadHeartbeatBarPreview() {
-            const days = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
-            if (days === 0) {
+            if (!this.config.showHistory) {
                 this.heartbeatBarList = {};
                 return;
             }
+
+            const days = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
 
             const maxBeats = Math.max(1, this.heartbeatMaxBeats || 100);
             this.heartbeatBarRequestKey = `${days}:${maxBeats}`;
@@ -1206,7 +1257,7 @@ export default {
                 return;
             }
 
-            const days = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+            const days = this.displayHistoryDays;
             const requestKey = `${days}:${maxBeats}`;
             if (requestKey === this.heartbeatBarRequestKey) {
                 return;
@@ -1214,7 +1265,7 @@ export default {
 
             this.heartbeatBarRequestKey = requestKey;
             this.heartbeatMaxBeats = maxBeats;
-            if (days === 0) {
+            if (!this.config.showHistory) {
                 return;
             }
 
@@ -1223,6 +1274,33 @@ export default {
             } else {
                 this.updateHeartbeatList();
             }
+        },
+
+        /**
+         * Parameters for the public history selection. Keep the default range
+         * param-free so the public cache still applies; only a visitor's
+         * non-default selection needs a range override.
+         * @returns {object} Query parameters
+         */
+        publicHistoryParams() {
+            if (this.enableEditMode || !this.config.showHistory) {
+                return {};
+            }
+
+            const selected = normalizeStatusPageHeartbeatBarDays(
+                this.publicHistoryDays || this.config.heartbeatBarDays
+            );
+            const configured = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+            return selected === configured ? {} : { days: selected };
+        },
+
+        /**
+         * Load a visitor-selected history range.
+         * @returns {void}
+         */
+        changePublicHistoryRange() {
+            this.heartbeatBarRequestKey = "";
+            this.updateHeartbeatList();
         },
 
         /**
@@ -1239,7 +1317,7 @@ export default {
 
             // If editMode, it will use the data from websocket.
             if (!this.editMode) {
-                this.fetchHeartbeatData().then((data) => {
+                this.fetchHeartbeatData(this.publicHistoryParams()).then((data) => {
                     if (!data) {
                         return;
                     }
@@ -1693,6 +1771,18 @@ export default {
 
     .danger {
         color: $danger;
+    }
+}
+
+.status-history-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+
+    .form-select {
+        width: auto;
+        min-width: 8.5rem;
     }
 }
 

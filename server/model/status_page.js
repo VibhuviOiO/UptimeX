@@ -20,7 +20,10 @@ const {
     DOWN,
     INCIDENT_PAGE_SIZE,
 } = require("../../src/util");
-const { normalizeStatusPageHeartbeatBarDays } = require("../../src/status-page-heartbeat");
+const {
+    normalizeStatusPageHeartbeatBarDays,
+    normalizeStatusPageShowHistory,
+} = require("../../src/status-page-heartbeat");
 
 class StatusPage extends BeanModel {
     /**
@@ -460,6 +463,7 @@ class StatusPage extends BeanModel {
             analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
+            showHistory: normalizeStatusPageShowHistory(this.show_history),
             heartbeatBarDays: normalizeStatusPageHeartbeatBarDays(this.heartbeat_bar_days),
             rssTitle: this.rss_title,
         };
@@ -489,6 +493,7 @@ class StatusPage extends BeanModel {
             analyticsConsentRequired: !!this.analytics_consent_required,
             showCertificateExpiry: !!this.show_certificate_expiry,
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
+            showHistory: normalizeStatusPageShowHistory(this.show_history),
             heartbeatBarDays: normalizeStatusPageHeartbeatBarDays(this.heartbeat_bar_days),
             rssTitle: this.rss_title,
         };

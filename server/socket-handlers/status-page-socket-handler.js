@@ -9,7 +9,11 @@ const StatusPage = require("../model/status_page");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
 const { Settings } = require("../settings");
 const { quoteIdentifier } = require("../database-sql");
-const { normalizeStatusPageHeartbeatBarDays } = require("../../src/status-page-heartbeat");
+const {
+    DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS,
+    normalizeStatusPageHeartbeatBarDays,
+    normalizeStatusPageShowHistory,
+} = require("../../src/status-page-heartbeat");
 
 /**
  * Validates incident data
@@ -338,6 +342,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.rss_title = config.rssTitle;
             statusPage.show_only_last_heartbeat = config.showOnlyLastHeartbeat;
             statusPage.show_certificate_expiry = config.showCertificateExpiry;
+            statusPage.show_history = normalizeStatusPageShowHistory(config.showHistory);
             statusPage.heartbeat_bar_days = normalizeStatusPageHeartbeatBarDays(config.heartbeatBarDays);
             statusPage.modified_date = R.isoDateTime();
             statusPage.analytics_id = config.analyticsId;
@@ -468,6 +473,8 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.theme = "auto";
             statusPage.icon = "";
             statusPage.autoRefreshInterval = 300;
+            statusPage.show_history = true;
+            statusPage.heartbeat_bar_days = DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS;
             await R.store(statusPage);
 
             callback({

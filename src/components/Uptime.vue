@@ -90,6 +90,13 @@ export default {
             if (this.type === "720") {
                 return this.$t("days", 30);
             }
+            if (this.type === "24") {
+                return this.$t("hours", 24);
+            }
+            const dayMatch = String(this.type).match(/^(\d+)$/);
+            if (dayMatch) {
+                return this.$t("days", parseInt(dayMatch[1], 10));
+            }
             return this.$t("hours", 24);
         },
     },

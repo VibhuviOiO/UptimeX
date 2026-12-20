@@ -8,7 +8,11 @@ const { badgeConstants } = require("../../src/util");
 const { makeBadge } = require("badge-maker");
 const { UptimeCalculator } = require("../uptime-calculator");
 const { quoteIdentifier } = require("../database-sql");
-const { normalizeStatusPageHeartbeatBarDays } = require("../../src/status-page-heartbeat");
+const {
+    normalizeStatusPageHeartbeatBarDays,
+    normalizeStatusPageShowHistory,
+} = require("../../src/status-page-heartbeat");
+const { getSessionFromHeaders } = require("../better-auth");
 const {
     getStatusPageHeartbeatBeats,
 } = require("../utils/status-page-heartbeats");
@@ -16,6 +20,7 @@ const {
 let router = express.Router();
 
 let cache = apicache.middleware;
+const heartbeatCache = cache("1 minutes");
 const server = UptimeKumaServer.getInstance();
 
 router.get("/status/:slug", cache("5 minutes"), async (request, response) => {
@@ -66,7 +71,17 @@ router.get("/api/status-page/:slug", cache("5 minutes"), async (request, respons
 
 // Status Page Polling Data
 // Can fetch only if published
-router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (request, response) => {
+router.get(
+    "/api/status-page/heartbeat/:slug",
+    (request, response, next) => {
+        // Range selection must not reuse another range's cached payload. The
+        // default (no days) response can still use the short public cache.
+        if (request.query.days !== undefined) {
+            return next();
+        }
+        return heartbeatCache(request, response, next);
+    },
+    async (request, response) => {
     allowDevAllOrigin(response);
 
     try {
@@ -78,12 +93,23 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
         slug = slug.toLowerCase();
         let statusPageID = await StatusPage.slugToID(slug);
         const statusPage = await R.findOne("status_page", " id = ? ", [statusPageID]);
-        const configuredHeartbeatBarDays = normalizeStatusPageHeartbeatBarDays(statusPage?.heartbeat_bar_days);
-        const heartbeatBarDays =
-            request.query.days !== undefined
+        const showHistory = normalizeStatusPageShowHistory(statusPage?.show_history);
+        const previewRequested = request.query.days !== undefined;
+        let allowHistory = showHistory;
+
+        // The editor may preview an unsaved range even while history is
+        // currently hidden. Only an authenticated session may do that.
+        if (!showHistory && previewRequested) {
+            allowHistory = !!(await getSessionFromHeaders(request.headers.cookie));
+        }
+
+        const heartbeatBarDays = allowHistory
+            ? previewRequested
                 ? normalizeStatusPageHeartbeatBarDays(request.query.days)
-                : configuredHeartbeatBarDays;
+                : normalizeStatusPageHeartbeatBarDays(statusPage?.heartbeat_bar_days)
+            : 0;
         const maxBeats = Math.min(Math.max(parseInt(request.query.maxBeats, 10) || 100, 1), 100);
+        const rawHeartbeatLimit = allowHistory ? 100 : 1;
 
         let monitorIDList = await R.getCol(
             `
@@ -101,7 +127,7 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
                     SELECT * FROM heartbeat
                     WHERE monitor_id = ?
                     ORDER BY time DESC
-                    LIMIT 100
+                    LIMIT ${rawHeartbeatLimit}
             `,
                 [monitorID]
             );
@@ -109,16 +135,24 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
             list = R.convertToBeans("heartbeat", list);
             heartbeatList[monitorID] = list.reverse().map((row) => row.toPublicJSON());
 
-            const uptimeCalculator = await UptimeCalculator.getUptimeCalculator(monitorID);
-            await uptimeCalculator.ensureHistoryLoaded();
-            uptimeList[`${monitorID}_24`] = uptimeCalculator.get24Hour().uptime;
-
-            if (heartbeatBarDays > 0) {
-                heartbeatBarList[monitorID] = getStatusPageHeartbeatBeats(
-                    uptimeCalculator,
+            if (allowHistory) {
+                const uptimeCalculator = await UptimeCalculator.getUptimeCalculator(monitorID);
+                await uptimeCalculator.ensureHistoryLoaded();
+                uptimeList[`${monitorID}_${heartbeatBarDays}`] = uptimeCalculator.getData(
                     heartbeatBarDays,
-                    maxBeats
-                );
+                    "day"
+                ).uptime;
+                if (heartbeatBarDays !== 24) {
+                    uptimeList[`${monitorID}_24`] = uptimeCalculator.get24Hour().uptime;
+                }
+
+                if (heartbeatBarDays > 0) {
+                    heartbeatBarList[monitorID] = getStatusPageHeartbeatBeats(
+                        uptimeCalculator,
+                        heartbeatBarDays,
+                        maxBeats
+                    );
+                }
             }
         }
 
@@ -130,7 +164,8 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
     } catch (error) {
         sendHttpError(response, error.message);
     }
-});
+    }
+);
 
 // Status page's manifest.json
 router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {

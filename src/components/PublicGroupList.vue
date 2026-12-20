@@ -48,7 +48,10 @@
                             <template #item="monitor">
                                 <div class="item" data-testid="monitor">
                                     <div class="row">
-                                        <div class="col-9 col-xl-6 small-padding">
+                                        <div
+                                            class="small-padding"
+                                            :class="showHistory ? 'col-9 col-xl-6' : 'col-12'"
+                                        >
                                             <div class="info">
                                                 <font-awesome-icon
                                                     v-if="editMode"
@@ -71,10 +74,15 @@
                                                     @click="$refs.monitorSettingDialog.show(group, monitor)"
                                                 />
                                                 <Status
-                                                    v-if="showOnlyLastHeartbeat"
+                                                    v-if="showOnlyLastHeartbeat || !showHistory"
                                                     :status="statusOfLastHeartbeat(monitor.element.id)"
                                                 />
-                                                <Uptime v-else :monitor="monitor.element" type="24" :pill="true" />
+                                                <Uptime
+                                                    v-else
+                                                    :monitor="monitor.element"
+                                                    :type="String(heartbeatBarDays)"
+                                                    :pill="true"
+                                                />
                                                 <a
                                                     v-if="showLink(monitor)"
                                                     :href="monitor.element.url"
@@ -115,7 +123,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div :key="$root.userHeartbeatBar" class="col-3 col-xl-6">
+                                        <div v-if="showHistory" :key="$root.userHeartbeatBar" class="col-3 col-xl-6">
                                             <HeartbeatBar
                                                 size="mid"
                                                 :monitor-id="monitor.element.id"
@@ -173,7 +181,12 @@ export default {
         /** Heartbeat bar range in days */
         heartbeatBarDays: {
             type: Number,
-            default: 0,
+            default: 7,
+        },
+        /** Whether visitors may see the history */
+        showHistory: {
+            type: Boolean,
+            default: true,
         },
         /** Aggregated heartbeat bars keyed by monitor ID */
         heartbeatBarList: {
@@ -198,7 +211,10 @@ export default {
          * @returns {number} Days for the heartbeat bar
          */
         monitorHeartbeatBarDays(monitor) {
-            if (this.heartbeatBarDays > 0 && this.heartbeatBarList && !(monitor.id in this.heartbeatBarList)) {
+            if (
+                !this.showHistory ||
+                (this.heartbeatBarDays > 0 && this.heartbeatBarList && !(monitor.id in this.heartbeatBarList))
+            ) {
                 return 0;
             }
             return this.heartbeatBarDays;
@@ -210,7 +226,7 @@ export default {
          * @returns {Array|null} Buckets, or null to use the raw beats
          */
         monitorHeartbeatList(monitor) {
-            if (Number(this.monitorHeartbeatBarDays(monitor)) > 0) {
+            if (this.showHistory && Number(this.monitorHeartbeatBarDays(monitor)) > 0) {
                 return this.heartbeatBarList?.[monitor.id] ?? null;
             }
             return null;

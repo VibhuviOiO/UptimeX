@@ -8,7 +8,7 @@
   `VibhuviOiO/UptimeX`.
 - **Attribution:** keep the upstream copyright and permission notice in
   `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
-- **Version:** `package.json` is the source of truth (`1.0.0`). The server and
+- **Version:** `package.json` is the source of truth (`1.1.0`). The server and
   the About page's frontend/backend version both derive from it.
 - **Product page:** `https://vibhuvioio.com/uptimex/` holds the OiO website
   reference, screenshots and GitHub home link; the app's Help item links there.
@@ -145,11 +145,15 @@ call them.
   page editor is embedded in the slider with its own edit sidebar and preview.
   The editor never replaces the app's global heartbeat list with the
   status-page-only public heartbeat snapshot, so other monitors keep their
-  history while it is open. Status pages can show the default last 100
-  heartbeats or a 7/30/60/90/180/365-day heartbeat bar; the public heartbeat
-  payload keeps the raw list for live status and adds aggregated bucket bars,
-  while the editor previews an unsaved range without replacing the global
-  heartbeat list. Existing edit/clone monitor routes remain full
+  history while it is open. Public history is visible by default for the last
+  7 days; the creator can choose the default 7/30/60/90/180/365-day range or
+  hide history from visitors. Visitors get a history range selector on the
+  public page, and their selected range drives the bars and the uptime pill.
+  Hidden history returns only the latest heartbeat for live status and no
+  aggregate/uptime data. The public heartbeat payload keeps the raw list for
+  live status and adds aggregated bucket bars; the editor previews an unsaved
+  range without replacing the global heartbeat list. Existing edit/clone
+  monitor routes remain full
   pages. Create Group, Set Up
   Notification, Set Up Proxy, Set Up
   Docker Host and Add Remote Browser use right-side Bootstrap modal sliders

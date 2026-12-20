@@ -52,10 +52,13 @@ test(
             assert.ok(tableNames.has("monitor"));
             assert.ok(tableNames.has("heartbeat"));
             assert.ok(tableNames.has("better_auth_user"));
-            const heartbeatBarColumn = await R.getRow(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = 'status_page' AND column_name = 'heartbeat_bar_days'"
+            const statusPageHistoryColumns = await R.getAll(
+                "SELECT column_name FROM information_schema.columns WHERE table_name = 'status_page' AND column_name IN ('heartbeat_bar_days', 'show_history') ORDER BY column_name"
             );
-            assert.ok(heartbeatBarColumn, "status_page.heartbeat_bar_days must exist on PostgreSQL");
+            assert.deepStrictEqual(
+                statusPageHistoryColumns.map((row) => row.column_name),
+                ["heartbeat_bar_days", "show_history"]
+            );
 
             await Settings.set("postgres-test-key", "postgres-test-value", "general");
             Settings.deleteCache(["postgres-test-key"]);
