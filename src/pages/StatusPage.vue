@@ -1018,24 +1018,7 @@ export default {
         "$root.loggedIn"(loggedIn) {
             if (loggedIn) {
                 this.authenticated = true;
-                this.$root.getSocket().emit("getStatusPage", this.slug, (res) => {
-                    if (res.ok) {
-                        this.config = res.config;
-                        this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(
-                            this.config.heartbeatBarDays
-                        );
-                        this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
-                        if (!this.publicHistoryDays) {
-                            this.publicHistoryDays = this.config.heartbeatBarDays;
-                        }
-
-                        if (!this.config.customCSS) {
-                            this.config.customCSS = "body {\n" + "  \n" + "}\n";
-                        }
-                    } else {
-                        this.$root.toastError(res.msg);
-                    }
-                });
+                this.loadPrivateConfig();
             }
         },
 
@@ -1384,11 +1367,41 @@ export default {
                 this.$root.initSocketIO(true);
                 this.enableEditMode = true;
                 this.clickedEditButton = true;
+                // Navigating from the status-page management list can mount this
+                // component while the root socket is already logged in. The
+                // loggedIn watcher will not fire again, so fetch the private
+                // config explicitly before rendering the editor fields.
+                this.loadPrivateConfig();
 
                 // Try to fix #1658
                 this.loadedData = true;
                 this.loadHeartbeatBarPreview();
             }
+        },
+
+        /**
+         * Load the private status-page configuration for the editor.
+         * @returns {void}
+         */
+        loadPrivateConfig() {
+            this.$root.getSocket().emit("getStatusPage", this.slug, (res) => {
+                if (res.ok) {
+                    this.config = res.config;
+                    this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(
+                        this.config.heartbeatBarDays
+                    );
+                    this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
+                    if (!this.publicHistoryDays) {
+                        this.publicHistoryDays = this.config.heartbeatBarDays;
+                    }
+
+                    if (!this.config.customCSS) {
+                        this.config.customCSS = "body {\n" + "  \n" + "}\n";
+                    }
+                } else {
+                    this.$root.toastError(res.msg);
+                }
+            });
         },
 
         /**

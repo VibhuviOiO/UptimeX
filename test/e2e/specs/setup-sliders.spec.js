@@ -83,12 +83,17 @@ test.describe("Setup and settings sliders", () => {
     test("Monitor details and edit pages have no sidebar list", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
+        await page.goto("./add");
+        await page.getByTestId("monitor-type-select").selectOption("push");
+        await page.getByTestId("friendly-name-input").fill("Slider Details Monitor");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL(/\/dashboard\/\d+$/);
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
 
         await page.locator('[data-testid="monitor-list"] a.item').first().click();
         await expect(page).toHaveURL(/\/dashboard\/\d+$/);
-        await expect(page.getByTestId("monitor-status")).toBeVisible();
+        await expect(page.locator("h1")).toContainText("Slider Details Monitor");
         await expect(page.getByTestId("monitor-list")).toHaveCount(0);
 
         await page.getByRole("link", { name: "Edit" }).click();

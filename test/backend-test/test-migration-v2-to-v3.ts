@@ -111,7 +111,7 @@ test("A v2.5.3 database still works after upgrading to v3 (#7944, #7946)", { tim
         const port = await getFreePort();
         child = spawn(process.execPath, ["--import=tsx", "server/server.js"], {
             cwd: path.join(__dirname, "../.."),
-            env: { ...process.env, DATA_DIR: dataDir, UPTIME_KUMA_PORT: String(port), UPTIME_KUMA_DB_TYPE: "sqlite" },
+            env: { ...process.env, DATA_DIR: dataDir, UPTIMEX_PORT: String(port), UPTIMEX_DB_TYPE: "sqlite" },
             stdio: ["ignore", "pipe", "pipe"],
         });
         let serverOutput = "";
@@ -266,8 +266,8 @@ test(
                 env: {
                     ...process.env,
                     DATA_DIR: emailDataDir,
-                    UPTIME_KUMA_PORT: String(port),
-                    UPTIME_KUMA_DB_TYPE: "sqlite",
+                    UPTIMEX_PORT: String(port),
+                    UPTIMEX_DB_TYPE: "sqlite",
                 },
                 stdio: ["ignore", "pipe", "pipe"],
             });
@@ -342,8 +342,8 @@ test(
                 env: {
                     ...process.env,
                     DATA_DIR: disabledDataDir,
-                    UPTIME_KUMA_PORT: String(port),
-                    UPTIME_KUMA_DB_TYPE: "sqlite",
+                    UPTIMEX_PORT: String(port),
+                    UPTIMEX_DB_TYPE: "sqlite",
                 },
                 stdio: ["ignore", "pipe", "pipe"],
             });

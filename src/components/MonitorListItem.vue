@@ -25,8 +25,7 @@
 
             <component
                 :is="useDrawer ? 'a' : 'router-link'"
-                :to="useDrawer ? undefined : monitorURL(monitor.id)"
-                :href="useDrawer ? monitorURL(monitor.id) : undefined"
+                v-bind="useDrawer ? { href: monitorURL(monitor.id) } : { to: monitorURL(monitor.id) }"
                 class="item"
                 :class="{ disabled: !monitor.active }"
                 @click="handleRowClick"

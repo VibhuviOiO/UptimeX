@@ -9,32 +9,7 @@ const mysql = require("mysql2/promise");
 const { Client: PgClient } = require("pg");
 const { isSSL, sslKey, sslCert, sslKeyPassphrase } = require("./config");
 const https = require("https");
-
-/**
- * Reads a configuration value from an environment variable or a Docker secrets file.
- * If both the direct env var and the _FILE variant are set, an error is thrown.
- * @param {string} envName The base name of the environment variable (e.g., "UPTIME_KUMA_DB_PASSWORD")
- * @returns {string|undefined} The value from the env var, file contents (trimmed), or undefined if neither is set
- * @throws {Error} If both the direct env var and the _FILE variant are set
- */
-function getEnvOrFile(envName) {
-    const directValue = process.env[envName];
-    const fileValue = process.env[envName + "_FILE"];
-
-    if (directValue && fileValue) {
-        throw new Error(`Both ${envName} and ${envName}_FILE are set. Please use only one.`);
-    }
-
-    if (fileValue) {
-        try {
-            return fs.readFileSync(fileValue, "utf8").trim();
-        } catch (err) {
-            throw new Error(`Failed to read ${envName}_FILE at ${fileValue}: ${err.message}`);
-        }
-    }
-
-    return directValue;
-}
+const { env, envOrFile } = require("./env");
 
 /**
  *  A standalone express app that is used to setup a database
@@ -96,18 +71,18 @@ class SetupDatabase {
             dbConfig = {};
         }
 
-        if (process.env.UPTIME_KUMA_DB_TYPE) {
+        if (env("DB_TYPE")) {
             this.needSetup = false;
-            log.info("setup-database", "UPTIME_KUMA_DB_TYPE is provided by env, try to override db-config.json");
-            dbConfig.type = process.env.UPTIME_KUMA_DB_TYPE;
-            dbConfig.hostname = process.env.UPTIME_KUMA_DB_HOSTNAME;
-            dbConfig.port = process.env.UPTIME_KUMA_DB_PORT;
-            dbConfig.dbName = process.env.UPTIME_KUMA_DB_NAME;
-            dbConfig.username = getEnvOrFile("UPTIME_KUMA_DB_USERNAME");
-            dbConfig.password = getEnvOrFile("UPTIME_KUMA_DB_PASSWORD");
-            dbConfig.socketPath = process.env.UPTIME_KUMA_DB_SOCKET?.trim();
-            dbConfig.ssl = getEnvOrFile("UPTIME_KUMA_DB_SSL")?.toLowerCase() === "true";
-            dbConfig.ca = getEnvOrFile("UPTIME_KUMA_DB_CA");
+            log.info("setup-database", "UPTIMEX_DB_TYPE is provided by env, try to override db-config.json");
+            dbConfig.type = env("DB_TYPE");
+            dbConfig.hostname = env("DB_HOSTNAME");
+            dbConfig.port = env("DB_PORT");
+            dbConfig.dbName = env("DB_NAME");
+            dbConfig.username = envOrFile("DB_USERNAME");
+            dbConfig.password = envOrFile("DB_PASSWORD");
+            dbConfig.socketPath = env("DB_SOCKET")?.trim();
+            dbConfig.ssl = envOrFile("DB_SSL")?.toLowerCase() === "true";
+            dbConfig.ca = envOrFile("DB_CA");
             Database.writeDBConfig(dbConfig);
         }
     }
@@ -125,7 +100,7 @@ class SetupDatabase {
      * @returns {boolean} true if the embedded MariaDB is enabled
      */
     isEnabledEmbeddedMariaDB() {
-        return process.env.UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB === "1";
+        return env("ENABLE_EMBEDDED_MARIADB") === "1";
     }
 
     /**
@@ -164,7 +139,7 @@ class SetupDatabase {
                     runningSetup: this.runningSetup,
                     needSetup: this.needSetup,
                     isEnabledEmbeddedMariaDB: this.isEnabledEmbeddedMariaDB(),
-                    isEnabledMariaDBSocket: process.env.UPTIME_KUMA_DB_SOCKET?.trim().length > 0,
+                    isEnabledMariaDBSocket: env("DB_SOCKET")?.trim().length > 0,
                 });
             });
 
@@ -208,8 +183,8 @@ class SetupDatabase {
                 // External MariaDB
                 if (dbConfig.type === "mariadb") {
                     // If socketPath is provided and not empty, validate it
-                    if (process.env.UPTIME_KUMA_DB_SOCKET?.trim().length > 0) {
-                        dbConfig.socketPath = process.env.UPTIME_KUMA_DB_SOCKET.trim();
+                    if (env("DB_SOCKET")?.trim().length > 0) {
+                        dbConfig.socketPath = env("DB_SOCKET").trim();
                     } else {
                         // socketPath not provided, hostname and port are required
                         if (!dbConfig.hostname) {

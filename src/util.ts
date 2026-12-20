@@ -200,7 +200,7 @@ export function debug(msg: unknown) {
 
 class Logger {
     /**
-     * UPTIME_KUMA_HIDE_LOG=debug_monitor,info_monitor
+     * UPTIMEX_HIDE_LOG=debug_monitor,info_monitor
      *
      * Example:
      *  [
@@ -219,8 +219,12 @@ class Logger {
      *
      */
     constructor() {
-        if (typeof process !== "undefined" && process.env.UPTIME_KUMA_HIDE_LOG) {
-            const list = process.env.UPTIME_KUMA_HIDE_LOG.split(",").map((v) => v.toLowerCase());
+        const hideLog =
+            typeof process !== "undefined"
+                ? (process.env.UPTIMEX_HIDE_LOG ?? process.env.UPTIME_KUMA_HIDE_LOG)
+                : undefined;
+        if (typeof process !== "undefined" && hideLog) {
+            const list = hideLog.split(",").map((v) => v.toLowerCase());
 
             for (const pair of list) {
                 // split first "_" only
@@ -231,7 +235,7 @@ class Logger {
                 }
             }
 
-            this.debug("server", "UPTIME_KUMA_HIDE_LOG is set");
+            this.debug("server", "UPTIMEX_HIDE_LOG is set");
             this.debug("server", this.hideLog);
         }
     }
@@ -261,7 +265,10 @@ class Logger {
             now = dayjs().format();
         }
 
-        if (process.env.UPTIME_KUMA_LOG_FORMAT === "json") {
+        if (
+            typeof process !== "undefined" &&
+            (process.env.UPTIMEX_LOG_FORMAT ?? process.env.UPTIME_KUMA_LOG_FORMAT) === "json"
+        ) {
             const msgString = msg
                 .map((m) => {
                     if (typeof m === "string") {

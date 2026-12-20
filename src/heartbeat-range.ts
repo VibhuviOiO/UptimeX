@@ -1,4 +1,4 @@
-import { DOWN, MAINTENANCE, UP } from "./util.ts";
+import { DOWN, MAINTENANCE, UP } from "./util";
 
 /** Selectable heartbeat-bar windows. */
 export interface HeartbeatRangeOption {
