@@ -152,7 +152,10 @@ call them.
   Hidden history returns only the latest heartbeat for live status and no
   aggregate/uptime data. The public heartbeat payload keeps the raw list for
   live status and adds aggregated bucket bars; the editor previews an unsaved
-  range without replacing the global heartbeat list. Existing edit/clone
+  range without replacing the global heartbeat list. Each public group shows a
+  summary row with its worst component status and an aggregate heartbeat bar
+  combining its component bars; expanding the group reveals the component
+  rows and their own history bars. Existing edit/clone
   monitor routes remain full
   pages. Create Group, Set Up
   Notification, Set Up Proxy, Set Up

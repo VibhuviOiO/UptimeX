@@ -29,6 +29,22 @@
                     />
                 </h2>
 
+                <div
+                    v-if="showHistory || groupStatus(group.element) !== undefined"
+                    class="group-summary"
+                    data-testid="group-summary"
+                >
+                    <Status v-if="groupStatus(group.element) !== undefined" :status="groupStatus(group.element)" />
+                    <div v-if="showHistory" class="group-heartbeat" data-testid="group-heartbeat">
+                        <HeartbeatBar
+                            size="mid"
+                            :monitor-id="group.element.id"
+                            :heartbeat-list="groupHeartbeatList(group.element)"
+                            :heartbeat-bar-days="heartbeatBarDays"
+                        />
+                    </div>
+                </div>
+
                 <transition name="slide-fade-up">
                     <div v-if="!isGroupCollapsed(group.element)" class="shadow-box monitor-list mt-4 position-relative">
                         <div v-if="group.element.monitorList.length === 0" class="text-center no-monitor-msg">
@@ -150,6 +166,7 @@ import HeartbeatBar from "./HeartbeatBar.vue";
 import Uptime from "./Uptime.vue";
 import Tag from "./Tag.vue";
 import Status from "./Status.vue";
+import { aggregateGroupStatus, combineGroupHeartbeatBars } from "../status-page-group";
 
 export default {
     components: {
@@ -203,6 +220,32 @@ export default {
         },
     },
     methods: {
+        /**
+         * Get a group history bar by combining its component bars.
+         * @param {object} group Group
+         * @returns {Array|null} Combined history bars, or null when history is hidden
+         */
+        groupHeartbeatList(group) {
+            if (!this.showHistory) {
+                return null;
+            }
+            return combineGroupHeartbeatBars(
+                group.monitorList.map((monitor) => monitor.id),
+                this.heartbeatBarList
+            );
+        },
+
+        /**
+         * Get the current group status from the latest component heartbeats.
+         * @param {object} group Group
+         * @returns {number|undefined} Worst component status
+         */
+        groupStatus(group) {
+            return aggregateGroupStatus(
+                group.monitorList.map((monitor) => this.statusOfLastHeartbeat(monitor.id))
+            );
+        },
+
         /**
          * Get the configured heartbeat range for a monitor. A monitor that
          * exists only in the editor has no aggregated list yet; show its raw
@@ -440,6 +483,28 @@ export default {
     span {
         display: inline-block;
         min-width: 15px;
+    }
+}
+
+.group-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.group-heartbeat {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (max-width: 576px) {
+    .group-summary {
+        flex-wrap: wrap;
+    }
+
+    .group-heartbeat {
+        flex-basis: 100%;
     }
 }
 
