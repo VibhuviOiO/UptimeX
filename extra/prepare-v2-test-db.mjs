@@ -62,7 +62,7 @@ try {
         "--name",
         containerName,
         "-e",
-        "UPTIME_KUMA_DB_TYPE=sqlite",
+        "UPTIMEX_DB_TYPE=sqlite",
         "-v",
         `${dataDir}:/app/data`,
         image,

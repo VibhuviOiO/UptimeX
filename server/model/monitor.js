@@ -1,4 +1,5 @@
 const dayjs = require("dayjs");
+const { env } = require("../env");
 const axios = require("axios");
 const { setTimeout, clearTimeout } = require("unlimited-timeout");
 const { Prometheus } = require("../prometheus");
@@ -754,7 +755,7 @@ class Monitor extends BeanModel {
                     }
 
                     // eslint-disable-next-line eqeqeq
-                    if (process.env.UPTIME_KUMA_LOG_RESPONSE_BODY_MONITOR_ID == this.id) {
+                    if (env("LOG_RESPONSE_BODY_MONITOR_ID") == this.id) {
                         log.info("monitor", res.data);
                     }
 

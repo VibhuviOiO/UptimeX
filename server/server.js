@@ -3,6 +3,7 @@
  * node "server/server.js"
  * DO NOT require("./server") in other modules, it likely creates circular dependency!
  */
+import { env } from "./env";
 import {
     initDayjs,
     getSettings,
@@ -73,25 +74,25 @@ if (!process.env.NODE_ENV) {
     process.env.NODE_ENV = "production";
 }
 
-if (!process.env.UPTIME_KUMA_WS_ORIGIN_CHECK) {
-    process.env.UPTIME_KUMA_WS_ORIGIN_CHECK = "cors-like";
+if (!env("WS_ORIGIN_CHECK")) {
+    process.env.UPTIMEX_WS_ORIGIN_CHECK = "cors-like";
 }
 
 log.info("server", "Env: " + process.env.NODE_ENV);
-log.debug("server", "Inside Container: " + (process.env.UPTIME_KUMA_IS_CONTAINER === "1"));
+log.debug("server", "Inside Container: " + (env("IS_CONTAINER") === "1"));
 
-if (process.env.UPTIME_KUMA_WS_ORIGIN_CHECK === "bypass") {
-    log.warn("server", "WebSocket Origin Check: " + process.env.UPTIME_KUMA_WS_ORIGIN_CHECK);
+if (env("WS_ORIGIN_CHECK") === "bypass") {
+    log.warn("server", "WebSocket Origin Check: " + env("WS_ORIGIN_CHECK"));
 }
 
-if (isDevEnv() || process.env.UPTIME_KUMA_DEBUG_INSPECTOR === "1") {
+if (isDevEnv() || env("DEBUG_INSPECTOR") === "1") {
     const inspector = require("inspector");
     let inspectorHost = "127.0.0.1";
 
     log.warn("server", "Node.js Inspector is enabled. You can connect to it via Chrome DevTools or VSCode.");
     log.warn("server", "Node.js Inspector is listening on:", inspector.url());
 
-    if (process.env.UPTIME_KUMA_IS_CONTAINER === "1") {
+    if (env("IS_CONTAINER") === "1") {
         log.warn(
             "server",
             "You need to expose the port 9229:9229 in your docker command or docker compose, and ssh tunneling in order to connect to it."
@@ -158,8 +159,8 @@ if (hostname) {
 const port = config.port;
 
 const disableFrameSameOrigin =
-    !!process.env.UPTIME_KUMA_DISABLE_FRAME_SAMEORIGIN || args["disable-frame-sameorigin"] || false;
-const cloudflaredToken = args["cloudflared-token"] || process.env.UPTIME_KUMA_CLOUDFLARED_TOKEN || undefined;
+    !!env("DISABLE_FRAME_SAMEORIGIN") || args["disable-frame-sameorigin"] || false;
+const cloudflaredToken = args["cloudflared-token"] || env("CLOUDFLARED_TOKEN") || undefined;
 
 /**
  * Run unit test after the server is ready

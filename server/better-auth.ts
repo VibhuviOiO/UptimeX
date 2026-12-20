@@ -1,3 +1,4 @@
+import { env as readEnv } from "./env";
 import { betterAuth } from "better-auth";
 import type { BetterAuthPlugin } from "better-auth";
 import { randomUUID } from "node:crypto";
@@ -32,11 +33,11 @@ export function genInternalEmail() {
 let authInstance: ReturnType<typeof createAuthInstance>;
 
 /**
- * Whether the HIBP password check is enabled (`UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK` / `--disable-leak-pwd-check`).
+ * Whether the HIBP password check is enabled (`UPTIMEX_DISABLE_LEAK_PWD_CHECK` / `--disable-leak-pwd-check`).
  * @returns True to run the check
  */
 function isHaveIBeenPwnedEnabled() {
-    const disableHibp = process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK;
+    const disableHibp = readEnv("DISABLE_LEAK_PWD_CHECK");
     const disabledByEnv = !!disableHibp && disableHibp !== "false" && disableHibp !== "0";
     return !disabledByEnv && !config.args["disable-leak-pwd-check"];
 }
@@ -125,10 +126,10 @@ function createAuthInstance() {
         );
     }
 
-    // Apply the UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK / --disable-leak-pwd-check setting
+    // Apply the UPTIMEX_DISABLE_LEAK_PWD_CHECK / --disable-leak-pwd-check setting
     haveIBeenPwnedOptions.enabled = isHaveIBeenPwnedEnabled();
     if (!haveIBeenPwnedOptions.enabled) {
-        log.warn("auth", "haveIBeenPwned password check is disabled (UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK).");
+        log.warn("auth", "haveIBeenPwned password check is disabled (UPTIMEX_DISABLE_LEAK_PWD_CHECK).");
     }
 
     const authDatabase = Database.createAuthDatabase(Database.dbConfig);
@@ -259,7 +260,7 @@ function createAuthInstance() {
  * @returns The authentication secret
  */
 export function getAuthSecret() {
-    const env = process.env.UPTIME_KUMA_AUTH_SECRET;
+    const env = readEnv("AUTH_SECRET");
     if (env) {
         return env;
     }

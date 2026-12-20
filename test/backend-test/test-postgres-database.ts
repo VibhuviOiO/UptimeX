@@ -20,7 +20,7 @@ test(
         timeout: 300000,
     },
     async () => {
-        process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK = "1";
+        process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK = "1";
 
         const postgres = await new PostgreSqlContainer("postgres:17")
             .withDatabase("kuma")

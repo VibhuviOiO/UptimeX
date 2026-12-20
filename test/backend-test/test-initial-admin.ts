@@ -61,20 +61,20 @@ test("creates the initial admin from env and ignores it afterwards", async (t) =
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 
     const testDb = new TestDB(dataDir);
-    const previousLeakCheck = process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK;
+    const previousLeakCheck = process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK;
 
     t.after(async () => {
         setEnv();
         if (previousLeakCheck === undefined) {
-            delete process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK;
+            delete process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK;
         } else {
-            process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK = previousLeakCheck;
+            process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK = previousLeakCheck;
         }
         await testDb.destroy();
     });
 
     await testDb.create();
-    process.env.UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK = "1";
+    process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK = "1";
     await auth(true);
 
     setEnv();

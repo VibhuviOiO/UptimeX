@@ -27,6 +27,9 @@ Open [http://localhost:3001](http://localhost:3001) and complete the first-run
 setup. The `/app/data` directory holds the application data and configuration;
 keep it on a named volume or a bind mount.
 
+Legacy `UPTIME_KUMA_*` environment variable names are still accepted for
+existing deployments.
+
 ### Run with Docker directly
 
 ```bash
@@ -89,7 +92,7 @@ The container listens on port `3001` and stores its data under `/app/data`.
 | Setting | Default | Description |
 | --- | --- | --- |
 | Container port | `3001` | HTTP port exposed by the image |
-| `UPTIME_KUMA_PORT` or `PORT` | `3001` | Override the listen port |
+| `UPTIMEX_PORT` or `PORT` | `3001` | Override the listen port |
 | Data directory | `/app/data` | Persistent application data and `db-config.json` |
 
 ### Database
@@ -99,19 +102,19 @@ variables below. They are also available through the web setup flow.
 
 | Variable | Description |
 | --- | --- |
-| `UPTIME_KUMA_DB_TYPE` | `sqlite`, `mariadb`, `postgres` or `embedded-mariadb` |
-| `UPTIME_KUMA_DB_HOSTNAME` | Database hostname |
-| `UPTIME_KUMA_DB_PORT` | Database port |
-| `UPTIME_KUMA_DB_NAME` | Database name |
-| `UPTIME_KUMA_DB_USERNAME` | Database username |
-| `UPTIME_KUMA_DB_PASSWORD` | Database password |
-| `UPTIME_KUMA_DB_SSL` | Set to `true` to enable SSL |
-| `UPTIME_KUMA_DB_CA` | CA certificate for SSL connections |
-| `UPTIME_KUMA_DB_SOCKET` | Optional Unix socket path |
-| `UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB` | Enabled by default in the full image; set to `0` to disable |
+| `UPTIMEX_DB_TYPE` | `sqlite`, `mariadb`, `postgres` or `embedded-mariadb` |
+| `UPTIMEX_DB_HOSTNAME` | Database hostname |
+| `UPTIMEX_DB_PORT` | Database port |
+| `UPTIMEX_DB_NAME` | Database name |
+| `UPTIMEX_DB_USERNAME` | Database username |
+| `UPTIMEX_DB_PASSWORD` | Database password |
+| `UPTIMEX_DB_SSL` | Set to `true` to enable SSL |
+| `UPTIMEX_DB_CA` | CA certificate for SSL connections |
+| `UPTIMEX_DB_SOCKET` | Optional Unix socket path |
+| `UPTIMEX_ENABLE_EMBEDDED_MARIADB` | Enabled by default in the full image; set to `0` to disable |
 
-For secret values, `UPTIME_KUMA_DB_USERNAME_FILE`, `UPTIME_KUMA_DB_PASSWORD_FILE`,
-`UPTIME_KUMA_DB_SSL_FILE` and `UPTIME_KUMA_DB_CA_FILE` can point to Docker
+For secret values, `UPTIMEX_DB_USERNAME_FILE`, `UPTIMEX_DB_PASSWORD_FILE`,
+`UPTIMEX_DB_SSL_FILE` and `UPTIMEX_DB_CA_FILE` can point to Docker
 secret files. Use either the direct variable or its `_FILE` variant, not both.
 
 ### Healthcheck
