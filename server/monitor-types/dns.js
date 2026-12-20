@@ -2,6 +2,7 @@ const { MonitorType } = require("./monitor-type");
 const { UP, log } = require("../../src/util");
 const dayjs = require("dayjs");
 const { R } = require("redbean-node");
+const { quoteIdentifier } = require("../database-sql");
 const { ConditionVariable } = require("../monitor-conditions/variables");
 const { defaultStringOperators } = require("../monitor-conditions/operators");
 const { ConditionExpressionGroup } = require("../monitor-conditions/expression");
@@ -90,7 +91,10 @@ class DnsMonitorType extends MonitorType {
         }
 
         if (monitor.dns_last_result !== dnsMessage && dnsMessage !== undefined) {
-            await R.exec("UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ", [dnsMessage, monitor.id]);
+            await R.exec(
+                `UPDATE ${quoteIdentifier("monitor")} SET dns_last_result = ? WHERE id = ? `,
+                [dnsMessage, monitor.id]
+            );
         }
 
         if (!conditionsResult) {

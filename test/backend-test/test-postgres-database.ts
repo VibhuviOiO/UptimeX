@@ -3,8 +3,10 @@ import assert from "node:assert";
 import fs from "node:fs";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { R } from "redbean-node";
+import dayjs from "dayjs";
 import { auth } from "../../server/better-auth";
 import Database from "../../server/database.js";
+import { quoteIdentifier } from "../../server/database-sql.js";
 import { Settings } from "../../server/settings.js";
 
 const dataDir = "./data/test-postgres-database";
@@ -73,6 +75,33 @@ test(
             const monitor = await R.findOne("monitor", " name = ? ", ["postgres-model"]);
             assert.ok(monitor);
             assert.strictEqual(monitor.active, 1);
+
+            await R.exec(
+                `UPDATE ${quoteIdentifier("monitor")} SET dns_last_result = ? WHERE id = ?`,
+                ["Records: 192.0.2.1", monitorID]
+            );
+            const updatedMonitor = await R.findOne("monitor", " name = ? ", ["postgres-model"]);
+            assert.strictEqual(updatedMonitor.dns_last_result, "Records: 192.0.2.1");
+
+            const heartbeat = R.dispense("heartbeat");
+            heartbeat.monitor_id = monitorID;
+            heartbeat.status = 1;
+            heartbeat.time = R.isoDateTimeMillis(dayjs.utc());
+            heartbeat.msg = "decimal ping";
+            heartbeat.ping = 0.108;
+            heartbeat.duration = 0;
+            heartbeat.retries = 0;
+            heartbeat.downCount = 0;
+            heartbeat.important = 0;
+            await R.store(heartbeat);
+
+            const storedHeartbeat = await R.findOne(
+                "heartbeat",
+                " monitor_id = ? ORDER BY id DESC ",
+                [monitorID]
+            );
+            assert.ok(storedHeartbeat);
+            assert.ok(Math.abs(Number(storedHeartbeat.ping) - 0.108) < 1e-9);
 
             await auth().api.createUser({
                 body: {

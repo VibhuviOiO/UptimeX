@@ -11,6 +11,7 @@ const {
     checkCertExpiryNotifications,
 } = require("../util");
 const { R } = require("redbean-node");
+const { quoteIdentifier } = require("../database-sql");
 
 /**
  * Globalping is a free and open-source tool that allows you to run network tests
@@ -330,7 +331,10 @@ class GlobalpingMonitorType extends MonitorType {
         }
 
         if (monitor.dns_last_result !== dnsMessage && dnsMessage !== undefined) {
-            await redbean.exec("UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ", [dnsMessage, monitor.id]);
+            await redbean.exec(
+                `UPDATE ${quoteIdentifier("monitor")} SET dns_last_result = ? WHERE id = ? `,
+                [dnsMessage, monitor.id]
+            );
         }
 
         heartbeat.ping = result.timings.total || 0;
