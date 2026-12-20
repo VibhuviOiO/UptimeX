@@ -83,6 +83,9 @@ COPY --chown=node:node package-lock.json package-lock.json
 RUN npm ci --omit=dev
 COPY . .
 USER root
+# The release script and tag workflow build the frontend into dist before
+# invoking Docker. Fail early if that artifact is missing.
+RUN test -f dist/index.html
 RUN npm run precompile-server && \
     find server src -name '*.ts' -delete && \
     rm -rf node_modules/tsx node_modules/esbuild node_modules/@esbuild
