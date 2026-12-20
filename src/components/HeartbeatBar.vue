@@ -655,6 +655,25 @@ export default {
                 // Calculate border radius based on current width (pill shape = half of width)
                 const borderRadius = width / 2;
 
+                const components = Array.isArray(beat?.components) ? beat.components : null;
+                if (components && components.length > 0) {
+                    const segmentHeight = height / components.length;
+                    ctx.save();
+                    this.roundRect(ctx, offsetX, offsetY, width, height, borderRadius);
+                    ctx.clip();
+                    components.forEach((status, componentIndex) => {
+                        ctx.fillStyle = this.getStatusColor(status, colors);
+                        ctx.fillRect(
+                            offsetX,
+                            offsetY + componentIndex * segmentHeight,
+                            width,
+                            segmentHeight
+                        );
+                    });
+                    ctx.restore();
+                    return;
+                }
+
                 // Get color based on beat status
                 let color = this.getBeatColor(beat, colors);
 
@@ -709,17 +728,30 @@ export default {
                 return colors.empty;
             }
 
-            const status = Number(beat.status);
+            return this.getStatusColor(beat.status, colors);
+        },
 
-            if (status === DOWN) {
+        /**
+         * Get a canvas color for a raw status value.
+         * @param {number|null|undefined} status Status value
+         * @param {object} colors Cached CSS colors
+         * @returns {string} CSS color
+         */
+        getStatusColor(status, colors) {
+            if (status === null || status === undefined || status === "") {
+                return colors.empty;
+            }
+            const numeric = Number(status);
+            if (numeric === DOWN) {
                 return colors.down;
-            } else if (status === PENDING) {
+            } else if (numeric === PENDING) {
                 return colors.pending;
-            } else if (status === MAINTENANCE) {
+            } else if (numeric === MAINTENANCE) {
                 return colors.maintenance;
-            } else {
+            } else if (numeric === UP) {
                 return colors.up;
             }
+            return colors.empty;
         },
 
         /**

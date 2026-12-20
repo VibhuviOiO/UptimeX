@@ -12,6 +12,8 @@ export interface StatusPageHistoryBeat {
     msg?: string;
     /** Response time, if present. */
     ping?: number | null;
+    /** Per-component statuses for a group bar bucket. */
+    components?: Array<number | null>;
 }
 
 /** A history bar can contain a beat, zero, or no data. */
@@ -64,15 +66,19 @@ export function combineGroupHeartbeatBars(
     }
 
     return Array.from({ length }, (_, index) => {
-        const entries = series
-            .map((bars) => bars[index])
-            .filter((entry): entry is StatusPageHistoryBeat => Boolean(entry) && entry !== 0);
+        const entriesByMonitor = series.map((bars) => bars[index]);
+        const entries = entriesByMonitor.filter(
+            (entry): entry is StatusPageHistoryBeat => Boolean(entry) && entry !== 0
+        );
 
         if (entries.length === 0) {
             return 0;
         }
 
-        const status = aggregateGroupStatus(entries.map((entry) => entry.status));
+        const components = entriesByMonitor.map((entry) =>
+            entry && entry !== 0 ? (entry.status ?? null) : null
+        );
+        const status = aggregateGroupStatus(components);
         if (status === undefined) {
             return 0;
         }
@@ -81,6 +87,7 @@ export function combineGroupHeartbeatBars(
             startTime: entries[0].startTime,
             time: entries[entries.length - 1].time,
             status,
+            components,
             msg: "",
             ping: null,
         };

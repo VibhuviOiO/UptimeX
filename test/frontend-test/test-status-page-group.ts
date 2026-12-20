@@ -34,11 +34,15 @@ describe("combineGroupHeartbeatBars()", () => {
         const combined = combineGroupHeartbeatBars([1, 2], bars);
         assert.strictEqual(combined.length, 4);
         assert.strictEqual(combined[0].status, DOWN);
+        assert.deepStrictEqual(combined[0].components, [UP, DOWN]);
         assert.strictEqual(combined[0].startTime, "start-0");
         assert.strictEqual(combined[0].time, "end-0");
         assert.strictEqual(combined[1].status, MAINTENANCE);
+        assert.deepStrictEqual(combined[1].components, [MAINTENANCE, UP]);
         assert.strictEqual(combined[2].status, UP);
+        assert.deepStrictEqual(combined[2].components, [UP, null]);
         assert.strictEqual(combined[3].status, UP);
+        assert.deepStrictEqual(combined[3].components, [null, UP]);
     });
 
     test("leaves fully empty buckets empty and handles missing monitors", () => {

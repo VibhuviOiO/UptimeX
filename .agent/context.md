@@ -154,9 +154,9 @@ call them.
   live status and adds aggregated bucket bars; the editor previews an unsaved
   range without replacing the global heartbeat list. Each public group card shows a
   summary row inside the same card with its worst component status, a
-  component count, and an aggregate full-width heartbeat bar combining its
-  component bars; expanding the group reveals the component rows and their
-  own full-width history bars. Status
+  component count, and an aggregate full-width heartbeat bar whose bucket is
+  split vertically into one coloured segment per component; expanding the
+  group reveals the component rows and their own full-width history bars. Status
   pages have public or internal
   visibility; internal pages require a signed-in session on the HTML, public
   API, RSS, manifest and badge routes, bypass the shared cache, send
