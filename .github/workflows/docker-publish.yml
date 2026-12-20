@@ -182,7 +182,7 @@ jobs:
 
             ready=0
             for _ in $(seq 1 60); do
-              if curl -fsS http://127.0.0.1:3009/ -o /tmp/uptimex-smoke-index.html; then
+              if curl -fsSL http://127.0.0.1:3009/ -o /tmp/uptimex-smoke-index.html; then
                 ready=1
                 break
               fi
