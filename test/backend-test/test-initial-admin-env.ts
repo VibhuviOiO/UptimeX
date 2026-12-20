@@ -65,9 +65,9 @@ async function startServer(env: Record<string, string>) {
         env: {
             ...baseEnv,
             DATA_DIR: dataDir,
-            UPTIME_KUMA_PORT: String(port),
-            UPTIME_KUMA_DB_TYPE: "sqlite",
-            UPTIME_KUMA_DISABLE_LEAK_PWD_CHECK: "1",
+            UPTIMEX_PORT: String(port),
+            UPTIMEX_DB_TYPE: "sqlite",
+            UPTIMEX_DISABLE_LEAK_PWD_CHECK: "1",
             ...env,
         },
         stdio: ["ignore", "pipe", "pipe"],

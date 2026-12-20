@@ -1,3 +1,4 @@
+import { env } from "./env";
 import express from "express";
 import https from "node:https";
 import fs from "node:fs";
@@ -177,7 +178,7 @@ export class UptimeKumaServer {
                 if (transport === "polling") {
                     callback(null, true);
                 } else if (transport === "websocket") {
-                    const bypass = process.env.UPTIME_KUMA_WS_ORIGIN_CHECK === "bypass";
+                    const bypass = env("WS_ORIGIN_CHECK") === "bypass";
                     if (bypass) {
                         log.info("auth", "WebSocket origin check is bypassed");
                         callback(null, true);
@@ -547,7 +548,7 @@ export class UptimeKumaServer {
      * @returns {void}
      */
     async startNSCDServices() {
-        if (process.env.UPTIME_KUMA_IS_CONTAINER) {
+        if (env("IS_CONTAINER")) {
             try {
                 log.info("services", "Starting nscd");
                 await execAsync("sudo service nscd start");
@@ -562,7 +563,7 @@ export class UptimeKumaServer {
      * @returns {void}
      */
     async stopNSCDServices() {
-        if (process.env.UPTIME_KUMA_IS_CONTAINER) {
+        if (env("IS_CONTAINER")) {
             try {
                 log.info("services", "Stopping nscd");
                 await execAsync("sudo service nscd stop");
@@ -616,7 +617,7 @@ export async function getInfo(hideVersion = false) {
     if (!hideVersion) {
         info.version = checkVersion.version;
         info.latestVersion = checkVersion.latestVersion;
-        info.isContainer = process.env.UPTIME_KUMA_IS_CONTAINER === "1";
+        info.isContainer = env("IS_CONTAINER") === "1";
         info.dbType = Database.dbConfig.type;
         info.runtime = {
             platform: process.platform, // linux or win32

@@ -273,3 +273,7 @@ Local E2E runs must use `HEADLESS_E2E_TESTS=1`; headed minimized Playwright
 screenshots can hang. `E2E_PORT` can isolate the test server from the running dev
 server. New release features must be covered by the E2E suite before the release
 is called complete.
+
+## Environment naming
+
+Runtime environment variables use `UPTIMEX_*` canonical names. Legacy `UPTIME_KUMA_*` names remain accepted by `server/env.js`, the Docker healthcheck and the logger fallback. Keep attribution and intentional internal upstream identifiers separate from user-facing configuration names.

@@ -34,7 +34,7 @@ describe("Reset password with Embedded MariaDB", { skip: !available }, () => {
                 bcrypt.hashSync(OLD_PASSWORD, 10),
             ]);
 
-            const env = { ...process.env, UPTIME_KUMA_PORT: "39999" };
+            const env = { ...process.env, UPTIMEX_PORT: "39999" };
             // TEST_BACKEND disables the CLI entry point, which is set by the test runner
             delete env.TEST_BACKEND;
             const result = childProcess.spawnSync(

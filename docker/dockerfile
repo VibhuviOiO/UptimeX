@@ -59,7 +59,7 @@ RUN curl -fsSL https://letsencrypt.org/certs/gen-y/root-ye.pem -o /usr/local/sha
 
 # Full runtime base: adds headless Chromium, fonts and embedded MariaDB.
 FROM base-slim AS base
-ENV UPTIME_KUMA_ENABLE_EMBEDDED_MARIADB=1
+ENV UPTIMEX_ENABLE_EMBEDDED_MARIADB=1
 
 RUN apt update && \
     apt --yes --no-install-recommends install chromium fonts-indic fonts-noto fonts-noto-cjk mariadb-server && \
@@ -98,7 +98,7 @@ RUN mkdir ./data
 FROM base AS release
 WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/VibhuviOiO/UptimeX"
-ENV UPTIME_KUMA_IS_CONTAINER=1
+ENV UPTIMEX_IS_CONTAINER=1
 ENV NODE_ENV=production
 ENV DUMB_INIT_SETSID=0
 COPY --chown=node:node --from=build /app /app
@@ -111,7 +111,7 @@ CMD ["node", "server/server.js"]
 FROM base-slim AS slim
 WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/VibhuviOiO/UptimeX"
-ENV UPTIME_KUMA_IS_CONTAINER=1
+ENV UPTIMEX_IS_CONTAINER=1
 ENV NODE_ENV=production
 ENV DUMB_INIT_SETSID=0
 COPY --chown=node:node --from=build /app /app
