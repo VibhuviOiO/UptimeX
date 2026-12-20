@@ -17,16 +17,23 @@ env:
   IMAGE_NAME: uptimex
 
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            arch: amd64
+            runner: ubuntu-latest
+          - platform: linux/arm64
+            arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       org_lower: ${{ steps.lowercase.outputs.org_lower }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -87,31 +94,68 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build once and push to both registries
+      - name: Build and push native image
         uses: docker/build-push-action@v5
         with:
           context: .
           file: docker/dockerfile
           target: release
           push: true
-          platforms: linux/amd64,linux/arm64
+          platforms: ${{ matrix.platform }}
           tags: |
-            ${{ env.DOCKERHUB_NAMESPACE }}/uptimex:latest
-            ${{ env.DOCKERHUB_NAMESPACE }}/uptimex:${{ steps.version.outputs.version }}
-            ${{ env.REGISTRY }}/${{ steps.lowercase.outputs.org_lower }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.REGISTRY }}/${{ steps.lowercase.outputs.org_lower }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
+            ${{ env.DOCKERHUB_NAMESPACE }}/uptimex:${{ steps.version.outputs.version }}-${{ matrix.arch }}
+            ${{ env.REGISTRY }}/${{ steps.lowercase.outputs.org_lower }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=min,scope=${{ matrix.arch }}
+
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_NAMESPACE }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch manifests
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          ORG_LOWER: ${{ needs.build.outputs.org_lower }}
+        run: |
+          set -euo pipefail
+
+          docker buildx imagetools create \
+            -t "${DOCKERHUB_NAMESPACE}/uptimex:${VERSION}" \
+            -t "${DOCKERHUB_NAMESPACE}/uptimex:latest" \
+            "${DOCKERHUB_NAMESPACE}/uptimex:${VERSION}-amd64" \
+            "${DOCKERHUB_NAMESPACE}/uptimex:${VERSION}-arm64"
+
+          docker buildx imagetools create \
+            -t "${REGISTRY}/${ORG_LOWER}/uptimex:${VERSION}" \
+            -t "${REGISTRY}/${ORG_LOWER}/uptimex:latest" \
+            "${REGISTRY}/${ORG_LOWER}/uptimex:${VERSION}-amd64" \
+            "${REGISTRY}/${ORG_LOWER}/uptimex:${VERSION}-arm64"
 
   smoke-test:
-    needs: build-and-push
+    needs: [build, merge]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Smoke-test both published images
         env:
-          VERSION: ${{ needs.build-and-push.outputs.version }}
-          ORG_LOWER: ${{ needs.build-and-push.outputs.org_lower }}
+          VERSION: ${{ needs.build.outputs.version }}
+          ORG_LOWER: ${{ needs.build.outputs.org_lower }}
           DOCKERHUB_NAMESPACE: vibhuvioio
           REGISTRY: ghcr.io
         run: |
