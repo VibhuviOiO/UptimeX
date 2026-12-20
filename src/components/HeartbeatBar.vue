@@ -249,7 +249,12 @@ export default {
          * @returns {string} The elapsed time in a minutes, hours or "now".
          */
         timeSinceLastBeat() {
-            const lastValidBeat = this.shortBeatList.at(-1);
+            // Aggregated bars can end in empty buckets. Measure from the
+            // newest check that actually has data.
+            const lastValidBeat = this.shortBeatList
+                .slice()
+                .reverse()
+                .find((beat) => beat && beat !== 0 && beat.status !== null);
             const seconds = dayjs().diff(dayjs.utc(lastValidBeat?.time), "seconds");
 
             let tolerance = 60 * 2; // default for when monitorList not available
@@ -322,6 +327,15 @@ export default {
             this.$nextTick(() => {
                 this.drawCanvas();
             });
+        },
+
+        normalizedHeartbeatBarDays() {
+            // The range may arrive after the bars first mounted (the range
+            // payload is fetched asynchronously), so re-request the bars once
+            // the configured window becomes known.
+            if (this.normalizedHeartbeatBarDays > 0) {
+                this.$nextTick(() => this.resize());
+            }
         },
 
         "$root.theme"() {
@@ -407,11 +421,12 @@ export default {
                     this.$refs.wrap.clientWidth / (this.beatWidth + this.beatHoverAreaPadding * 2)
                 );
 
-                // If maxBeat changed and we're in configured days mode, notify parent to reload data
-                if (newMaxBeat !== this.maxBeat && this.normalizedHeartbeatBarDays > 0) {
-                    this.maxBeat = newMaxBeat;
+                this.maxBeat = newMaxBeat;
 
-                    // Find the closest parent with reloadHeartbeatData method (StatusPage)
+                // The status page asks the server for one bucket per visible
+                // bar. Ask even when the width is unchanged so a just-loaded
+                // range configuration still fetches its first bucket set.
+                if (this.normalizedHeartbeatBarDays > 0) {
                     let parent = this.$parent;
                     while (parent && !parent.reloadHeartbeatData) {
                         parent = parent.$parent;
@@ -419,8 +434,6 @@ export default {
                     if (parent && parent.reloadHeartbeatData) {
                         parent.reloadHeartbeatData(newMaxBeat);
                     }
-                } else {
-                    this.maxBeat = newMaxBeat;
                 }
             }
         },

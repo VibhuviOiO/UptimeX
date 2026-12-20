@@ -145,7 +145,11 @@ call them.
   page editor is embedded in the slider with its own edit sidebar and preview.
   The editor never replaces the app's global heartbeat list with the
   status-page-only public heartbeat snapshot, so other monitors keep their
-  history while it is open. Existing edit/clone monitor routes remain full
+  history while it is open. Status pages can show the default last 100
+  heartbeats or a 7/30/60/90/180/365-day heartbeat bar; the public heartbeat
+  payload keeps the raw list for live status and adds aggregated bucket bars,
+  while the editor previews an unsaved range without replacing the global
+  heartbeat list. Existing edit/clone monitor routes remain full
   pages. Create Group, Set Up
   Notification, Set Up Proxy, Set Up
   Docker Host and Add Remote Browser use right-side Bootstrap modal sliders

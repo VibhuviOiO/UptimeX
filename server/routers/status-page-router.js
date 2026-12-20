@@ -8,6 +8,10 @@ const { badgeConstants } = require("../../src/util");
 const { makeBadge } = require("badge-maker");
 const { UptimeCalculator } = require("../uptime-calculator");
 const { quoteIdentifier } = require("../database-sql");
+const { normalizeStatusPageHeartbeatBarDays } = require("../../src/status-page-heartbeat");
+const {
+    getStatusPageHeartbeatBeats,
+} = require("../utils/status-page-heartbeats");
 
 let router = express.Router();
 
@@ -67,11 +71,19 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
 
     try {
         let heartbeatList = {};
+        let heartbeatBarList = {};
         let uptimeList = {};
 
         let slug = request.params.slug;
         slug = slug.toLowerCase();
         let statusPageID = await StatusPage.slugToID(slug);
+        const statusPage = await R.findOne("status_page", " id = ? ", [statusPageID]);
+        const configuredHeartbeatBarDays = normalizeStatusPageHeartbeatBarDays(statusPage?.heartbeat_bar_days);
+        const heartbeatBarDays =
+            request.query.days !== undefined
+                ? normalizeStatusPageHeartbeatBarDays(request.query.days)
+                : configuredHeartbeatBarDays;
+        const maxBeats = Math.min(Math.max(parseInt(request.query.maxBeats, 10) || 100, 1), 100);
 
         let monitorIDList = await R.getCol(
             `
@@ -100,10 +112,19 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
             const uptimeCalculator = await UptimeCalculator.getUptimeCalculator(monitorID);
             await uptimeCalculator.ensureHistoryLoaded();
             uptimeList[`${monitorID}_24`] = uptimeCalculator.get24Hour().uptime;
+
+            if (heartbeatBarDays > 0) {
+                heartbeatBarList[monitorID] = getStatusPageHeartbeatBeats(
+                    uptimeCalculator,
+                    heartbeatBarDays,
+                    maxBeats
+                );
+            }
         }
 
         response.json({
             heartbeatList,
+            heartbeatBarList,
             uptimeList,
         });
     } catch (error) {

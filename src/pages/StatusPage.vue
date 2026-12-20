@@ -114,6 +114,27 @@
                     </label>
                 </div>
 
+                <div class="my-3">
+                    <label for="heartbeat-bar-days" class="form-label">{{ $t("Heartbeat Bar Days") }}</label>
+                    <select
+                        id="heartbeat-bar-days"
+                        v-model.number="config.heartbeatBarDays"
+                        class="form-select"
+                        data-testid="heartbeat-bar-days-select"
+                    >
+                        <option v-for="days in heartbeatBarDayOptions" :key="days" :value="days">
+                            {{ days === 0 ? $t("Last 100 heartbeats") : $t("days", days) }}
+                        </option>
+                    </select>
+                    <div class="form-text">
+                        {{
+                            config.heartbeatBarDays === 0
+                                ? $t("Status page shows the last 100 heartbeats")
+                                : $t("Status page shows heartbeat history days", [config.heartbeatBarDays])
+                        }}
+                    </div>
+                </div>
+
                 <!-- Domain Name List -->
                 <div class="my-3">
                     <label class="form-label">
@@ -507,6 +528,8 @@
                     :edit-mode="enableEditMode"
                     :show-tags="config.showTags"
                     :show-certificate-expiry="config.showCertificateExpiry"
+                    :heartbeat-bar-days="config.heartbeatBarDays || 0"
+                    :heartbeat-bar-list="heartbeatBarList"
                     :show-only-last-heartbeat="config.showOnlyLastHeartbeat"
                 />
             </div>
@@ -652,6 +675,10 @@ import AnalyticsConsentBanner from "../components/AnalyticsConsentBanner.vue";
 import { getResBaseURL } from "../util-frontend";
 import { authClient } from "../auth-client";
 import {
+    normalizeStatusPageHeartbeatBarDays,
+    STATUS_PAGE_HEARTBEAT_BAR_DAY_OPTIONS,
+} from "../status-page-heartbeat";
+import {
     STATUS_PAGE_ALL_DOWN,
     STATUS_PAGE_ALL_UP,
     STATUS_PAGE_MAINTENANCE,
@@ -728,9 +755,14 @@ export default {
             enableEditIncidentMode: false,
             authenticated: false,
             config: {
+                heartbeatBarDays: 0,
                 analyticsType: null,
                 analyticsConsentRequired: false,
             },
+            heartbeatBarList: {},
+            heartbeatMaxBeats: 0,
+            heartbeatBarRequestKey: "",
+            heartbeatRequestSeq: 0,
             selectedMonitor: null,
             incident: null,
             previousIncident: null,
@@ -803,6 +835,10 @@ export default {
 
         editMode() {
             return this.enableEditMode && this.$root.socket.connected;
+        },
+
+        heartbeatBarDayOptions() {
+            return STATUS_PAGE_HEARTBEAT_BAR_DAY_OPTIONS;
         },
 
         editIncidentMode() {
@@ -947,6 +983,9 @@ export default {
                 this.$root.getSocket().emit("getStatusPage", this.slug, (res) => {
                     if (res.ok) {
                         this.config = res.config;
+                        this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(
+                            this.config.heartbeatBarDays
+                        );
 
                         if (!this.config.customCSS) {
                             this.config.customCSS = "body {\n" + "  \n" + "}\n";
@@ -984,6 +1023,12 @@ export default {
 
         "config.title"(title) {
             document.title = title;
+        },
+
+        "config.heartbeatBarDays"() {
+            if (this.enableEditMode) {
+                this.loadHeartbeatBarPreview();
+            }
         },
 
         "$root.monitorList"() {
@@ -1035,6 +1080,7 @@ export default {
         this.getData()
             .then((res) => {
                 this.config = res.data.config;
+                this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
 
                 if (!this.config.domainNameList) {
                     this.config.domainNameList = [];
@@ -1111,6 +1157,75 @@ export default {
         },
 
         /**
+         * Fetch the public heartbeat response for this status page.
+         * @param {object} params Extra query parameters
+         * @returns {Promise<object|null>} Response data, or null when superseded
+         */
+        fetchHeartbeatData(params = {}) {
+            const requestSeq = ++this.heartbeatRequestSeq;
+            return axios
+                .get("/api/status-page/heartbeat/" + this.slug, {
+                    params: {
+                        maxBeats: Math.max(1, this.heartbeatMaxBeats || 100),
+                        ...params,
+                    },
+                })
+                .then((res) => (requestSeq === this.heartbeatRequestSeq ? res.data : null));
+        },
+
+        /**
+         * Preview an unsaved range in the status page editor. Only the bar
+         * data changes; the raw heartbeat list used for live statuses and the
+         * favicon stays under the authenticated socket's control.
+         * @returns {void}
+         */
+        loadHeartbeatBarPreview() {
+            const days = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+            if (days === 0) {
+                this.heartbeatBarList = {};
+                return;
+            }
+
+            const maxBeats = Math.max(1, this.heartbeatMaxBeats || 100);
+            this.heartbeatBarRequestKey = `${days}:${maxBeats}`;
+            this.fetchHeartbeatData({ days }).then((data) => {
+                if (data && this.enableEditMode) {
+                    this.heartbeatBarList = data.heartbeatBarList || {};
+                }
+            });
+        },
+
+        /**
+         * Reload the bar when its width changes and ask the server for the
+         * matching bucket count.
+         * @param {number} maxBeats Maximum number of bars that fit
+         * @returns {void}
+         */
+        reloadHeartbeatData(maxBeats) {
+            if (!maxBeats) {
+                return;
+            }
+
+            const days = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
+            const requestKey = `${days}:${maxBeats}`;
+            if (requestKey === this.heartbeatBarRequestKey) {
+                return;
+            }
+
+            this.heartbeatBarRequestKey = requestKey;
+            this.heartbeatMaxBeats = maxBeats;
+            if (days === 0) {
+                return;
+            }
+
+            if (this.enableEditMode) {
+                this.loadHeartbeatBarPreview();
+            } else {
+                this.updateHeartbeatList();
+            }
+        },
+
+        /**
          * Update the heartbeat list and update favicon if necessary
          * @returns {void}
          */
@@ -1124,11 +1239,16 @@ export default {
 
             // If editMode, it will use the data from websocket.
             if (!this.editMode) {
-                axios.get("/api/status-page/heartbeat/" + this.slug).then((res) => {
-                    const { heartbeatList, uptimeList } = res.data;
+                this.fetchHeartbeatData().then((data) => {
+                    if (!data) {
+                        return;
+                    }
+
+                    const { heartbeatList, heartbeatBarList, uptimeList } = data;
 
                     this.$root.heartbeatList = heartbeatList;
                     this.$root.uptimeList = uptimeList;
+                    this.heartbeatBarList = heartbeatBarList || {};
                     applyHeartbeatSnapshot(this.$root, heartbeatList, this.$t.bind(this));
 
                     const heartbeatIds = Object.keys(heartbeatList);
@@ -1189,6 +1309,7 @@ export default {
 
                 // Try to fix #1658
                 this.loadedData = true;
+                this.loadHeartbeatBarPreview();
             }
         },
 

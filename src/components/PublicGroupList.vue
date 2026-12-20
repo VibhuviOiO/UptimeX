@@ -116,7 +116,12 @@
                                             </div>
                                         </div>
                                         <div :key="$root.userHeartbeatBar" class="col-3 col-xl-6">
-                                            <HeartbeatBar size="mid" :monitor-id="monitor.element.id" />
+                                            <HeartbeatBar
+                                                size="mid"
+                                                :monitor-id="monitor.element.id"
+                                                :heartbeat-list="monitorHeartbeatList(monitor.element)"
+                                                :heartbeat-bar-days="monitorHeartbeatBarDays(monitor.element)"
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -165,6 +170,16 @@ export default {
         showOnlyLastHeartbeat: {
             type: Boolean,
         },
+        /** Heartbeat bar range in days */
+        heartbeatBarDays: {
+            type: Number,
+            default: 0,
+        },
+        /** Aggregated heartbeat bars keyed by monitor ID */
+        heartbeatBarList: {
+            type: Object,
+            default: null,
+        },
     },
     data() {
         return {};
@@ -175,6 +190,32 @@ export default {
         },
     },
     methods: {
+        /**
+         * Get the configured heartbeat range for a monitor. A monitor that
+         * exists only in the editor has no aggregated list yet; show its raw
+         * beats until the page is saved and reloaded.
+         * @param {object} monitor Monitor
+         * @returns {number} Days for the heartbeat bar
+         */
+        monitorHeartbeatBarDays(monitor) {
+            if (this.heartbeatBarDays > 0 && this.heartbeatBarList && !(monitor.id in this.heartbeatBarList)) {
+                return 0;
+            }
+            return this.heartbeatBarDays;
+        },
+
+        /**
+         * Get the aggregated heartbeat bars for a monitor.
+         * @param {object} monitor Monitor
+         * @returns {Array|null} Buckets, or null to use the raw beats
+         */
+        monitorHeartbeatList(monitor) {
+            if (Number(this.monitorHeartbeatBarDays(monitor)) > 0) {
+                return this.heartbeatBarList?.[monitor.id] ?? null;
+            }
+            return null;
+        },
+
         /**
          * Toggle collapsed state for a group
          * @param {object} group Group to toggle
