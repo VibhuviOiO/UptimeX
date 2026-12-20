@@ -152,10 +152,11 @@ call them.
   Hidden history returns only the latest heartbeat for live status and no
   aggregate/uptime data. The public heartbeat payload keeps the raw list for
   live status and adds aggregated bucket bars; the editor previews an unsaved
-  range without replacing the global heartbeat list. Each public group shows a
-  summary row with its worst component status, a component count, and an
-  aggregate heartbeat bar combining its component bars; expanding the group
-  reveals the component rows and their own full-width history bars. Status
+  range without replacing the global heartbeat list. Each public group card shows a
+  summary row inside the same card with its worst component status, a
+  component count, and an aggregate full-width heartbeat bar combining its
+  component bars; expanding the group reveals the component rows and their
+  own full-width history bars. Status
   pages have public or internal
   visibility; internal pages require a signed-in session on the HTML, public
   API, RSS, manifest and badge routes, bypass the shared cache, send

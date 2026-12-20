@@ -29,32 +29,33 @@
                     />
                 </h2>
 
-                <div
-                    v-if="showHistory || groupStatus(group.element) !== undefined"
-                    class="group-summary"
-                    data-testid="group-summary"
-                >
-                    <div class="group-summary-meta">
-                        <Status
-                            v-if="groupStatus(group.element) !== undefined"
-                            :status="groupStatus(group.element)"
-                        />
-                        <span class="group-component-count">
-                            {{ $t("components", group.element.monitorList.length) }}
-                        </span>
+                <div class="shadow-box monitor-list mt-4 position-relative">
+                    <div
+                        v-if="showHistory || groupStatus(group.element) !== undefined"
+                        class="group-summary"
+                        data-testid="group-summary"
+                    >
+                        <div class="group-summary-meta">
+                            <Status
+                                v-if="groupStatus(group.element) !== undefined"
+                                :status="groupStatus(group.element)"
+                            />
+                            <span class="group-component-count">
+                                {{ $t("components", group.element.monitorList.length) }}
+                            </span>
+                        </div>
+                        <div v-if="showHistory" class="group-heartbeat" data-testid="group-heartbeat">
+                            <HeartbeatBar
+                                size="mid"
+                                :monitor-id="group.element.id"
+                                :heartbeat-list="groupHeartbeatList(group.element)"
+                                :heartbeat-bar-days="heartbeatBarDays"
+                            />
+                        </div>
                     </div>
-                    <div v-if="showHistory" class="group-heartbeat" data-testid="group-heartbeat">
-                        <HeartbeatBar
-                            size="mid"
-                            :monitor-id="group.element.id"
-                            :heartbeat-list="groupHeartbeatList(group.element)"
-                            :heartbeat-bar-days="heartbeatBarDays"
-                        />
-                    </div>
-                </div>
 
-                <transition name="slide-fade-up">
-                    <div v-if="!isGroupCollapsed(group.element)" class="shadow-box monitor-list mt-4 position-relative">
+                    <transition name="slide-fade-up">
+                        <div v-if="!isGroupCollapsed(group.element)">
                         <div v-if="group.element.monitorList.length === 0" class="text-center no-monitor-msg">
                             {{ $t("No Monitors") }}
                         </div>
@@ -162,6 +163,7 @@
                         </Draggable>
                     </div>
                 </transition>
+            </div>
             </div>
         </template>
     </Draggable>
@@ -445,10 +447,7 @@ export default {
 }
 
 .no-monitor-msg {
-    position: absolute;
-    width: 100%;
-    top: 20px;
-    left: 0;
+    padding: 20px;
 }
 
 .monitor-list {
@@ -496,7 +495,7 @@ export default {
 }
 
 .group-summary {
-    margin-top: 8px;
+    padding: 13px 15px 10px;
 }
 
 .group-summary-meta {
