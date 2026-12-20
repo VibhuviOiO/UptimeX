@@ -8,7 +8,7 @@
   `VibhuviOiO/UptimeX`.
 - **Attribution:** keep the upstream copyright and permission notice in
   `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
-- **Version:** `package.json` is the source of truth (`1.1.0`). The server and
+- **Version:** `package.json` is the source of truth (`1.1.1`). The server and
   the About page's frontend/backend version both derive from it.
 - **Product page:** `https://vibhuvioio.com/uptimex/` holds the OiO website
   reference, screenshots and GitHub home link; the app's Help item links there.

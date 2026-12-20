@@ -145,14 +145,14 @@ test.describe("Setup and settings sliders", () => {
         await expect(page).toHaveURL(/\/$/);
     });
 
-    test("About shows version 1.1.0 and keeps upstream attribution", async ({ page }) => {
+    test("About shows version 1.1.1 and keeps upstream attribution", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
         await page.goto("./settings/about");
 
         await expect(page.getByTestId("form-slider")).toBeVisible();
-        await expect(page.getByText("Version: 1.1.0", { exact: true })).toBeVisible();
-        await expect(page.getByText("Frontend Version: 1.1.0", { exact: true })).toBeVisible();
+        await expect(page.getByText("Version: 1.1.1", { exact: true })).toBeVisible();
+        await expect(page.getByText("Frontend Version: 1.1.1", { exact: true })).toBeVisible();
         await expect(page.locator('a[href="https://github.com/louislam/uptime-kuma"]')).toBeVisible();
         await expect(page.getByText("Font Twemoji by Twitter licensed under")).toHaveCount(0);
     });
