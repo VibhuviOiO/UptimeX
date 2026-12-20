@@ -34,7 +34,15 @@
                     class="group-summary"
                     data-testid="group-summary"
                 >
-                    <Status v-if="groupStatus(group.element) !== undefined" :status="groupStatus(group.element)" />
+                    <div class="group-summary-meta">
+                        <Status
+                            v-if="groupStatus(group.element) !== undefined"
+                            :status="groupStatus(group.element)"
+                        />
+                        <span class="group-component-count">
+                            {{ $t("components", group.element.monitorList.length) }}
+                        </span>
+                    </div>
                     <div v-if="showHistory" class="group-heartbeat" data-testid="group-heartbeat">
                         <HeartbeatBar
                             size="mid"
@@ -64,10 +72,7 @@
                             <template #item="monitor">
                                 <div class="item" data-testid="monitor">
                                     <div class="row">
-                                        <div
-                                            class="small-padding"
-                                            :class="showHistory ? 'col-9 col-xl-6' : 'col-12'"
-                                        >
+                                        <div class="col-12 small-padding">
                                             <div class="info">
                                                 <font-awesome-icon
                                                     v-if="editMode"
@@ -139,7 +144,11 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div v-if="showHistory" :key="$root.userHeartbeatBar" class="col-3 col-xl-6">
+                                        <div
+                                            v-if="showHistory"
+                                            :key="$root.userHeartbeatBar"
+                                            class="col-12 monitor-heartbeat-row"
+                                        >
                                             <HeartbeatBar
                                                 size="mid"
                                                 :monitor-id="monitor.element.id"
@@ -487,25 +496,27 @@ export default {
 }
 
 .group-summary {
-    display: flex;
-    align-items: center;
-    gap: 12px;
     margin-top: 8px;
 }
 
-.group-heartbeat {
-    flex: 1 1 auto;
-    min-width: 0;
+.group-summary-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
 }
 
-@media (max-width: 576px) {
-    .group-summary {
-        flex-wrap: wrap;
-    }
+.group-component-count {
+    color: $secondary-text;
+    font-size: 12px;
+}
 
-    .group-heartbeat {
-        flex-basis: 100%;
-    }
+.group-heartbeat {
+    width: 100%;
+}
+
+.monitor-heartbeat-row {
+    margin-top: 6px;
 }
 
 .collapse-toggle {

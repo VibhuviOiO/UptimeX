@@ -153,14 +153,17 @@ call them.
   aggregate/uptime data. The public heartbeat payload keeps the raw list for
   live status and adds aggregated bucket bars; the editor previews an unsaved
   range without replacing the global heartbeat list. Each public group shows a
-  summary row with its worst component status and an aggregate heartbeat bar
-  combining its component bars; expanding the group reveals the component
-  rows and their own history bars. Status pages have public or internal
+  summary row with its worst component status, a component count, and an
+  aggregate heartbeat bar combining its component bars; expanding the group
+  reveals the component rows and their own full-width history bars. Status
+  pages have public or internal
   visibility; internal pages require a signed-in session on the HTML, public
   API, RSS, manifest and badge routes, bypass the shared cache, send
   `private, no-store`, and are excluded from public entry-page choices. The
   global dashboard loading bar resets when entering non-dashboard routes, so
-  public status pages and settings do not keep a stale loading bar. Existing
+  public status pages and settings do not keep a stale loading bar; it also
+  does not restart when returning to the dashboard after the monitor list is
+  already loaded. Existing
   edit/clone
   monitor routes remain full
   pages. Create Group, Set Up

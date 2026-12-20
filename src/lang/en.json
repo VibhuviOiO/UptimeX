@@ -1173,6 +1173,7 @@
     "Public": "Public",
     "Internal": "Internal",
     "Internal (sign-in required)": "Internal (sign-in required)",
+    "components": "{n} component | {n} components",
     "Only signed-in UptimeX users can view this status page.":
         "Only signed-in UptimeX users can view this status page.",
     "Anyone with the link can view this status page.": "Anyone with the link can view this status page.",

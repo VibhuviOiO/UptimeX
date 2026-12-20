@@ -53,11 +53,11 @@ test(
             assert.ok(tableNames.has("heartbeat"));
             assert.ok(tableNames.has("better_auth_user"));
             const statusPageHistoryColumns = await R.getAll(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = 'status_page' AND column_name IN ('heartbeat_bar_days', 'show_history') ORDER BY column_name"
+                "SELECT column_name FROM information_schema.columns WHERE table_name = 'status_page' AND column_name IN ('heartbeat_bar_days', 'show_history', 'visibility') ORDER BY column_name"
             );
             assert.deepStrictEqual(
                 statusPageHistoryColumns.map((row) => row.column_name),
-                ["heartbeat_bar_days", "show_history"]
+                ["heartbeat_bar_days", "show_history", "visibility"]
             );
 
             await Settings.set("postgres-test-key", "postgres-test-value", "general");

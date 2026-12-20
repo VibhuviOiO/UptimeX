@@ -83,6 +83,7 @@ export default {
             beatHoverAreaPadding: 4,
             move: false,
             maxBeat: -1,
+            wrapWidth: 0,
             // Tooltip data
             tooltipVisible: false,
             tooltipContent: null,
@@ -178,6 +179,23 @@ export default {
             return placeholders.concat(this.beatList.slice(start));
         },
 
+        /**
+         * Width of one bar slot. Configured ranges stretch their bars over the
+         * full available row, even when fewer buckets fit than raw beats.
+         * @returns {number} Slot width in pixels
+         */
+        beatFullWidth() {
+            const defaultWidth = this.beatWidth + this.beatHoverAreaPadding * 2;
+            if (
+                this.normalizedHeartbeatBarDays > 0 &&
+                this.wrapWidth > 0 &&
+                this.shortBeatList.length > 0
+            ) {
+                return Math.max(this.beatWidth, this.wrapWidth / this.shortBeatList.length);
+            }
+            return defaultWidth;
+        },
+
         wrapStyle() {
             let topBottom = (this.beatHeight * this.hoverScale - this.beatHeight) / 2;
             let leftRight = (this.beatWidth * this.hoverScale - this.beatWidth) / 2;
@@ -222,7 +240,7 @@ export default {
          */
         timeStyle() {
             return {
-                "margin-left": this.numPadding * (this.beatWidth + this.beatHoverAreaPadding * 2) + "px",
+                "margin-left": this.numPadding * this.beatFullWidth + "px",
             };
         },
 
@@ -276,8 +294,7 @@ export default {
          * @returns {number} Canvas width in pixels
          */
         canvasWidth() {
-            const beatFullWidth = this.beatWidth + this.beatHoverAreaPadding * 2;
-            return this.shortBeatList.length * beatFullWidth;
+            return this.shortBeatList.length * this.beatFullWidth;
         },
 
         /**
@@ -324,6 +341,14 @@ export default {
 
         shortBeatList() {
             // Triggers on beatList, maxBeat, or move changes
+            this.$nextTick(() => {
+                this.drawCanvas();
+            });
+        },
+
+        canvasWidth() {
+            // A resize can change the stretched slot width without changing
+            // the beat array; repaint the canvas at its new width.
             this.$nextTick(() => {
                 this.drawCanvas();
             });
@@ -417,8 +442,9 @@ export default {
          */
         resize() {
             if (this.$refs.wrap) {
+                this.wrapWidth = this.$refs.wrap.clientWidth;
                 const newMaxBeat = Math.floor(
-                    this.$refs.wrap.clientWidth / (this.beatWidth + this.beatHoverAreaPadding * 2)
+                    this.wrapWidth / (this.beatWidth + this.beatHoverAreaPadding * 2)
                 );
 
                 this.maxBeat = newMaxBeat;
@@ -515,8 +541,7 @@ export default {
                 this.tooltipContent = beat;
 
                 // Calculate the beat's position within the canvas
-                const beatFullWidth = this.beatWidth + this.beatHoverAreaPadding * 2;
-                const beatCenterX = beatIndex * beatFullWidth + beatFullWidth / 2;
+                const beatCenterX = beatIndex * this.beatFullWidth + this.beatFullWidth / 2;
 
                 // Convert to viewport coordinates
                 const x = canvasRect.left + beatCenterX;
@@ -595,7 +620,7 @@ export default {
             // Clear canvas
             ctx.clearRect(0, 0, this.canvasWidth, this.canvasHeight);
 
-            const beatFullWidth = this.beatWidth + this.beatHoverAreaPadding * 2;
+            const beatFullWidth = this.beatFullWidth;
             const centerY = this.canvasHeight / 2;
 
             // Cache CSS colors once per redraw
@@ -611,7 +636,7 @@ export default {
 
             // Draw each beat
             this.shortBeatList.forEach((beat, index) => {
-                const x = index * beatFullWidth + this.beatHoverAreaPadding;
+                const x = index * beatFullWidth + (beatFullWidth - this.beatWidth) / 2;
                 const isHovered = index === this.hoveredBeatIndex;
 
                 let width = this.beatWidth;
@@ -734,8 +759,7 @@ export default {
 
             const rect = canvas.getBoundingClientRect();
             const x = event.clientX - rect.left;
-            const beatFullWidth = this.beatWidth + this.beatHoverAreaPadding * 2;
-            const beatIndex = Math.floor(x / beatFullWidth);
+            const beatIndex = Math.floor(x / this.beatFullWidth);
 
             if (beatIndex >= 0 && beatIndex < this.shortBeatList.length) {
                 const beat = this.shortBeatList[beatIndex];

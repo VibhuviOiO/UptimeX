@@ -65,6 +65,15 @@ export default {
             if (this.$root.loginRequired) {
                 return;
             }
+            // The socket data is already in memory after the first load. Returning
+            // to the dashboard must not restart a bar that no new monitorList
+            // event will ever finish.
+            if (this.$root.monitorListLoaded) {
+                if (this.$root.dashboardLoadProgress > 0 && this.$root.dashboardLoadProgress < 100) {
+                    this.$root.dashboardLoadProgress = 0;
+                }
+                return;
+            }
             const current = this.$root.dashboardLoadProgress || 0;
             const next = this.progressController.routeProgress(this.$route.path, current);
             if (next !== this.$root.dashboardLoadProgress) {
