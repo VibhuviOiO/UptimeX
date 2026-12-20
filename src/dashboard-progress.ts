@@ -49,10 +49,10 @@ export class DashboardProgress {
      * @returns Progress after the route change
      */
     routeProgress(path: string, current: number): number {
-        if ((path === "/" || path === "/monitors" || path === "/dashboard") && !current) {
-            return ROUTE_PROGRESS;
+        if (path === "/" || path === "/monitors" || path === "/dashboard") {
+            return current || ROUTE_PROGRESS;
         }
-        return current;
+        return 0;
     }
 
     /**

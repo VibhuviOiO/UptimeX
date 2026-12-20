@@ -16,6 +16,21 @@
                     <input id="title" v-model="config.title" type="text" class="form-control" />
                 </div>
 
+                <div class="my-3">
+                    <label for="visibility" class="form-label">{{ $t("Visibility") }}</label>
+                    <select id="visibility" v-model="config.visibility" class="form-select" data-testid="visibility-select">
+                        <option value="public">{{ $t("Public") }}</option>
+                        <option value="internal">{{ $t("Internal (sign-in required)") }}</option>
+                    </select>
+                    <div class="form-text">
+                        {{
+                            config.visibility === "internal"
+                                ? $t("Only signed-in UptimeX users can view this status page.")
+                                : $t("Anyone with the link can view this status page.")
+                        }}
+                    </div>
+                </div>
+
                 <!-- Description -->
                 <div class="my-3">
                     <label for="description" class="form-label">{{ $t("Description") }}</label>
@@ -316,6 +331,9 @@
 
                 <!-- Title -->
                 <Editable v-model="config.title" tag="span" :contenteditable="editMode" :noNL="true" />
+                <span v-if="config.visibility === 'internal'" class="badge rounded-pill bg-secondary ms-2">
+                    {{ $t("Internal") }}
+                </span>
             </h1>
 
             <!-- Admin functions -->
@@ -707,6 +725,7 @@ import {
     normalizeStatusPageShowHistory,
     STATUS_PAGE_HEARTBEAT_BAR_DAY_OPTIONS,
 } from "../status-page-heartbeat";
+import { normalizeStatusPageVisibility } from "../status-page-access";
 import {
     STATUS_PAGE_ALL_DOWN,
     STATUS_PAGE_ALL_UP,
@@ -784,6 +803,7 @@ export default {
             enableEditIncidentMode: false,
             authenticated: false,
             config: {
+                visibility: "public",
                 showHistory: true,
                 heartbeatBarDays: DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS,
                 analyticsType: null,
@@ -1025,6 +1045,7 @@ export default {
                             this.config.heartbeatBarDays
                         );
                         this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
+                        this.config.visibility = normalizeStatusPageVisibility(this.config.visibility);
                         if (!this.publicHistoryDays) {
                             this.publicHistoryDays = this.config.heartbeatBarDays;
                         }
@@ -1130,6 +1151,7 @@ export default {
                 this.config = res.data.config;
                 this.config.heartbeatBarDays = normalizeStatusPageHeartbeatBarDays(this.config.heartbeatBarDays);
                 this.config.showHistory = normalizeStatusPageShowHistory(this.config.showHistory);
+                this.config.visibility = normalizeStatusPageVisibility(this.config.visibility);
                 this.publicHistoryDays = this.config.heartbeatBarDays;
 
                 if (!this.config.domainNameList) {
@@ -1193,7 +1215,7 @@ export default {
                     })
                 );
             } else {
-                return axios.get("/api/status-page/" + this.slug);
+                return axios.get("/api/status-page/" + this.slug, { withCredentials: true });
             }
         },
 
@@ -1219,6 +1241,7 @@ export default {
                         maxBeats: Math.max(1, this.heartbeatMaxBeats || 100),
                         ...params,
                     },
+                    withCredentials: true,
                 })
                 .then((res) => (requestSeq === this.heartbeatRequestSeq ? res.data : null));
         },
@@ -1689,7 +1712,7 @@ export default {
                     ? `/api/status-page/${this.slug}/incident-history?cursor=${encodeURIComponent(cursor)}`
                     : `/api/status-page/${this.slug}/incident-history`;
                 axios
-                    .get(url)
+                    .get(url, { withCredentials: true })
                     .then((res) => {
                         this.incidentHistoryLoading = false;
                         if (res.data.ok) {

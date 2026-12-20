@@ -2,7 +2,7 @@ let express = require("express");
 const apicache = require("../utils/response-cache");
 const { UptimeKumaServer } = require("../uptime-kuma-server");
 const StatusPage = require("../model/status_page");
-const { allowDevAllOrigin, sendHttpError } = require("../util");
+const { allowDevOrigin, sendHttpError } = require("../util");
 const { R } = require("redbean-node");
 const { badgeConstants } = require("../../src/util");
 const { makeBadge } = require("badge-maker");
@@ -13,6 +13,7 @@ const {
     normalizeStatusPageShowHistory,
 } = require("../../src/status-page-heartbeat");
 const { getSessionFromHeaders } = require("../better-auth");
+const { canAccessStatusPage, isInternalStatusPage } = require("../status-page-access");
 const {
     getStatusPageHeartbeatBeats,
 } = require("../utils/status-page-heartbeats");
@@ -20,34 +21,89 @@ const {
 let router = express.Router();
 
 let cache = apicache.middleware;
-const heartbeatCache = cache("1 minutes");
 const server = UptimeKumaServer.getInstance();
 
-router.get("/status/:slug", cache("5 minutes"), async (request, response) => {
+/**
+ * Load the status page and enforce internal-page access before a cached
+ * public response can be served.
+ * @param {object} request Express request
+ * @param {object} response Express response
+ * @param {Function} next Express next callback
+ * @returns {Promise<void>} Resolves after the middleware continues
+ */
+async function statusPageAccess(request, response, next) {
+    try {
+        allowDevOrigin(request, response);
+        const slug = (request.params.slug || "default").toLowerCase();
+        const statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
+        request.statusPageRecord = statusPage;
+
+        if (!statusPage) {
+            return next();
+        }
+
+        if (!(await canAccessStatusPage(statusPage, request))) {
+            response.setHeader("Cache-Control", "private, no-store");
+            response.status(404).send("Not Found");
+            return;
+        }
+
+        if (isInternalStatusPage(statusPage)) {
+            response.setHeader("Cache-Control", "private, no-store");
+        }
+
+        return next();
+    } catch (error) {
+        return next(error);
+    }
+}
+
+/**
+ * Cache only public status-page responses. Internal pages bypass the shared
+ * cache even when the request is authenticated.
+ * @param {string} duration Cache duration
+ * @returns {Function} Express middleware
+ */
+function publicStatusPageCache(duration) {
+    const middleware = cache(duration);
+    return (request, response, next) => {
+        if (isInternalStatusPage(request.statusPageRecord)) {
+            return next();
+        }
+        return middleware(request, response, next);
+    };
+}
+
+const pageCache = publicStatusPageCache("5 minutes");
+const heartbeatCache = publicStatusPageCache("1 minutes");
+const manifestCache = publicStatusPageCache("1440 minutes");
+const incidentCache = publicStatusPageCache("5 minutes");
+const badgeCache = publicStatusPageCache("5 minutes");
+
+router.get("/status/:slug", statusPageAccess, pageCache, async (request, response) => {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug, request);
 });
 
-router.get("/status/:slug/rss", cache("5 minutes"), async (request, response) => {
+router.get("/status/:slug/rss", statusPageAccess, pageCache, async (request, response) => {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
     await StatusPage.handleStatusPageRSSResponse(response, slug, request);
 });
 
-router.get("/status", cache("5 minutes"), async (request, response) => {
+router.get("/status", statusPageAccess, pageCache, async (request, response) => {
     let slug = "default";
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug, request);
 });
 
-router.get("/status-page", cache("5 minutes"), async (request, response) => {
+router.get("/status-page", statusPageAccess, pageCache, async (request, response) => {
     let slug = "default";
-    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug);
+    await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug, request);
 });
 
 // Status page config, incident, monitor list
-router.get("/api/status-page/:slug", cache("5 minutes"), async (request, response) => {
-    allowDevAllOrigin(response);
+router.get("/api/status-page/:slug", statusPageAccess, pageCache, async (request, response) => {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
 
@@ -73,6 +129,7 @@ router.get("/api/status-page/:slug", cache("5 minutes"), async (request, respons
 // Can fetch only if published
 router.get(
     "/api/status-page/heartbeat/:slug",
+    statusPageAccess,
     (request, response, next) => {
         // Range selection must not reuse another range's cached payload. The
         // default (no days) response can still use the short public cache.
@@ -82,7 +139,6 @@ router.get(
         return heartbeatCache(request, response, next);
     },
     async (request, response) => {
-    allowDevAllOrigin(response);
 
     try {
         let heartbeatList = {};
@@ -168,8 +224,7 @@ router.get(
 );
 
 // Status page's manifest.json
-router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {
-    allowDevAllOrigin(response);
+router.get("/api/status-page/:slug/manifest.json", statusPageAccess, manifestCache, async (request, response) => {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
 
@@ -200,8 +255,7 @@ router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async 
     }
 });
 
-router.get("/api/status-page/:slug/incident-history", cache("5 minutes"), async (request, response) => {
-    allowDevAllOrigin(response);
+router.get("/api/status-page/:slug/incident-history", statusPageAccess, incidentCache, async (request, response) => {
 
     try {
         let slug = request.params.slug;
@@ -225,8 +279,7 @@ router.get("/api/status-page/:slug/incident-history", cache("5 minutes"), async 
 });
 
 // overall status-page status badge
-router.get("/api/status-page/:slug/badge", cache("5 minutes"), async (request, response) => {
-    allowDevAllOrigin(response);
+router.get("/api/status-page/:slug/badge", statusPageAccess, badgeCache, async (request, response) => {
     let slug = request.params.slug;
     slug = slug.toLowerCase();
     const statusPageID = await StatusPage.slugToID(slug);

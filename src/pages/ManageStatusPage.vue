@@ -30,7 +30,15 @@
                     >
                         <img :src="icon(statusPage.icon)" alt class="logo me-2" />
                         <div class="info">
-                            <div class="title">{{ statusPage.title }}</div>
+                            <div class="title">
+                                {{ statusPage.title }}
+                                <span
+                                    v-if="statusPage.visibility === 'internal'"
+                                    class="badge rounded-pill bg-secondary"
+                                >
+                                    {{ $t("Internal") }}
+                                </span>
+                            </div>
                             <div class="slug">/status/{{ statusPage.slug }}</div>
                         </div>
                         <div class="actions">

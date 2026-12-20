@@ -1169,6 +1169,13 @@
     "Show History": "Show History",
     "Default History Range": "Default History Range",
     "History": "History",
+    "Visibility": "Visibility",
+    "Public": "Public",
+    "Internal": "Internal",
+    "Internal (sign-in required)": "Internal (sign-in required)",
+    "Only signed-in UptimeX users can view this status page.":
+        "Only signed-in UptimeX users can view this status page.",
+    "Anyone with the link can view this status page.": "Anyone with the link can view this status page.",
     "Visitors can change the history range on the public status page.":
         "Visitors can change the history range on the public status page.",
     "History is hidden from visitors.": "History is hidden from visitors.",

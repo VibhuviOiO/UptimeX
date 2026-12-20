@@ -14,6 +14,7 @@ const {
     normalizeStatusPageHeartbeatBarDays,
     normalizeStatusPageShowHistory,
 } = require("../../src/status-page-heartbeat");
+const { normalizeStatusPageVisibility } = require("../../src/status-page-access");
 
 /**
  * Validates incident data
@@ -344,6 +345,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.show_certificate_expiry = config.showCertificateExpiry;
             statusPage.show_history = normalizeStatusPageShowHistory(config.showHistory);
             statusPage.heartbeat_bar_days = normalizeStatusPageHeartbeatBarDays(config.heartbeatBarDays);
+            statusPage.visibility = normalizeStatusPageVisibility(config.visibility);
             statusPage.modified_date = R.isoDateTime();
             statusPage.analytics_id = config.analyticsId;
             statusPage.analytics_script_url = config.analyticsScriptUrl;
@@ -475,6 +477,7 @@ module.exports.statusPageSocketHandler = (socket) => {
             statusPage.autoRefreshInterval = 300;
             statusPage.show_history = true;
             statusPage.heartbeat_bar_days = DEFAULT_STATUS_PAGE_HEARTBEAT_BAR_DAYS;
+            statusPage.visibility = "public";
             await R.store(statusPage);
 
             callback({

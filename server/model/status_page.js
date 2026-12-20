@@ -24,6 +24,8 @@ const {
     normalizeStatusPageHeartbeatBarDays,
     normalizeStatusPageShowHistory,
 } = require("../../src/status-page-heartbeat");
+const { normalizeStatusPageVisibility } = require("../../src/status-page-access");
+const { canAccessStatusPage, isInternalStatusPage } = require("../status-page-access");
 
 class StatusPage extends BeanModel {
     /**
@@ -43,6 +45,14 @@ class StatusPage extends BeanModel {
         let statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
 
         if (statusPage) {
+            if (!(await canAccessStatusPage(statusPage, request))) {
+                response.setHeader("Cache-Control", "private, no-store");
+                response.status(404).send(UptimeKumaServer.getInstance().indexHTML);
+                return;
+            }
+            if (isInternalStatusPage(statusPage)) {
+                response.setHeader("Cache-Control", "private, no-store");
+            }
             const feedUrl = await StatusPage.buildRSSUrl(slug, request);
             response.type("application/rss+xml");
             response.send(await StatusPage.renderRSS(statusPage, feedUrl));
@@ -56,9 +66,10 @@ class StatusPage extends BeanModel {
      * @param {Response} response Response object
      * @param {string} indexHTML HTML to render
      * @param {string} slug Status page slug
+     * @param {Request} request Request object
      * @returns {Promise<void>}
      */
-    static async handleStatusPageResponse(response, indexHTML, slug) {
+    static async handleStatusPageResponse(response, indexHTML, slug, request) {
         // Handle url with trailing slash (http://localhost:3001/status/)
         // The slug comes from the route "/status/:slug". If the slug is empty, express converts it to "index.html"
         if (slug === "index.html") {
@@ -68,6 +79,14 @@ class StatusPage extends BeanModel {
         let statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
 
         if (statusPage) {
+            if (!(await canAccessStatusPage(statusPage, request))) {
+                response.setHeader("Cache-Control", "private, no-store");
+                response.status(404).send(indexHTML);
+                return;
+            }
+            if (isInternalStatusPage(statusPage)) {
+                response.setHeader("Cache-Control", "private, no-store");
+            }
             response.send(await StatusPage.renderHTML(indexHTML, statusPage));
         } else {
             response.status(404).send(UptimeKumaServer.getInstance().indexHTML);
@@ -179,6 +198,10 @@ class StatusPage extends BeanModel {
         }
 
         const head = $("head");
+
+        if (isInternalStatusPage(statusPage)) {
+            head.append($('<meta name="robots" content="noindex,nofollow" />'));
+        }
 
         if (analytics.isValidAnalyticsConfig(statusPage)) {
             let escapedAnalyticsScript = analytics.getAnalyticsScript(statusPage);
@@ -465,6 +488,7 @@ class StatusPage extends BeanModel {
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             showHistory: normalizeStatusPageShowHistory(this.show_history),
             heartbeatBarDays: normalizeStatusPageHeartbeatBarDays(this.heartbeat_bar_days),
+            visibility: normalizeStatusPageVisibility(this.visibility),
             rssTitle: this.rss_title,
         };
     }
@@ -495,6 +519,7 @@ class StatusPage extends BeanModel {
             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
             showHistory: normalizeStatusPageShowHistory(this.show_history),
             heartbeatBarDays: normalizeStatusPageHeartbeatBarDays(this.heartbeat_bar_days),
+            visibility: normalizeStatusPageVisibility(this.visibility),
             rssTitle: this.rss_title,
         };
     }

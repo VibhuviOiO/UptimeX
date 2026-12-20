@@ -99,6 +99,9 @@ describe("DashboardProgress", () => {
         assert.strictEqual(progress.routeProgress("/dashboard", 0), ROUTE_PROGRESS);
         assert.strictEqual(progress.routeProgress("/dashboard", ROUTE_PROGRESS), ROUTE_PROGRESS);
         assert.strictEqual(progress.routeProgress("/settings", 0), 0);
+        assert.strictEqual(progress.routeProgress("/settings", ROUTE_PROGRESS), 0);
+        assert.strictEqual(progress.routeProgress("/status/test", ROUTE_PROGRESS), 0);
+        assert.strictEqual(progress.routeProgress("/manage-status-page/edit/test", ROUTE_PROGRESS), 0);
     });
 
     test("does not start the bar when opening a monitor detail page", () => {

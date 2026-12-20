@@ -155,7 +155,13 @@ call them.
   range without replacing the global heartbeat list. Each public group shows a
   summary row with its worst component status and an aggregate heartbeat bar
   combining its component bars; expanding the group reveals the component
-  rows and their own history bars. Existing edit/clone
+  rows and their own history bars. Status pages have public or internal
+  visibility; internal pages require a signed-in session on the HTML, public
+  API, RSS, manifest and badge routes, bypass the shared cache, send
+  `private, no-store`, and are excluded from public entry-page choices. The
+  global dashboard loading bar resets when entering non-dashboard routes, so
+  public status pages and settings do not keep a stale loading bar. Existing
+  edit/clone
   monitor routes remain full
   pages. Create Group, Set Up
   Notification, Set Up Proxy, Set Up

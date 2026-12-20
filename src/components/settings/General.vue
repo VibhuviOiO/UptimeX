@@ -82,7 +82,7 @@
                     </label>
                 </div>
 
-                <div v-for="statusPage in $root.statusPageList" :key="statusPage.id" class="form-check">
+                <div v-for="statusPage in publicStatusPages" :key="statusPage.id" class="form-check">
                     <input
                         :id="'status-page-' + statusPage.id"
                         v-model="settings.entryPage"
@@ -296,6 +296,11 @@ export default {
         },
         guessTimezone() {
             return dayjs.tz.guess();
+        },
+        publicStatusPages() {
+            return Object.values(this.$root.statusPageList || {}).filter(
+                (statusPage) => statusPage.visibility !== "internal"
+            );
         },
     },
 
