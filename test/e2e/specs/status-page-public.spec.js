@@ -111,7 +111,7 @@ test.describe("Public status page", () => {
         await page.getByText("Pick Affected Monitors…").click();
         await page.getByRole("option", { name: "Maintenance Monitor" }).click();
         await page.keyboard.press("Escape");
-        await page.getByText("Select status pages…").click();
+        await page.getByText(/Select status pages/).click();
         await page.getByRole("option", { name: "Maintenance Demo" }).click();
         await page.keyboard.press("Escape");
         await page.locator("#monitor-submit-btn").click();
@@ -125,5 +125,47 @@ test.describe("Public status page", () => {
 
         await expect(page.locator(".alert.bg-maintenance")).toContainText("Planned Window");
         await expect(page.getByTestId("monitor-name")).toContainText("Maintenance Monitor");
+    });
+
+    test("shows the public history range and group summary", async ({ page }) => {
+        await addPushMonitor(page, "History Monitor");
+        await addStatusPageWithMonitor(page, "History Demo", "history-demo", "History Monitor");
+
+        await page.context().clearCookies();
+        await page.goto("./status/history-demo");
+
+        const historyRange = page.getByTestId("public-history-range");
+        await expect(historyRange).toBeVisible();
+        await expect(historyRange).toHaveValue("7");
+        await expect(page.getByTestId("group-summary")).toContainText("1 component");
+        await expect(page.getByTestId("group-heartbeat")).toBeVisible();
+        await expect(page.getByTestId("monitor-name")).toContainText("History Monitor");
+
+        const historyResponse = page.waitForResponse(
+            (response) =>
+                response.url().includes("/api/status-page/heartbeat/history-demo") &&
+                response.url().includes("days=30")
+        );
+        await historyRange.selectOption("30");
+        expect((await historyResponse).status()).toBe(200);
+    });
+
+    test("keeps internal status pages behind sign-in", async ({ page }) => {
+        await addPushMonitor(page, "Internal Monitor");
+        await addStatusPageWithMonitor(page, "Internal Demo", "internal-demo", "Internal Monitor");
+
+        // The creator is still signed in, so the editor and page open normally.
+        await page.goto("./manage-status-page/edit/internal-demo?edit=1");
+        await page.getByTestId("edit-sidebar").waitFor();
+        await page.getByTestId("visibility-select").selectOption("internal");
+        await page.getByTestId("save-button").click();
+        await page.waitForURL(/\/status\/internal-demo$/);
+        await expect(page.getByTestId("monitor-name")).toContainText("Internal Monitor");
+
+        await page.context().clearCookies();
+        const pageResponse = await page.request.get("/status/internal-demo");
+        expect(pageResponse.status()).toBe(404);
+        const apiResponse = await page.request.get("/api/status-page/internal-demo");
+        expect(apiResponse.status()).toBe(404);
     });
 });

@@ -191,9 +191,9 @@ call them.
 - Existing Uptime Kuma features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.
-- GitHub Actions workflows are manual-only (`workflow_dispatch`) to conserve
-  the repository's Actions minutes. Leave new workflows manual unless the
-  operator asks for automatic runs.
+- Docker publishing is tag-triggered only (`v*.*.*`) and never on main. One
+  build pushes to Docker Hub and GHCR. Other GitHub Actions workflows remain
+  manual-only unless the operator asks for automatic runs.
 - Heartbeat alert toasts are intentionally replaced by the navbar bell,
   persistent down-service count and recent-alerts dropdown; the Events drawer
   holds the full alert history.
@@ -242,3 +242,34 @@ only a CI/integration-test and release-image dependency.
 2. Search durable memory and DSH session recall for earlier UptimeX decisions.
 3. Read the real files and cite `file:line`; this file is context, not evidence.
 4. For a change: FINDINGS → DECISION → PATCH PLAN → VERIFICATION → RISKS.
+
+## Release image validation
+
+Published images v1.0.0, v1.1.0 and v1.1.1 were built without the frontend and
+are not usable. Do not announce them. The release-pipeline fixes on main require
+a new tag (or a deliberate backport) before any registry tag is usable.
+
+`development/` is local-only tooling: it is intentionally ignored by Git and by
+the Docker build context.
+
+The tag workflow builds the frontend on the runner before Docker; the Dockerfile
+requires `dist/index.html` and precompiles the server. The Docker build context
+must include the server runtime TypeScript sources (all of `src/`); missing
+runtime modules now fail the build through the post-precompile require guard.
+
+For every image release, run the executable manual validation script:
+
+```bash
+development/validate-release-image.mjs <image-ref> [--pull] [--skip-e2e]
+```
+
+It verifies the image contents, starts an isolated container with a fresh data
+volume, runs a Playwright UI smoke test against the container, runs the complete
+headless Playwright E2E suite, and writes a Markdown report under
+`development/reports/` (ignored by Git). It does not call an AI service. Reports
+include E2E and container UI results.
+
+Local E2E runs must use `HEADLESS_E2E_TESTS=1`; headed minimized Playwright
+screenshots can hang. `E2E_PORT` can isolate the test server from the running dev
+server. New release features must be covered by the E2E suite before the release
+is called complete.

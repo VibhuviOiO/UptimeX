@@ -1,4 +1,4 @@
-import { DOWN, MAINTENANCE, PENDING, UP } from "./util.ts";
+import { DOWN, MAINTENANCE, PENDING, UP } from "./util";
 
 /** One heartbeat bar entry returned for a public status page. */
 export interface StatusPageHistoryBeat {
