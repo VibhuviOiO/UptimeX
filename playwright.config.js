@@ -7,7 +7,7 @@ try {
     loadEnvFile();
 } catch (_) {}
 
-const port = 3001;
+const port = Number(process.env.E2E_PORT) || 3001;
 
 // CI is always headless. Locally, `HEADLESS_E2E_TESTS=1` (in `.env` or the environment) forces it too.
 const headless = !!process.env.CI || process.env.HEADLESS_E2E_TESTS === "1";

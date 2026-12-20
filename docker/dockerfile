@@ -88,7 +88,8 @@ USER root
 RUN test -f dist/index.html
 RUN npm run precompile-server && \
     find server src -name '*.ts' -delete && \
-    rm -rf node_modules/tsx node_modules/esbuild node_modules/@esbuild
+    rm -rf node_modules/tsx node_modules/esbuild node_modules/@esbuild && \
+    node -e "require('./server/model/status_page.js'); require('./server/utils/status-page-heartbeats.js'); require('./server/status-page-access.js');"
 USER node
 COPY --chown=node:node --from=build_healthcheck /app/extra/healthcheck /app/extra/healthcheck
 RUN mkdir ./data

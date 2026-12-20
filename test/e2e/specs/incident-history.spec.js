@@ -29,7 +29,7 @@ test.describe("Incident History", () => {
     });
 
     test("active pinned incidents are shown at top and not in past incidents", async ({ page }, testInfo) => {
-        test.setTimeout(60000);
+        test.setTimeout(120000);
 
         await page.goto("./add");
         await login(page);

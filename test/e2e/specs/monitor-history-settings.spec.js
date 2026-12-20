@@ -59,7 +59,9 @@ test.describe("Monitor history settings", () => {
         // Clear everything from the settings page
         await openSettings(page);
         await page.getByRole("button", { name: "Clear all statistics" }).click();
+        const reloaded = page.waitForEvent("load");
         await confirmDialog(page);
+        await reloaded;
 
         // The monitor no longer has heartbeats
         await page.goto("./dashboard/" + monitorID);

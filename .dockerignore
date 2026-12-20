@@ -36,21 +36,17 @@ tsconfig.json
 /extra/uptime-kuma-push
 
 # Dev-only
+/development
 /AGENTS.md
 /CLAUDE.md
 /PLAN.md
 /.ws-context
-/compose.yaml
+/docker-compose.yml
 /index.html
 /vite.config.mjs
 /playwright.config.js
 /.prettierrc.js
 /.prettierignore
-
-# Only these src files are used by the server at runtime
-/src/*
-!/src/util.ts
-!/src/brand.ts
 
 # Comment the following line if you want to rebuild the healthcheck binary
 /extra/healthcheck-armv7

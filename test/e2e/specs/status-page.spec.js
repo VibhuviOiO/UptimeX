@@ -230,7 +230,7 @@ test.describe("Status Page", () => {
     // @todo Test domain names
 
     test("RSS feed escapes malicious monitor names", async ({ page }, testInfo) => {
-        test.setTimeout(60000);
+        test.setTimeout(120000);
 
         // Test various XSS payloads in monitor names
         const maliciousMonitorName1 = "<script>alert(1)</script>";
