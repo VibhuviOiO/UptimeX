@@ -51,4 +51,17 @@ test.describe("Navigation", () => {
         await page.getByRole("button", { name: "View all events" }).click();
         await expect(page.getByTestId("honeycomb-events-drawer")).toBeVisible();
     });
+
+    test("legacy dashboard URL redirects to the list view", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+
+        await page.goto("./dashboard");
+        await expect(page).toHaveURL(/\/list$/);
+        await expect(page.getByTestId("monitor-list-page")).toBeVisible();
+        await expect(page.getByTestId("honeycomb-search")).toBeVisible();
+        await expect(page.locator(".monitors-shared-header")).toHaveCount(1);
+        await expect(page.locator("[data-testid=monitor-list-page] .list-header")).toHaveCount(0);
+        await expect(page.getByTestId("monitor-table-header")).toHaveCount(0);
+    });
 });

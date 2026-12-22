@@ -75,11 +75,11 @@ test.describe("Monitor list", () => {
 
         const list = await openDashboard(page);
 
-        await page.getByTestId("monitor-search").fill("Alpha");
+        await page.getByTestId("honeycomb-search").fill("Alpha");
         await expect(list).toContainText("Alpha Monitor");
         await expect(list).not.toContainText("Beta Monitor");
 
-        await page.getByTestId("monitor-search").fill("");
+        await page.getByTestId("honeycomb-search").fill("");
         await expect(list).toContainText("Beta Monitor");
     });
 
@@ -94,8 +94,7 @@ test.describe("Monitor list", () => {
 
         const list = await openDashboard(page);
 
-        await page.getByTestId("filter-status").click();
-        await page.getByTestId("filter-status-down").click();
+        await page.getByTestId("honeycomb-status-down").click();
 
         await expect(list).toContainText("Push Down");
         await expect(list).not.toContainText("Push Up");
@@ -111,10 +110,9 @@ test.describe("Monitor list", () => {
         await confirmDialog(page);
 
         const list = await openDashboard(page);
-        await page.getByTestId("filter-status").click();
-        await expect(page.getByTestId("filter-status-down")).toContainText("0");
+        await expect(page.getByTestId("honeycomb-status-down")).toContainText("0");
 
-        await page.getByTestId("filter-status-down").click();
+        await page.getByTestId("honeycomb-status-down").click();
         await expect(list).not.toContainText("Paused Down");
     });
 
@@ -125,9 +123,11 @@ test.describe("Monitor list", () => {
         const list = await openDashboard(page);
 
         // Entering select mode selects everything; keep only Alpha selected
-        await page.getByTestId("select-mode-toggle").click();
-        await expect(page.getByTestId("select-all-toggle")).toBeVisible();
-        await page.locator('[data-testid^="monitor-select-"]').nth(1).uncheck();
+        await page.getByTestId("monitor-select-toggle").click();
+        await list
+            .locator(".draggable-item", { hasText: "Beta Monitor" })
+            .locator('[data-testid^="monitor-select-"]')
+            .uncheck();
         await page.getByTestId("bulk-actions").click();
         await page.getByTestId("bulk-pause").click();
         await page.locator(".modal.show").waitFor();
@@ -135,23 +135,21 @@ test.describe("Monitor list", () => {
         await expect(page.locator(".Vue-Toastification__toast").first()).toContainText("Paused");
 
         // Only the paused monitor is listed
-        await page.getByTestId("filter-status").click();
-        await page.getByTestId("filter-active-paused").click();
+        await page.getByTestId("honeycomb-status-paused").click();
         await expect(list).toContainText("Alpha Monitor");
         await expect(list).not.toContainText("Beta Monitor");
 
         // Resume it again (bulk pause leaves select mode)
-        if (!(await page.getByTestId("select-all-toggle").isVisible())) {
-            await page.getByTestId("select-mode-toggle").click();
-            await expect(page.getByTestId("select-all-toggle")).toBeVisible();
-        }
-        await page.locator('[data-testid^="monitor-select-"]').first().check();
+        await page.getByTestId("monitor-select-toggle").click();
+        await list
+            .locator(".draggable-item", { hasText: "Alpha Monitor" })
+            .locator('[data-testid^="monitor-select-"]')
+            .check();
         await page.getByTestId("bulk-actions").click();
         await page.getByTestId("bulk-resume").click();
 
         // Clearing the filter shows both again
-        await page.getByTestId("filter-status").click();
-        await page.getByTestId("filter-active-paused").click();
+        await page.getByTestId("honeycomb-status-all").click();
         await expect(list).toContainText("Beta Monitor");
     });
 
@@ -161,9 +159,7 @@ test.describe("Monitor list", () => {
 
         const list = await openDashboard(page);
 
-        await page.getByTestId("select-mode-toggle").click();
-        await expect(page.getByTestId("select-all-toggle")).toBeVisible();
-        await page.getByTestId("select-all-toggle").check();
+        await page.getByTestId("monitor-select-toggle").click();
         await page.getByTestId("bulk-actions").click();
         await page.getByTestId("bulk-delete").click();
         await confirmDialog(page);
@@ -192,9 +188,10 @@ test.describe("Monitor list", () => {
         await expect(page.locator(".Vue-Toastification__toast").first()).toContainText("Saved");
 
         const list = await openDashboard(page);
-        await page.getByTestId("filter-tags").click();
-        await page.locator('[data-testid^="filter-tag-"]').first().waitFor();
-        await page.locator('[data-testid^="filter-tag-"]').first().click();
+        await page.getByTestId("honeycomb-tag-filter").click();
+        const tagOption = page.locator('li [data-testid^="honeycomb-tag-"]').first();
+        await tagOption.waitFor();
+        await tagOption.click();
 
         await expect(list).toContainText("Tagged Monitor");
         await expect(list).not.toContainText("Untagged Monitor");

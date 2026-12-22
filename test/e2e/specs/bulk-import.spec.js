@@ -72,11 +72,11 @@ test.describe("Bulk monitor import", () => {
         await page.goto("./list");
         await page.locator("[data-testid=monitor-list-page]").waitFor();
         await page.getByTestId("honeycomb-search").fill("Example HTTP");
-        const row = page.locator("[data-testid=monitor-list] .table-row").filter({
+        const row = page.locator("[data-testid=monitor-list] .draggable-item").filter({
             hasText: "Example HTTP",
         });
         await expect(row).toBeVisible();
-        await expect(row).toContainText("Paused");
+        await expect(row.locator("a.item")).toHaveClass(/disabled/);
     });
 
     test("imports CSV, reports row errors, and creates a missing parent group", async ({ page }) => {
@@ -104,15 +104,14 @@ test.describe("Bulk monitor import", () => {
 
         await page.goto("./list");
         await page.locator("[data-testid=monitor-list-page]").waitFor();
-        await page.getByTestId("honeycomb-search").fill("E2E Auto Group");
-        const groupRow = page.locator("[data-testid=monitor-list] .table-row").filter({
+        await page.getByTestId("honeycomb-search").fill("E2E Auto Child");
+        const groupRow = page.locator("[data-testid=monitor-list] .draggable-item").filter({
             hasText: "E2E Auto Group",
         });
         await expect(groupRow).toBeVisible();
-        await expect(groupRow.locator(".monitor-type")).toHaveText("Group");
         await groupRow.getByTestId("monitor-collapse").click();
         await expect(
-            page.locator("[data-testid=monitor-list] .table-row").filter({ hasText: "E2E Auto Child" })
+            page.locator("[data-testid=monitor-list] .draggable-item").filter({ hasText: "E2E Auto Child" })
         ).toBeVisible();
     });
 });

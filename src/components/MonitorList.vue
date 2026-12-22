@@ -117,6 +117,16 @@
                 />
                 <span>{{ $t("Select") }}</span>
             </label>
+            <button
+                v-if="groupMonitors.length >= 2"
+                type="button"
+                class="btn btn-outline-normal btn-collapse-all"
+                data-testid="collapse-all"
+                :title="allGroupsCollapsed ? $t('Expand All Groups') : $t('Collapse All Groups')"
+                @click="toggleCollapseAll"
+            >
+                <font-awesome-icon :icon="allGroupsCollapsed ? 'folder' : 'folder-open'" fixed-width />
+            </button>
         </div>
         <div
             v-if="hideHeader && selectMode && selectedMonitorCount > 0"
@@ -287,6 +297,11 @@ export default {
         },
         /** Open a monitor in the page-owned stats drawer instead of navigating */
         useDrawer: {
+            type: Boolean,
+            default: false,
+        },
+        /** Show group rows that have no child services while page filters are owned outside the list */
+        showEmptyGroups: {
             type: Boolean,
             default: false,
         },
@@ -989,6 +1004,9 @@ export default {
             if (this.allowedMonitorIds) {
                 if (monitor.type === "group") {
                     const children = this.childrenByParent.get(monitor.id) ?? [];
+                    if (children.length === 0) {
+                        return this.showEmptyGroups;
+                    }
                     return children.some((child) => this.filterFunc(child));
                 }
                 if (!this.allowedMonitorIds.has(monitor.id)) {
@@ -1207,6 +1225,11 @@ export default {
 
     .dark & {
         border-bottom-color: $dark-border-color;
+    }
+
+    .btn-collapse-all {
+        margin-left: auto;
+        transition: none !important;
     }
 }
 

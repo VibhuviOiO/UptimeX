@@ -57,6 +57,14 @@ const routes = [
                         name: "DashboardHome",
                         path: "/dashboard",
                         component: DashboardHome,
+                        beforeEnter: (to) => {
+                            // The list view is the canonical monitor list; keep
+                            // /dashboard/:id as the monitor-details route.
+                            if (to.path.replace(/\/+$/, "") === "/dashboard") {
+                                return "/list";
+                            }
+                            return true;
+                        },
                         children: [
                             {
                                 path: "/dashboard/:id",

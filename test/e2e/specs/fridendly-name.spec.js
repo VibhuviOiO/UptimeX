@@ -81,7 +81,8 @@ test.describe("Friendly Name Tests", () => {
         await page.waitForURL("/dashboard/*");
 
         await page.goto("./dashboard");
-        expect(page.getByTestId("monitor-list")).toContainText("New Monitor");
+        await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
+        await expect(page.getByTestId("monitor-list")).toContainText("New Monitor");
         await screenshot(testInfo, page);
     });
 });

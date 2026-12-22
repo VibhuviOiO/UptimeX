@@ -31,6 +31,11 @@ test.describe("Setup and settings sliders", () => {
 
         await page.goto("./list");
         await expect(page.getByTestId("monitor-list-page")).toBeVisible();
+        await expect(page.locator(".monitors-shared-header")).toHaveCount(1);
+        await expect(page.getByTestId("honeycomb-search")).toBeVisible();
+        await expect(page.locator("[data-testid=monitor-list-page] .list-header")).toHaveCount(0);
+        await expect(page.getByTestId("monitor-table-header")).toHaveCount(0);
+
         await page.locator(".monitors-shared-header a.add-button").click();
         await page.waitForURL(/\/add\?from=\/list$/);
         await expect(page.getByTestId("form-slider")).toBeVisible();

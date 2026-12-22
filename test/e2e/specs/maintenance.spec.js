@@ -50,9 +50,7 @@ test.describe("Maintenance", () => {
 
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
-        await page.getByTestId("filter-status").click();
-
-        const maintenanceFilter = page.getByTestId("filter-status-maintenance");
+        const maintenanceFilter = page.getByTestId("honeycomb-status-maintenance");
         await expect(maintenanceFilter).toContainText("1");
         await maintenanceFilter.click();
 
