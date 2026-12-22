@@ -37,6 +37,7 @@ tsconfig.json
 
 # Dev-only
 /development
+/todo
 /AGENTS.md
 /CLAUDE.md
 /PLAN.md

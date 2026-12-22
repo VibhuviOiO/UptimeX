@@ -28,3 +28,4 @@ extra/exe-builder/obj
 .devcontainer
 .ai-review/
 /development
+/todo
