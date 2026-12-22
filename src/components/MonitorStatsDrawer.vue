@@ -114,43 +114,7 @@
                             </div>
                         </section>
 
-                        <section class="stats-drawer-heartbeat">
-                            <div class="stats-drawer-section-head">
-                                <h3 class="stats-drawer-section-title">{{ $t("Heartbeats") }}</h3>
-                                <select
-                                    v-model="heartbeatRange"
-                                    class="form-select form-select-sm stats-drawer-range-select"
-                                    :aria-label="$t('Heartbeats')"
-                                >
-                                    <option
-                                        v-for="option in heartbeatRanges"
-                                        :key="option.value"
-                                        :value="option.value"
-                                    >
-                                        {{ option.label }}
-                                    </option>
-                                </select>
-                            </div>
-                            <HeartbeatBar
-                                v-if="heartbeatRange === 'auto'"
-                                :key="monitor.id + '-auto'"
-                                :monitor-id="monitor.id"
-                                density="compact"
-                            />
-                            <HeartbeatBar
-                                v-else
-                                :key="monitor.id + '-' + heartbeatRange"
-                                :monitor-id="monitor.id"
-                                :heartbeat-list="heartbeatRangeBeats"
-                                :heartbeat-bar-days="heartbeatRangeDays"
-                                density="compact"
-                            />
-                            <div v-if="heartbeatRangeLoading" class="stats-drawer-range-loading">
-                                <font-awesome-icon icon="spinner" spin />
-                            </div>
-                        </section>
-
-                        <section class="stats-drawer-grid">
+                        <section class="stats-drawer-grid" data-testid="stats-drawer-kpis">
                             <div class="stats-drawer-stat">
                                 <span>{{ $t("Current") }} {{ pingLabel }}</span>
                                 <strong>{{ currentPing }}</strong>
@@ -181,8 +145,86 @@
                             </div>
                         </section>
 
-                        <section class="stats-drawer-chart">
-                            <PingChart :monitor-id="monitor.id" />
+                        <section class="stats-drawer-history">
+                            <div class="stats-drawer-history-head">
+                                <div>
+                                    <h3 class="stats-drawer-section-title">{{ $t("History") }}</h3>
+                                    <p class="stats-drawer-history-caption">
+                                        {{ $t("heartbeatRangeDescription") }}
+                                    </p>
+                                </div>
+                                <select
+                                    v-model="heartbeatRange"
+                                    class="form-select form-select-sm stats-drawer-range-select"
+                                    data-testid="stats-drawer-history-range"
+                                    :aria-label="$t('History')"
+                                >
+                                    <option
+                                        v-for="option in heartbeatRanges"
+                                        :key="option.value"
+                                        :value="option.value"
+                                    >
+                                        {{ option.label }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="stats-drawer-graphs">
+                                <section
+                                    class="stats-drawer-graph"
+                                    data-testid="stats-drawer-heartbeat-graph"
+                                    :data-range="heartbeatRange"
+                                >
+                                    <div class="stats-drawer-graph-head">
+                                        <h4 class="stats-drawer-graph-title">{{ $t("Heartbeats") }}</h4>
+                                        <div class="stats-drawer-legend">
+                                            <span class="stats-drawer-legend-item">
+                                                <i class="stats-drawer-legend-dot is-up"></i>
+                                                {{ $t("Up") }}
+                                            </span>
+                                            <span class="stats-drawer-legend-item">
+                                                <i class="stats-drawer-legend-dot is-down"></i>
+                                                {{ $t("Down") }}
+                                            </span>
+                                            <span class="stats-drawer-legend-item">
+                                                <i class="stats-drawer-legend-dot is-maintenance"></i>
+                                                {{ $t("Maintenance") }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <HeartbeatBar
+                                        v-if="!heartbeatRangeLoading"
+                                        :key="monitor.id + '-' + heartbeatRange"
+                                        :monitor-id="monitor.id"
+                                        :heartbeat-list="heartbeatRangeBeats"
+                                        :heartbeat-bar-days="heartbeatRangeDays"
+                                        density="compact"
+                                    />
+                                    <div v-else class="stats-drawer-range-loading">
+                                        <font-awesome-icon icon="spinner" spin />
+                                    </div>
+                                </section>
+
+                                <section
+                                    class="stats-drawer-graph"
+                                    data-testid="stats-drawer-ping-graph"
+                                    :data-range="heartbeatRange"
+                                >
+                                    <div class="stats-drawer-graph-head">
+                                        <h4 class="stats-drawer-graph-title">
+                                            {{ pingLabel }} {{ $t("History") }}
+                                        </h4>
+                                        <span class="stats-drawer-range-label">
+                                            {{ heartbeatRangeLabel }}
+                                        </span>
+                                    </div>
+                                    <PingChart
+                                        :monitor-id="monitor.id"
+                                        :period-hours="selectedChartPeriodHours"
+                                        :show-period-select="false"
+                                    />
+                                </section>
+                            </div>
                         </section>
 
                         <section class="stats-drawer-events">
@@ -263,21 +305,23 @@ import {
 
 const PingChart = defineAsyncComponent(() => import("./PingChart.vue"));
 const HEARTBEAT_RANGE_STORAGE_KEY = "honeycomb.heartbeatRange";
+const STATS_CHART_RANGES = HEARTBEAT_RANGES.filter((option) => option.value !== "auto");
+const DEFAULT_STATS_CHART_RANGE = "24h";
 
 /**
  * Read the saved heartbeat range from browser-local storage.
- * @returns {string} Saved range option, or auto when nothing valid is stored
+ * @returns {string} Saved range option, or the 24h default when nothing valid is stored
  */
 function readStoredHeartbeatRange() {
     try {
         const stored = localStorage.getItem(HEARTBEAT_RANGE_STORAGE_KEY);
-        if (stored && HEARTBEAT_RANGES.some((option) => option.value === stored)) {
+        if (stored && STATS_CHART_RANGES.some((option) => option.value === stored)) {
             return stored;
         }
     } catch {
         // Storage may be unavailable in private browsing.
     }
-    return "auto";
+    return DEFAULT_STATS_CHART_RANGE;
 }
 
 const STATUS_LABELS = {
@@ -415,10 +459,19 @@ export default {
             return "";
         },
         heartbeatRanges() {
-            return HEARTBEAT_RANGES;
+            return STATS_CHART_RANGES;
+        },
+        selectedHeartbeatRange() {
+            return getHeartbeatRange(this.heartbeatRange);
+        },
+        heartbeatRangeLabel() {
+            return this.selectedHeartbeatRange.label;
+        },
+        selectedChartPeriodHours() {
+            return this.selectedHeartbeatRange.periodHours;
         },
         heartbeatRangeDays() {
-            return getHeartbeatRange(this.heartbeatRange).days;
+            return this.selectedHeartbeatRange.days;
         },
         active() {
             return this.activeOverride ?? this.fullMonitor?.active ?? this.monitor?.active ?? true;
@@ -862,8 +915,7 @@ export default {
     gap: 6px;
 }
 
-.stats-drawer-heartbeat,
-.stats-drawer-chart,
+.stats-drawer-history,
 .stats-drawer-events {
     padding: 14px;
     border: 1px solid var(--sd-border);
@@ -880,7 +932,7 @@ export default {
     text-transform: uppercase;
 }
 
-.stats-drawer-section-head {
+.stats-drawer-history-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -889,6 +941,82 @@ export default {
 
     .stats-drawer-section-title {
         margin: 0;
+    }
+}
+
+.stats-drawer-history-caption {
+    margin: 3px 0 0;
+    color: var(--sd-muted);
+    font-size: 0.72rem;
+}
+
+.stats-drawer-graphs {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stats-drawer-graph {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--sd-border);
+    border-radius: 12px;
+    background: var(--sd-background);
+}
+
+.stats-drawer-graph-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.stats-drawer-graph-title {
+    margin: 0;
+    color: var(--sd-text);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.stats-drawer-range-label {
+    color: var(--sd-muted);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-drawer-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    color: var(--sd-muted);
+    font-size: 0.68rem;
+}
+
+.stats-drawer-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.stats-drawer-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--sd-muted);
+
+    &.is-up {
+        background: #4abf74;
+    }
+
+    &.is-down {
+        background: #e05b66;
+    }
+
+    &.is-maintenance {
+        background: #5b7cfa;
     }
 }
 
@@ -910,26 +1038,28 @@ export default {
 
 .stats-drawer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 8px;
 }
 
 .stats-drawer-stat {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 10px 12px;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 9px;
     border: 1px solid var(--sd-border);
-    border-radius: 12px;
+    border-radius: 10px;
     background: var(--sd-panel);
 
     span {
         color: var(--sd-muted);
-        font-size: 0.75rem;
+        font-size: 0.66rem;
+        line-height: 1.25;
     }
 
     strong {
-        font-size: 0.95rem;
+        font-size: 0.88rem;
         font-variant-numeric: tabular-nums;
     }
 }

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div class="period-options">
+        <div v-if="showPeriodSelect" class="period-options">
             <button
                 type="button"
                 class="btn btn-light dropdown-toggle btn-period-toggle"
@@ -72,6 +72,16 @@ export default {
         monitorId: {
             type: Number,
             required: true,
+        },
+        /** Controlled chart window in hours; overrides the stored chart period when set. */
+        periodHours: {
+            type: Number,
+            default: null,
+        },
+        /** Show the chart's own period dropdown. The drawer supplies a shared range control. */
+        showPeriodSelect: {
+            type: Boolean,
+            default: true,
         },
     },
     data() {
@@ -213,6 +223,11 @@ export default {
                         },
                         labels: {
                             color: this.$root.theme === "light" ? "rgba(12,12,18,1.0)" : "rgba(220,220,220,1.0)",
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 14,
                             // Filter to display only the lines in the legend
                             filter: function (legendItem, data) {
                                 const ds = data.datasets[legendItem.datasetIndex];
@@ -232,6 +247,16 @@ export default {
         },
     },
     watch: {
+        /**
+         * Keep the chart aligned with a parent-owned time range.
+         * @param {number|null} newPeriod Parent-selected period in hours
+         * @returns {void}
+         */
+        periodHours: function (newPeriod) {
+            if (newPeriod != null) {
+                this.chartPeriodHrs = String(newPeriod);
+            }
+        },
         // Update chart data when the selected chart period changes
         chartPeriodHrs: function (newPeriod) {
             if (this.chartDataFetchInterval) {
@@ -242,7 +267,9 @@ export default {
             // eslint-disable-next-line eqeqeq
             if (newPeriod == "0") {
                 this.heartbeatList = null;
-                this.$root.storage()["chart-period"] = newPeriod;
+                if (this.periodHours == null) {
+                    this.$root.storage()["chart-period"] = newPeriod;
+                }
             } else {
                 this.loading = true;
 
@@ -259,7 +286,9 @@ export default {
                         this.$root.toastError(res.msg);
                     } else {
                         this.chartRawData = res.data;
-                        this.$root.storage()["chart-period"] = newPeriod;
+                        if (this.periodHours == null) {
+                            this.$root.storage()["chart-period"] = newPeriod;
+                        }
                     }
                     this.loading = false;
                 });
@@ -278,6 +307,10 @@ export default {
         },
     },
     created() {
+        if (this.periodHours != null) {
+            this.chartPeriodHrs = String(this.periodHours);
+            return;
+        }
         // Load chart period from storage if saved
         let period = this.$root.storage()["chart-period"];
         if (period != null) {

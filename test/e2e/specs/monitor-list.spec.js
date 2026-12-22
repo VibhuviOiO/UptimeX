@@ -69,7 +69,7 @@ test.describe("Monitor list", () => {
         await expect(page.locator(".app-loading")).toHaveCount(0);
     });
 
-    test("opens monitor details in a right-side drawer without leaving the list", async ({ page }) => {
+    test("opens monitor details in a right-side drawer with synced charts", async ({ page }) => {
         await addMonitor(page, { name: "Drawer Monitor" }, true);
 
         const list = await openDashboard(page);
@@ -79,6 +79,17 @@ test.describe("Monitor list", () => {
         await expect(drawer).toBeVisible();
         await expect(drawer).toContainText("Drawer Monitor");
         await expect(page).toHaveURL(/\/list$/);
+
+        await expect(page.getByTestId("stats-drawer-kpis")).toBeVisible();
+        const range = page.getByTestId("stats-drawer-history-range");
+        await expect(range).toHaveValue("24h");
+        await expect(page.getByTestId("stats-drawer-heartbeat-graph")).toHaveAttribute("data-range", "24h");
+        await expect(page.getByTestId("stats-drawer-ping-graph")).toHaveAttribute("data-range", "24h");
+        await expect(page.locator('[data-testid="stats-drawer-ping-graph"] .period-options')).toHaveCount(0);
+
+        await range.selectOption("7d");
+        await expect(page.getByTestId("stats-drawer-heartbeat-graph")).toHaveAttribute("data-range", "7d");
+        await expect(page.getByTestId("stats-drawer-ping-graph")).toHaveAttribute("data-range", "7d");
 
         await drawer.getByRole("button", { name: "Close" }).click();
         await expect(drawer).toHaveCount(0);

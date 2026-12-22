@@ -1169,6 +1169,7 @@
     "Show History": "Show History",
     "Default History Range": "Default History Range",
     "History": "History",
+    "heartbeatRangeDescription": "Both charts use this time range.",
     "Visibility": "Visibility",
     "Public": "Public",
     "Internal": "Internal",
