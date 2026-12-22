@@ -82,9 +82,9 @@ test.describe("Monitor list", () => {
 
         await expect(page.getByTestId("stats-drawer-kpis")).toBeVisible();
         const range = page.getByTestId("stats-drawer-history-range");
-        await expect(range).toHaveValue("24h");
-        await expect(page.getByTestId("stats-drawer-heartbeat-graph")).toHaveAttribute("data-range", "24h");
-        await expect(page.getByTestId("stats-drawer-ping-graph")).toHaveAttribute("data-range", "24h");
+        await expect(range).toHaveValue("auto");
+        await expect(page.getByTestId("stats-drawer-heartbeat-graph")).toHaveAttribute("data-range", "auto");
+        await expect(page.getByTestId("stats-drawer-ping-graph")).toHaveAttribute("data-range", "auto");
         await expect(page.locator('[data-testid="stats-drawer-ping-graph"] .period-options')).toHaveCount(0);
 
         await range.selectOption("7d");

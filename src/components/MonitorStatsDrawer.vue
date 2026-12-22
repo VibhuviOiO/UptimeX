@@ -190,10 +190,20 @@
                                                 <i class="stats-drawer-legend-dot is-maintenance"></i>
                                                 {{ $t("Maintenance") }}
                                             </span>
+                                            <span class="stats-drawer-legend-item">
+                                                <i class="stats-drawer-legend-dot is-empty"></i>
+                                                {{ $t("No Data") }}
+                                            </span>
                                         </div>
                                     </div>
                                     <HeartbeatBar
-                                        v-if="!heartbeatRangeLoading"
+                                        v-if="heartbeatRange === 'auto'"
+                                        :key="monitor.id + '-auto'"
+                                        :monitor-id="monitor.id"
+                                        density="compact"
+                                    />
+                                    <HeartbeatBar
+                                        v-else-if="!heartbeatRangeLoading"
                                         :key="monitor.id + '-' + heartbeatRange"
                                         :monitor-id="monitor.id"
                                         :heartbeat-list="heartbeatRangeBeats"
@@ -305,12 +315,12 @@ import {
 
 const PingChart = defineAsyncComponent(() => import("./PingChart.vue"));
 const HEARTBEAT_RANGE_STORAGE_KEY = "honeycomb.heartbeatRange";
-const STATS_CHART_RANGES = HEARTBEAT_RANGES.filter((option) => option.value !== "auto");
-const DEFAULT_STATS_CHART_RANGE = "24h";
+const STATS_CHART_RANGES = HEARTBEAT_RANGES;
+const DEFAULT_STATS_CHART_RANGE = "auto";
 
 /**
  * Read the saved heartbeat range from browser-local storage.
- * @returns {string} Saved range option, or the 24h default when nothing valid is stored
+ * @returns {string} Saved range option, or auto when nothing valid is stored
  */
 function readStoredHeartbeatRange() {
     try {
@@ -1017,6 +1027,10 @@ export default {
 
     &.is-maintenance {
         background: #5b7cfa;
+    }
+
+    &.is-empty {
+        background: #94a3b8;
     }
 }
 
