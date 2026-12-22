@@ -2,8 +2,8 @@
     <div class="monitors-shared-header">
         <div class="honeycomb-header">
             <div class="honeycomb-heading">
-                <router-link
-                    :to="switchTo"
+                <a
+                    :href="switchTo"
                     class="btn btn-outline-primary icon-button"
                     :title="switchTitle"
                     :aria-label="switchTitle"
@@ -11,7 +11,7 @@
                 >
                     <HoneycombIcon v-if="switchIcon === 'honeycomb'" />
                     <font-awesome-icon v-else :icon="switchIcon" />
-                </router-link>
+                </a>
                 <h1 class="honeycomb-title">{{ $t("MonitorsView") }}</h1>
             </div>
 

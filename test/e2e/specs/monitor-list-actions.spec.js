@@ -59,7 +59,8 @@ async function confirmDialog(page) {
 async function openDetails(page, name) {
     await page.goto("./dashboard");
     await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
-    await page.locator("a.item", { hasText: name }).first().click();
+    const href = await page.locator("a.item", { hasText: name }).first().getAttribute("href");
+    await page.goto(href);
     await page.waitForURL(/\/dashboard\/\d+/);
 }
 

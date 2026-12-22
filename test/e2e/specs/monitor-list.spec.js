@@ -69,6 +69,21 @@ test.describe("Monitor list", () => {
         await expect(page.locator(".app-loading")).toHaveCount(0);
     });
 
+    test("opens monitor details in a right-side drawer without leaving the list", async ({ page }) => {
+        await addMonitor(page, { name: "Drawer Monitor" }, true);
+
+        const list = await openDashboard(page);
+        await list.locator("a.item", { hasText: "Drawer Monitor" }).first().click();
+
+        const drawer = page.getByTestId("honeycomb-stats-drawer");
+        await expect(drawer).toBeVisible();
+        await expect(drawer).toContainText("Drawer Monitor");
+        await expect(page).toHaveURL(/\/list$/);
+
+        await drawer.getByRole("button", { name: "Close" }).click();
+        await expect(drawer).toHaveCount(0);
+    });
+
     test("searches monitors by name", async ({ page }) => {
         await addMonitor(page, { name: "Alpha Monitor" }, true);
         await addMonitor(page, { name: "Beta Monitor" });

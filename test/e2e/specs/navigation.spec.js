@@ -64,4 +64,17 @@ test.describe("Navigation", () => {
         await expect(page.locator("[data-testid=monitor-list-page] .list-header")).toHaveCount(0);
         await expect(page.getByTestId("monitor-table-header")).toHaveCount(0);
     });
+
+    test("Home and List icon switches load the full opposite view", async ({ page }) => {
+        await page.goto("./monitors");
+        await login(page);
+
+        await page.locator(".monitors-shared-header .icon-button").click();
+        await page.waitForURL(/\/list$/);
+        await expect(page.getByTestId("monitor-list-page")).toBeVisible();
+
+        await page.locator(".monitors-shared-header .icon-button").click();
+        await page.waitForURL(/\/$/);
+        await expect(page.getByTestId("honeycomb-page")).toBeVisible();
+    });
 });

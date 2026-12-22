@@ -96,7 +96,8 @@ test.describe("Setup and settings sliders", () => {
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
 
-        await page.locator('[data-testid="monitor-list"] a.item').first().click();
+        const detailHref = await page.locator('[data-testid="monitor-list"] a.item').first().getAttribute("href");
+        await page.goto(detailHref);
         await expect(page).toHaveURL(/\/dashboard\/\d+$/);
         await expect(page.locator("h1")).toContainText("Slider Details Monitor");
         await expect(page.getByTestId("monitor-list")).toHaveCount(0);

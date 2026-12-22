@@ -19,19 +19,23 @@
 
         <MonitorList
             :scrollbar="true"
+            use-drawer
             hide-header
             :show-empty-groups="!hasActiveFilters"
             :height-offset="headerHeight"
             :allowed-monitor-ids="allowedMonitorIds"
             class="mb-3"
+            @monitor-select="openDrawer"
         />
 
+        <MonitorStatsDrawer :monitor="drawerMonitor" @close="drawerMonitor = null" />
         <MonitorImportDialog ref="importDialog" />
     </div>
 </template>
 
 <script>
 import MonitorList from "../components/MonitorList.vue";
+import MonitorStatsDrawer from "../components/MonitorStatsDrawer.vue";
 import MonitorImportDialog from "../components/MonitorImportDialog.vue";
 import MonitorsHeader from "../components/MonitorsHeader.vue";
 import {
@@ -43,6 +47,7 @@ import {
 export default {
     components: {
         MonitorList,
+        MonitorStatsDrawer,
         MonitorImportDialog,
         MonitorsHeader,
     },
@@ -52,6 +57,7 @@ export default {
             selectedGroups: [],
             selectedTags: [],
             selectedStatus: "all",
+            drawerMonitor: null,
             headerHeight: 126,
             headerResizeObserver: null,
         };
@@ -109,6 +115,9 @@ export default {
         this.headerResizeObserver?.disconnect();
     },
     methods: {
+        openDrawer(monitor) {
+            this.drawerMonitor = monitor;
+        },
         openImportDialog() {
             this.$refs.importDialog?.show();
         },
