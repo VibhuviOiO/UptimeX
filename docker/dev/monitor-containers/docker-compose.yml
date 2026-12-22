@@ -1,0 +1,263 @@
+# Local monitor targets for bulk-import testing.
+#
+# Start lightweight targets:
+#   docker compose -f docker/dev/monitor-containers/docker-compose.yml up -d
+#
+# Start all targets, including heavy databases/messaging:
+#   docker compose -f docker/dev/monitor-containers/docker-compose.yml --profile heavy up -d
+#
+# Host ports:
+#   HTTP   8080       HTTPS  8443       Redis  6379
+#   MySQL  3306       Postgres 15432    MongoDB 27017
+#   MQTT   1883       RabbitMQ 5672     SMTP 1025
+#   DNS    15353/udp  NTP    123/udp    SNMP 161/udp
+#   SFTP   2222       gRPC   50051      WebSocket 8081
+#
+# From the UptimeX container, use host.docker.internal instead of localhost.
+
+name: uptimex-test-targets
+
+services:
+  http:
+    image: nginx:alpine
+    container_name: http
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./http-content:/usr/share/nginx/html:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  https:
+    image: caddy:2-alpine
+    container_name: https
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+    volumes:
+      - ./conf/Caddyfile:/etc/caddy/Caddyfile:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    labels:
+      com.uptimex.role: "test-target"
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root-change-this
+      MYSQL_DATABASE: uptimex
+      MYSQL_USER: uptimex
+      MYSQL_PASSWORD: change-this-password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    labels:
+      com.uptimex.role: "test-target"
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    container_name: postgres
+    environment:
+      POSTGRES_DB: uptimex
+      POSTGRES_USER: uptimex
+      POSTGRES_PASSWORD: change-this-password
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uptimex -d uptimex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    labels:
+      com.uptimex.role: "test-target"
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongo-data:/data/db
+    labels:
+      com.uptimex.role: "test-target"
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: mqtt
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./conf/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  mqtt-publisher:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-publisher
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          mosquitto_pub -h mqtt -t uptimex/ping -m ok >/dev/null 2>&1 || true
+          sleep 5
+        done
+    depends_on:
+      - mqtt
+    labels:
+      com.uptimex.role: "test-target"
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: uptimex
+      RABBITMQ_DEFAULT_PASS: change-this-password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    labels:
+      com.uptimex.role: "test-target"
+
+  smtp:
+    image: axllent/mailpit:latest
+    container_name: smtp
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    labels:
+      com.uptimex.role: "test-target"
+
+  dns:
+    image: coredns/coredns:1.11.3
+    container_name: dns
+    restart: unless-stopped
+    command: ["-conf", "/etc/coredns/Corefile"]
+    ports:
+      - "15353:53/udp"
+      - "15353:53/tcp"
+    volumes:
+      - ./conf/coredns/Corefile:/etc/coredns/Corefile:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  ntp:
+    image: cturra/ntp:latest
+    container_name: ntp
+    restart: unless-stopped
+    ports:
+      - "123:123/udp"
+    labels:
+      com.uptimex.role: "test-target"
+
+  snmp:
+    image: polinux/snmpd:latest
+    container_name: snmp
+    restart: unless-stopped
+    ports:
+      - "161:161/udp"
+    volumes:
+      - ./conf/snmpd/snmpd.conf:/etc/snmp/snmpd.conf:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  sftp:
+    image: atmoz/sftp:alpine
+    container_name: sftp
+    restart: unless-stopped
+    command: ["uptimex:change-this-password:::upload"]
+    ports:
+      - "2222:22"
+    labels:
+      com.uptimex.role: "test-target"
+
+  grpc:
+    image: moul/grpcbin:latest
+    container_name: grpc
+    restart: unless-stopped
+    ports:
+      - "50051:9000"
+    labels:
+      com.uptimex.role: "test-target"
+
+  websocket:
+    image: node:26-alpine
+    container_name: websocket
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "/app/docker/dev/monitor-containers/conf/websocket-target.mjs"]
+    ports:
+      - "8081:8081"
+    volumes:
+      - ../../..:/app:ro
+    labels:
+      com.uptimex.role: "test-target"
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mssql
+    profiles: ["heavy"]
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ChangeThisStrongPassword1!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./mssql-data:/var/opt/mssql
+    labels:
+      com.uptimex.role: "test-target"
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle
+    profiles: ["heavy"]
+    environment:
+      ORACLE_PASSWORD: "change-this-password"
+      APP_USER: "uptimex"
+      APP_USER_PASSWORD: "change-this-password"
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./oracle-data:/opt/oracle/oradata
+    labels:
+      com.uptimex.role: "test-target"
+
+  kafka:
+    image: redpandadata/redpanda:v24.2.7
+    container_name: kafka
+    profiles: ["heavy"]
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://kafka:9092,external://host.docker.internal:19092
+    ports:
+      - "19092:19092"
+    labels:
+      com.uptimex.role: "test-target"

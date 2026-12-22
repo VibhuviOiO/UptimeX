@@ -1,0 +1,296 @@
+# Local target bulk import for UptimeX.
+# Start targets first:
+#   docker compose -f docker/dev/monitor-containers/docker-compose.yml up -d
+# For heavy targets:
+#   docker compose -f docker/dev/monitor-containers/docker-compose.yml --profile heavy up -d
+# Use host.docker.internal because UptimeX runs in a container.
+monitors:
+- type: group
+  name: Services
+- type: http
+  name: Local HTTP Container
+  parent: Services
+  url: http://host.docker.internal:8080
+  interval: 30
+- type: keyword
+  name: Local HTTP Keyword
+  parent: Services
+  url: http://host.docker.internal:8080
+  keyword: UptimeX
+  interval: 30
+- type: json-query
+  name: Local HTTP JSON
+  parent: Services
+  url: http://host.docker.internal:8080/status.json
+  jsonPath: $.status
+  jsonPathOperator: ==
+  expectedValue: ok
+  interval: 30
+- type: http
+  name: Local HTTPS Container
+  parent: Services
+  url: https://host.docker.internal:8443
+  ignoreTls: true
+  interval: 30
+- type: real-browser
+  name: Local Browser
+  parent: Services
+  url: http://host.docker.internal:8080
+  interval: 60
+- type: websocket-upgrade
+  name: Local WebSocket
+  parent: Services
+  url: ws://host.docker.internal:8081
+  accepted_statuscodes:
+  - '1000'
+  interval: 30
+- type: redis
+  name: Local Redis
+  parent: Services
+  databaseConnectionString: redis://host.docker.internal:6379/0
+  interval: 30
+- type: mysql
+  name: Local MySQL
+  parent: Services
+  databaseConnectionString: mysql://uptimex:change-this-password@host.docker.internal:3306/uptimex
+  databaseQuery: SELECT 1
+  interval: 30
+- type: postgres
+  name: Local PostgreSQL
+  parent: Services
+  databaseConnectionString: postgres://uptimex:change-this-password@host.docker.internal:15432/uptimex
+  databaseQuery: SELECT 1
+  interval: 30
+- type: mongodb
+  name: Local MongoDB
+  parent: Services
+  databaseConnectionString: mongodb://host.docker.internal:27017/uptimex
+  databaseQuery: '{"ping": 1}'
+  interval: 30
+- type: mqtt
+  name: Local MQTT
+  parent: Services
+  hostname: host.docker.internal
+  port: 1883
+  mqttTopic: uptimex/ping
+  mqttSuccessMessage: ok
+  interval: 30
+- type: rabbitmq
+  name: Local RabbitMQ
+  parent: Services
+  hostname: host.docker.internal
+  port: 15672
+  rabbitmqNodes:
+  - http://host.docker.internal:15672
+  rabbitmqUsername: uptimex
+  rabbitmqPassword: change-this-password
+  interval: 30
+- type: smtp
+  name: Local SMTP
+  parent: Services
+  hostname: host.docker.internal
+  port: 1025
+  smtpSecurity: nostarttls
+  interval: 30
+- type: dns
+  name: Local DNS
+  parent: Services
+  hostname: local.uptimex.test
+  port: 15353
+  dns_resolve_server: host.docker.internal
+  dns_resolve_type: A
+  interval: 30
+- type: ntp
+  name: Local NTP
+  parent: Services
+  hostname: host.docker.internal
+  port: 123
+  interval: 60
+- type: snmp
+  name: Local SNMP
+  parent: Services
+  hostname: host.docker.internal
+  port: 161
+  radiusPassword: public
+  snmpOid: 1.3.6.1.2.1.1.3.0
+  snmpVersion: 2c
+  jsonPathOperator: '>='
+  expectedValue: '0'
+  interval: 30
+- type: sftp
+  name: Local SFTP
+  parent: Services
+  hostname: host.docker.internal
+  port: 2222
+  sshUsername: uptimex
+  sshPassword: change-this-password
+  sftpPath: /
+  interval: 30
+- type: grpc-keyword
+  name: Local gRPC
+  parent: Services
+  grpcUrl: host.docker.internal:50051
+  grpcServiceName: grpcbin.GRPCBin
+  grpcMethod: specificError
+  grpcBody: '{"code":1,"reason":"hello"}'
+  keyword: hello
+  grpcEnableTls: false
+  grpcProtobuf: "syntax = \"proto3\";\npackage grpcbin;\nservice GRPCBin {\n  rpc DummyUnary(DummyMessage) returns (DummyMessage) {}\n  rpc SpecificError(SpecificErrorRequest) returns (EmptyMessage) {}\n}\nmessage EmptyMessage {}\nmessage SpecificErrorRequest {\n  uint32 code = 1;\n  string reason = 2;\n}\nmessage DummyMessage {\n  string f_string = 1;\n}\n"
+  interval: 30
+- type: group
+  name: Ports
+- type: port
+  name: Port HTTP
+  parent: Ports
+  hostname: host.docker.internal
+  port: 8080
+  interval: 30
+- type: port
+  name: Port HTTPS
+  parent: Ports
+  hostname: host.docker.internal
+  port: 8443
+  interval: 30
+- type: port
+  name: Port Redis
+  parent: Ports
+  hostname: host.docker.internal
+  port: 6379
+  interval: 30
+- type: port
+  name: Port MySQL
+  parent: Ports
+  hostname: host.docker.internal
+  port: 3306
+  interval: 30
+- type: port
+  name: Port PostgreSQL
+  parent: Ports
+  hostname: host.docker.internal
+  port: 15432
+  interval: 30
+- type: port
+  name: Port MongoDB
+  parent: Ports
+  hostname: host.docker.internal
+  port: 27017
+  interval: 30
+- type: port
+  name: Port MQTT
+  parent: Ports
+  hostname: host.docker.internal
+  port: 1883
+  interval: 30
+- type: port
+  name: Port RabbitMQ
+  parent: Ports
+  hostname: host.docker.internal
+  port: 5672
+  interval: 30
+- type: port
+  name: Port RabbitMQ Management
+  parent: Ports
+  hostname: host.docker.internal
+  port: 15672
+  interval: 30
+- type: port
+  name: Port SMTP
+  parent: Ports
+  hostname: host.docker.internal
+  port: 1025
+  interval: 30
+- type: port
+  name: Port Mailpit UI
+  parent: Ports
+  hostname: host.docker.internal
+  port: 8025
+  interval: 30
+- type: port
+  name: Port DNS TCP
+  parent: Ports
+  hostname: host.docker.internal
+  port: 15353
+  interval: 30
+- type: port
+  name: Port SFTP
+  parent: Ports
+  hostname: host.docker.internal
+  port: 2222
+  interval: 30
+- type: port
+  name: Port gRPC
+  parent: Ports
+  hostname: host.docker.internal
+  port: 50051
+  interval: 30
+- type: port
+  name: Port WebSocket
+  parent: Ports
+  hostname: host.docker.internal
+  port: 8081
+  interval: 30
+- type: port
+  name: Port SQL Server
+  parent: Ports
+  hostname: host.docker.internal
+  port: 1433
+  interval: 30
+- type: port
+  name: Port Oracle
+  parent: Ports
+  hostname: host.docker.internal
+  port: 1521
+  interval: 30
+- type: port
+  name: Port Kafka
+  parent: Ports
+  hostname: host.docker.internal
+  port: 19092
+  interval: 30
+- type: group
+  name: Pings
+- type: ping
+  name: Ping Docker Host
+  parent: Pings
+  hostname: host.docker.internal
+  interval: 60
+- type: ping
+  name: Ping Localhost
+  parent: Pings
+  hostname: 127.0.0.1
+  interval: 60
+- type: ping
+  name: Ping Cloudflare DNS
+  parent: Pings
+  hostname: 1.1.1.1
+  interval: 60
+- type: ping
+  name: Ping Google DNS
+  parent: Pings
+  hostname: 8.8.8.8
+  interval: 60
+- type: group
+  name: Heavy
+- type: sqlserver
+  name: Heavy SQL Server
+  parent: Heavy
+  databaseConnectionString: Server=host.docker.internal,1433;Database=master;User Id=sa;Password=ChangeThisStrongPassword1!;TrustServerCertificate=True;
+  databaseQuery: SELECT 1
+  interval: 60
+- type: oracledb
+  name: Heavy Oracle
+  parent: Heavy
+  databaseConnectionString: host.docker.internal:1521/FREEPDB1
+  databaseQuery: SELECT 1 FROM DUAL
+  interval: 60
+  basic_auth_user: uptimex
+  basic_auth_pass: change-this-password
+- type: kafka-producer
+  name: Heavy Kafka
+  parent: Heavy
+  kafkaProducerBrokers:
+  - host.docker.internal:19092
+  kafkaProducerTopic: uptimex
+  kafkaProducerMessage: ping
+  interval: 60
+  kafkaProducerAllowAutoTopicCreation: true

@@ -29,3 +29,13 @@ extra/exe-builder/obj
 .ai-review/
 /development
 /todo
+
+# docker/dev local data
+/docker/dev/*/uptimex-data/
+/docker/dev/*/mysql-data/
+/docker/dev/*/mariadb-data/
+/docker/dev/*/postgres-data/
+/docker/dev/*/pg-data/
+/docker/dev/*/mongo-data/
+/docker/dev/*/mssql-data/
+/docker/dev/*/oracle-data/

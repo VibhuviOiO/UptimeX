@@ -1,0 +1,33 @@
+services:
+  uptimex:
+    image: ghcr.io/vibhuvioio/uptimex:1.2.0
+    restart: unless-stopped
+    ports:
+      - "3101:3001"
+    environment:
+      UPTIMEX_DB_TYPE: postgres
+      UPTIMEX_DB_HOSTNAME: db
+      UPTIMEX_DB_PORT: "5432"
+      UPTIMEX_DB_NAME: uptimex
+      UPTIMEX_DB_USERNAME: uptimex
+      UPTIMEX_DB_PASSWORD: change-this-password
+      UPTIMEX_ENABLE_EMBEDDED_MARIADB: "0"
+    volumes:
+      - ./uptimex-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: uptimex
+      POSTGRES_USER: uptimex
+      POSTGRES_PASSWORD: change-this-password
+    volumes:
+      - ./pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uptimex -d uptimex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

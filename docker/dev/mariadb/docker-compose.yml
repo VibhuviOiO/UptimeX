@@ -1,0 +1,34 @@
+services:
+  uptimex:
+    image: ghcr.io/vibhuvioio/uptimex:1.2.0
+    restart: unless-stopped
+    ports:
+      - "3101:3001"
+    environment:
+      UPTIMEX_DB_TYPE: mariadb
+      UPTIMEX_DB_HOSTNAME: db
+      UPTIMEX_DB_PORT: "3306"
+      UPTIMEX_DB_NAME: uptimex
+      UPTIMEX_DB_USERNAME: uptimex
+      UPTIMEX_DB_PASSWORD: change-this-password
+      UPTIMEX_ENABLE_EMBEDDED_MARIADB: "0"
+    volumes:
+      - ./uptimex-data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:12
+    environment:
+      MARIADB_ROOT_PASSWORD: root-change-this
+      MARIADB_DATABASE: uptimex
+      MARIADB_USER: uptimex
+      MARIADB_PASSWORD: change-this-password
+    volumes:
+      - ./mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
