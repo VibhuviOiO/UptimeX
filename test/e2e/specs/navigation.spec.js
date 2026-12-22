@@ -65,7 +65,7 @@ test.describe("Navigation", () => {
         await expect(page.getByTestId("monitor-table-header")).toHaveCount(0);
     });
 
-    test("Home and List icon switches load the full opposite view", async ({ page }) => {
+    test("Home and List icon switches change views", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
 

@@ -8,7 +8,7 @@
   `VibhuviOiO/UptimeX`.
 - **Attribution:** keep the upstream copyright and permission notice in
   `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
-- **Version:** `package.json` is the source of truth (`1.1.1`). The server and
+- **Version:** `package.json` is the source of truth (`1.2.0`). The server and
   the About page's frontend/backend version both derive from it.
 - **Product page:** `https://vibhuvioio.com/uptimex/` holds the OiO website
   reference, screenshots and GitHub home link; the app's Help item links there.
@@ -245,9 +245,10 @@ only a CI/integration-test and release-image dependency.
 
 ## Release image validation
 
-Published images v1.0.0, v1.1.0 and v1.1.1 were built without the frontend and
-are not usable. Do not announce them. The release-pipeline fixes on main require
-a new tag (or a deliberate backport) before any registry tag is usable.
+Published images v1.0.0, v1.1.0 and v1.1.1 were repaired in place and now
+contain the frontend. Their tags point at fixed builds on both Docker Hub and
+GHCR. New releases must be built from a tag through the fixed multi-arch
+pipeline; do not publish branch builds.
 
 `development/` is local-only tooling: it is intentionally ignored by Git and by
 the Docker build context.
