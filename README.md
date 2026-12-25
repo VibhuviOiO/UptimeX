@@ -1,5 +1,7 @@
 <div align="center">
     <img src="./public/icon.svg" width="128" alt="UptimeX logo" />
+    <br />
+    <a href="https://www.producthunt.com/products/uptimex-2?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-uptimex-2" target="_blank" rel="noopener noreferrer"><img alt="UptimeX - Open Source Self-Hosted Uptime Monitoring | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1381866&amp;theme=light&amp;t=1798183499739"></a>
 </div>
 
 # UptimeX
