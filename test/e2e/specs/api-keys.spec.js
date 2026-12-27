@@ -1,9 +1,6 @@
 import { test, expect } from "../fixtures";
 import { login, restoreSqliteSnapshot } from "../util-test";
 
-const serverUrl = require("../../../playwright.config.js").url;
-
-const legacyKeyName = "e2e-legacy-key";
 const currentKeyName = "e2e-current-key";
 
 /**
@@ -39,41 +36,9 @@ async function addCurrentKey(page, name) {
     await expect(page.locator('[data-group="current"]').getByText(name, { exact: true })).toBeVisible();
 }
 
-/**
- * Seed a key in the old api_key table, as an upgraded 2.x install would have.
- * @param {import("@playwright/test").APIRequestContext} request Request context
- * @param {string} name Key name
- * @returns {Promise<{ id: number, key: string }>} Seeded key
- */
-async function addLegacyKey(request, name = legacyKeyName) {
-    const response = await request.post(`${serverUrl}/_e2e/add-legacy-api-key`, {
-        data: { name },
-    });
-    expect(response.ok()).toBe(true);
-    return await response.json();
-}
-
 test.describe("API keys settings", () => {
     test.beforeEach(async () => {
         await restoreSqliteSnapshot();
-    });
-
-    test("lists legacy keys in their own section", async ({ page, request }) => {
-        await addLegacyKey(request);
-        await openAPIKeys(page);
-        await addCurrentKey(page, currentKeyName);
-
-        const currentGroup = page.locator('[data-group="current"]');
-        const legacyGroup = page.locator('[data-group="legacy"]');
-
-        await expect(currentGroup.getByText(currentKeyName, { exact: true })).toBeVisible();
-        await expect(currentGroup.getByText(legacyKeyName, { exact: true })).toHaveCount(0);
-
-        await expect(legacyGroup.getByText("Legacy API Keys", { exact: true })).toBeVisible();
-        await expect(legacyGroup.getByText(/only work for Prometheus \/metrics/)).toBeVisible();
-        await expect(legacyGroup.getByText(legacyKeyName, { exact: true })).toBeVisible();
-        await expect(legacyGroup.getByText(currentKeyName, { exact: true })).toHaveCount(0);
-        await expect(legacyGroup.getByRole("button", { name: "Delete" })).toBeVisible();
     });
 
     test("shows the creation date in YYYY-MM-DD HH:MM:SS", async ({ page }) => {
@@ -86,17 +51,4 @@ test.describe("API keys settings", () => {
         );
     });
 
-    test("deletes a legacy key", async ({ page, request }) => {
-        await addLegacyKey(request);
-        await openAPIKeys(page);
-
-        const legacyGroup = page.locator('[data-group="legacy"]');
-        await expect(legacyGroup.getByText(legacyKeyName, { exact: true })).toBeVisible();
-
-        await legacyGroup.getByRole("button", { name: "Delete" }).click();
-        await page.locator(".modal.show").getByRole("button", { name: "Yes", exact: true }).click();
-
-        await expect(page.getByText(legacyKeyName, { exact: true })).toHaveCount(0);
-        await expect(page.locator('[data-group="legacy"]')).toHaveCount(0);
-    });
 });

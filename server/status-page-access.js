@@ -1,5 +1,6 @@
 const { getSessionFromHeaders } = require("./better-auth");
 const { normalizeStatusPageVisibility } = require("../src/status-page-access");
+const { can } = require("../src/permissions-model");
 
 /**
  * Whether a status page requires an authenticated session.
@@ -26,7 +27,9 @@ async function canAccessStatusPage(statusPage, request) {
     if (!request?.headers?.cookie) {
         return false;
     }
-    return Boolean(await getSessionFromHeaders(request.headers.cookie));
+    const session = await getSessionFromHeaders(request.headers.cookie);
+
+    return can(session?.user?.role, "monitoring.read");
 }
 
 module.exports = {

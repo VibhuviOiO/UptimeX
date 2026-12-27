@@ -23,7 +23,7 @@ test(
         process.env.UPTIMEX_DISABLE_LEAK_PWD_CHECK = "1";
 
         const postgres = await new PostgreSqlContainer("postgres:17")
-            .withDatabase("kuma")
+            .withDatabase("uptimex")
             .withUsername("postgres")
             .withPassword("postgres")
             .withStartupTimeout(120000)
@@ -36,7 +36,7 @@ test(
                 type: "postgres",
                 hostname: postgres.getHost(),
                 port: String(postgres.getMappedPort(5432)),
-                dbName: "kuma",
+                dbName: "uptimex",
                 username: "postgres",
                 password: "postgres",
             };
@@ -113,8 +113,8 @@ test(
             await auth().api.createUser({
                 body: {
                     name: "postgres-admin",
-                    email: "postgres-admin@noreply.uptime-kuma.internal",
-                    password: "Kuma-Test-8f4Q2xR9p",
+                    email: "postgres-admin@noreply.uptimex.internal",
+                    password: "UptimeX-Test-8f4Q2xR9p",
                     role: "admin",
                     data: {
                         username: "postgres-admin",
@@ -123,7 +123,7 @@ test(
             });
             const authUser = await R.getRow(
                 "SELECT id FROM better_auth_user WHERE email = ?",
-                ["postgres-admin@noreply.uptime-kuma.internal"]
+                ["postgres-admin@noreply.uptimex.internal"]
             );
             assert.ok(authUser?.id);
         } finally {

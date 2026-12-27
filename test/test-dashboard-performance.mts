@@ -10,7 +10,7 @@ import path from "node:path";
 const BASE = "http://localhost:3010";
 const OUT_DIR = "private/perf";
 const USERNAME = "admin";
-const PASSWORD = "Kuma-Perf-8f4Q2xR9p";
+const PASSWORD = "UptimeX-Perf-8f4Q2xR9p";
 const COUNT = Number(process.argv[2] || 5000);
 const BAR = process.argv[3] || "normal";
 const LABEL = `inject-${COUNT}-${BAR}`;

@@ -3,7 +3,7 @@ const { parseTimeObject, parseTimeFromTimeObject, log, SQL_DATETIME_FORMAT } = r
 const { R } = require("redbean-node");
 const dayjs = require("dayjs");
 const Cron = require("croner");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const apicache = require("../utils/response-cache");
 
 class Maintenance extends BeanModel {
@@ -233,7 +233,7 @@ class Maintenance extends BeanModel {
         } else if (this.strategy === "single") {
             this.beanMeta.job = new Cron(this.start_date, { timezone: await this.getTimezone() }, () => {
                 log.info("maintenance", "Maintenance id: " + this.id + " is under maintenance now");
-                UptimeKumaServer.getInstance().sendMaintenanceListToDashboard();
+                UptimeXServer.getInstance().sendMaintenanceListToDashboard();
                 apicache.clear();
             });
         } else if (this.cron != null) {
@@ -251,12 +251,12 @@ class Maintenance extends BeanModel {
 
                     let duration = this.inferDuration(customDuration);
 
-                    UptimeKumaServer.getInstance().sendMaintenanceListToDashboard();
+                    UptimeXServer.getInstance().sendMaintenanceListToDashboard();
 
                     this.beanMeta.durationTimeout = setTimeout(() => {
                         // End of maintenance for this timeslot
                         this.beanMeta.status = "scheduled";
-                        UptimeKumaServer.getInstance().sendMaintenanceListToDashboard();
+                        UptimeXServer.getInstance().sendMaintenanceListToDashboard();
                     }, duration);
 
                     // Set last start date to current time
@@ -401,7 +401,7 @@ class Maintenance extends BeanModel {
      */
     async getTimezone() {
         if (!this.timezone || this.timezone === "SAME_AS_SERVER") {
-            return await UptimeKumaServer.getInstance().getTimezone();
+            return await UptimeXServer.getInstance().getTimezone();
         }
         return this.timezone;
     }

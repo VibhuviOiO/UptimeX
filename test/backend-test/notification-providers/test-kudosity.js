@@ -36,7 +36,7 @@ describe("Kudosity notification provider", () => {
         });
         assert.strictEqual(requests[0].config.headers["x-api-key"], "test-key");
         assert.strictEqual(requests[0].config.headers.Authorization, undefined);
-        assert.match(requests[0].config.headers["User-Agent"], /^uptime-kuma-kudosity\//);
+        assert.match(requests[0].config.headers["User-Agent"], /^uptimex-kudosity\//);
     });
 
     test("send() sends one request per recipient and removes duplicates", async () => {

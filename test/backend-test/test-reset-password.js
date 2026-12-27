@@ -40,7 +40,7 @@ describe("Reset password", () => {
             await auth().api.createUser({
                 body: {
                     name: "admin",
-                    email: "admin@noreply.uptime-kuma.internal",
+                    email: "admin@noreply.uptimex.internal",
                     password: OLD_PASSWORD,
                     role: "admin",
                     data: {

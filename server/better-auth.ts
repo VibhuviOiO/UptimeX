@@ -4,19 +4,16 @@ import type { BetterAuthPlugin } from "better-auth";
 import { randomUUID } from "node:crypto";
 // @ts-ignore
 import * as Database from "./database.js";
-import { quoteIdentifier } from "./database-sql";
 import { genSecret, isDevEnv, log } from "../src/util";
-import { R, type Bean } from "redbean-node";
+import { R } from "redbean-node";
 import { username } from "better-auth/plugins";
 import { admin } from "better-auth/plugins";
 import { Socket } from "socket.io";
 import { haveIBeenPwned } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins";
 import { apiKey } from "@better-auth/api-key";
-import { createAuthMiddleware, isAPIError } from "better-auth/api";
-// @ts-ignore
-import * as oldAuth from "./auth";
-import { symmetricEncrypt, hashPassword } from "better-auth/crypto";
+import { isAPIError } from "better-auth/api";
+import { hashPassword } from "better-auth/crypto";
 // @ts-ignore
 import config from "./config.js";
 
@@ -27,7 +24,7 @@ export type BetterAuthUser = ReturnType<typeof createAuthInstance>["$Infer"]["Se
  * @returns An internal email
  */
 export function genInternalEmail() {
-    return `${randomUUID()}@noreply.uptime-kuma.internal`;
+    return `${randomUUID()}@noreply.uptimex.internal`;
 }
 
 let authInstance: ReturnType<typeof createAuthInstance>;
@@ -42,7 +39,7 @@ function isHaveIBeenPwnedEnabled() {
     return !disabledByEnv && !config.args["disable-leak-pwd-check"];
 }
 
-// Shared haveIBeenPwned plugin options; `enabled` is turned off during legacy user migration (#7946).
+// Shared haveIBeenPwned plugin options.
 const haveIBeenPwnedOptions = {
     enabled: true,
 };
@@ -162,6 +159,15 @@ function createAuthInstance() {
             "/admin/revoke-user-session",
             "/admin/revoke-user-sessions",
             "/admin/has-permission",
+
+            // API keys are managed through the authenticated admin socket API.
+            // Leaving these native HTTP routes open would let any signed-in role
+            // mint its own key without the apiKeys.manage capability.
+            "/api-key/create",
+            "/api-key/delete",
+            "/api-key/get",
+            "/api-key/list",
+            "/api-key/update",
         ],
 
         emailAndPassword: {
@@ -235,23 +241,6 @@ function createAuthInstance() {
             modelName: "better_auth_verification",
         },
 
-        hooks: {
-            before: createAuthMiddleware(async (ctx) => {
-                if (ctx.path.startsWith("/sign-in/")) {
-                    const username = ctx.body?.username;
-                    const password = ctx.body?.password;
-
-                    // Migrate the legacy user while better-auth has no password for it
-                    const credentialAccount = await R.knex("better_auth_account")
-                        .where({ providerId: "credential" })
-                        .first();
-
-                    if (!credentialAccount) {
-                        await migrateUser(username, password);
-                    }
-                }
-            }),
-        },
     });
 }
 
@@ -271,20 +260,6 @@ export function getAuthSecret() {
     }
 
     return Database.dbConfig.authSecret;
-}
-
-/**
- * Encrypt a string using the BetterAuth encryption method
- * @param data The string to encrypt
- * @returns The encrypted string
- */
-export async function betterAuthEncrypt(data: string): Promise<string> {
-    const encrypted = await symmetricEncrypt({
-        key: auth().options.secret,
-        data,
-    });
-
-    return encrypted;
 }
 
 /**
@@ -356,18 +331,6 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
     let obj = await R.getRow("SELECT * FROM better_auth_user LIMIT 1");
 
     if (!obj) {
-        // Disable Auth never signs in, so import the v2 user here
-        const legacyUser = await R.getRow(`SELECT * FROM ${quoteIdentifier("user")} ORDER BY id LIMIT 1`);
-
-        if (!legacyUser) {
-            throw new Error("Unexpected Error: No user found in the database.");
-        }
-
-        await importLegacyUserForDisableAuth(legacyUser);
-        obj = await R.getRow("SELECT * FROM better_auth_user LIMIT 1");
-    }
-
-    if (!obj) {
         throw new Error("Unexpected Error: No user found in the database.");
     }
 
@@ -382,7 +345,9 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
         username: obj.username as string | null,
         displayUsername: obj.displayUsername as string | null,
         banned: Boolean(obj.banned),
-        role: obj.role as string | null,
+        // Disable Auth grants full access by design; it must not accidentally
+        // turn the first stored account into a read-only account.
+        role: "admin",
         banReason: obj.banReason as string | null,
         banExpires: obj.banExpires as Date | null,
         twoFactorEnabled: Boolean(obj.twoFactorEnabled),
@@ -401,32 +366,6 @@ export async function getDisableAuthSession(): ReturnType<typeof getSession> {
             token: "disable-auth",
         },
     };
-}
-
-/**
- * Import the v2 user into better-auth for Disable Auth, no password or 2FA yet.
- * @param legacyUser Row of the old `user` table
- */
-async function importLegacyUserForDisableAuth(legacyUser: Bean) {
-    const userId = String(legacyUser.id);
-    log.info("auth", `Disable Auth is importing the legacy user: ${legacyUser.username}`);
-
-    const now = new Date();
-    await R.knex("better_auth_user")
-        .insert({
-            id: userId,
-            name: legacyUser.username,
-            email: `legacy-${legacyUser.id}@noreply.uptime-kuma.internal`,
-            emailVerified: false,
-            createdAt: now,
-            updatedAt: now,
-            username: legacyUser.username,
-            displayUsername: legacyUser.username,
-            role: "admin",
-        })
-        // Two sockets can connect at the same time
-        .onConflict("id")
-        .ignore();
 }
 
 /**
@@ -473,81 +412,6 @@ export async function verifyApiKey(key: string): Promise<boolean> {
     });
 
     return result.valid;
-}
-
-/**
- * Migrate a legacy user from the old `user` table to better-auth tables.
- * @param username Legacy username
- * @param password Plain-text password from the login form
- */
-export async function migrateUser(username: string, password: string) {
-    const legacyUser = await oldAuth.login(username, password);
-    if (legacyUser) {
-        // Disable Auth imported the user row without a password, attach it now
-        const importedUser = await R.knex("better_auth_user").where({ username }).first();
-        if (importedUser) {
-            const internalAdapter = await authInternal();
-            const accounts = await internalAdapter.findAccounts(importedUser.id);
-
-            if (!accounts.some((account) => account.providerId === "credential")) {
-                await internalAdapter.linkAccount({
-                    userId: importedUser.id,
-                    accountId: importedUser.id,
-                    providerId: "credential",
-                    password: await hashPassword(password),
-                });
-                log.info("auth", `Attached the legacy password to the imported user: ${username}`);
-            }
-            return;
-        }
-
-        // Skip the HIBP check: the legacy user's existing password must not be rejected (#7946)
-        haveIBeenPwnedOptions.enabled = false;
-        try {
-            // Create BetterAuth user with the same username and password
-            const newUser = await auth().api.createUser({
-                body: {
-                    name: username,
-                    email: genInternalEmail(),
-                    password,
-                    role: "admin",
-                    data: {
-                        username,
-                    },
-                },
-            });
-
-            // Migrate 2FA settings if they exist
-            if (legacyUser.twofa_status) {
-                log.info("auth", `Migrating 2FA settings for user: ${username}`);
-
-                const rowId = genSecret(32);
-                const userId = newUser.user.id;
-
-                const encryptedSecret = await betterAuthEncrypt(legacyUser.twofa_secret);
-                const encryptedBackupCodes = await betterAuthEncrypt(JSON.stringify([])); // Empty backup codes for migration, as we don't have the original backup codes
-
-                await R.knex("better_auth_twofactor").insert({
-                    id: rowId,
-                    secret: encryptedSecret,
-                    backupCodes: encryptedBackupCodes,
-                    verified: true,
-                    userId: userId,
-                });
-
-                await R.knex("better_auth_user").where({ id: userId }).update({
-                    twoFactorEnabled: true,
-                });
-            }
-            log.info("auth", `Migrated legacy user: ${username}`);
-        } catch (e) {
-            log.error("auth", `Failed to migrate legacy user ${username}:`, e);
-        } finally {
-            haveIBeenPwnedOptions.enabled = isHaveIBeenPwnedEnabled();
-        }
-    } else {
-        log.info("auth", `No legacy user found for username: ${username}, do not migrate.`);
-    }
 }
 
 /**

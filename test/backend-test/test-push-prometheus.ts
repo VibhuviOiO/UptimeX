@@ -10,7 +10,7 @@ import promClient from "prom-client";
 
 // @ts-ignore
 import TestDB from "../mock-testdb";
-import { UptimeKumaServer } from "../../server/uptime-kuma-server";
+import { UptimeXServer } from "../../server/uptimex-server";
 
 const require = createRequire(import.meta.url);
 const { R } = require("redbean-node");
@@ -148,7 +148,7 @@ test("Push API feeds the Prometheus uptime gauges from the stats cache", async (
 
         const { default: apiRouter } = await import("../../server/routers/api-router");
         const app = express();
-        app.set("query parser", UptimeKumaServer.getInstance().app.get("query parser"));
+        app.set("query parser", UptimeXServer.getInstance().app.get("query parser"));
         app.use(apiRouter);
         apiServer = app.listen(0, "127.0.0.1");
         await new Promise((resolve) => apiServer.once("listening", resolve));

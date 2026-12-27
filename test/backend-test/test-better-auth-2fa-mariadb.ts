@@ -22,7 +22,7 @@ test(
             .withEnvironment({
                 MARIADB_ROOT_PASSWORD: "root",
                 MARIADB_ROOT_HOST: "%",
-                MARIADB_DATABASE: "kuma",
+                MARIADB_DATABASE: "uptimex",
             })
             .withExposedPorts(3306)
             .withWaitStrategy(Wait.forLogMessage("ready for connections", 2))
@@ -36,7 +36,7 @@ test(
                 type: "mariadb",
                 hostname: mariadb.getHost(),
                 port: String(mariadb.getMappedPort(3306)),
-                dbName: "kuma",
+                dbName: "uptimex",
                 username: "root",
                 password: "root",
             };
@@ -51,7 +51,7 @@ test(
             await R.knex("better_auth_user").insert({
                 id: userID,
                 name: "2fa",
-                email: "2fa@noreply.uptime-kuma.internal",
+                email: "2fa@noreply.uptimex.internal",
                 emailVerified: 0,
                 createdAt: new Date(),
                 updatedAt: new Date(),

@@ -9,8 +9,7 @@ https://github.com/VibhuviOiO/UptimeX/security/advisories/new
 Do not open a public issue with exploit details. Include the affected version,
 reproduction steps, impact and any suggested fix.
 
-UptimeX is an independent fork. Please report UptimeX issues here, not to the
-upstream Uptime Kuma maintainers.
+Please report UptimeX issues here, not to the maintainers of its upstream source.
 
 ## Supported versions
 

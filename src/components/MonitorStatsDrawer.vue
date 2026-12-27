@@ -10,6 +10,7 @@
                     :aria-label="monitor.name"
                     tabindex="-1"
                     data-testid="honeycomb-stats-drawer"
+                    :data-monitor-id="monitor.id"
                 >
                     <header class="stats-drawer-header">
                         <div class="stats-drawer-identity">
@@ -64,7 +65,7 @@
 
                     <div class="stats-drawer-body">
                         <section class="stats-drawer-overview">
-                            <div class="stats-drawer-actions">
+                            <div v-if="$root.canEditMonitoring" class="stats-drawer-actions">
                                 <button
                                     v-if="active"
                                     type="button"

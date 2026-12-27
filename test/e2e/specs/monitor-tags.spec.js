@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -25,7 +25,7 @@ async function addTaggedMonitor(page, name, tagName) {
     await page.getByTestId("tag-color-select").getByRole("option", { name: "Orange" }).click();
     await page.getByTestId("add-tags-final-button").click();
     await page.getByTestId("save-button").click();
-    await page.waitForURL(/\/dashboard/);
+    await openCreatedMonitorDetails(page);
 }
 
 /**

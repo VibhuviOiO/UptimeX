@@ -11,7 +11,7 @@
         />
         <div class="form-text">
             <i18n-t tag="p" keypath="Read more:">
-                <a href="https://docs.keephq.dev/providers/documentation/uptimekuma-provider" target="_blank">
+                <a href="https://docs.keephq.dev/" target="_blank">
                     Keep docs
                 </a>
             </i18n-t>

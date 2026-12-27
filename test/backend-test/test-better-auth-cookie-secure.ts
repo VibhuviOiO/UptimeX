@@ -11,7 +11,7 @@ import { shouldSecureCookies } from "../../server/util";
 import TestDB from "../mock-testdb";
 
 const username = "cookieadmin";
-const password = "Kuma-Test-8f4Q2xR9p";
+const password = "UptimeX-Test-8f4Q2xR9p";
 
 /**
  * Build a minimal Express request for shouldSecureCookies()
@@ -74,7 +74,7 @@ test("Session cookie follows the request protocol", async (t) => {
         await auth().api.createUser({
             body: {
                 name: username,
-                email: `${username}@noreply.uptime-kuma.internal`,
+                email: `${username}@noreply.uptimex.internal`,
                 password,
                 role: "admin",
                 data: {
@@ -104,7 +104,7 @@ test("Session cookie follows the request protocol", async (t) => {
     // Better Auth allows only 3 sign-in attempts per 10 seconds
     await t.test("sign-in marks the session cookie Secure for an https browser origin", async () => {
         const sessionCookie = await signIn({
-            origin: "https://kuma.example.com",
+            origin: "https://uptimex.example.com",
         });
 
         assert.match(sessionCookie, /;\s*Secure/i);
@@ -137,7 +137,7 @@ test("shouldSecureCookies reads the browser and proxy hints", async (t) => {
     });
 
     await t.test("returns true for an https origin", () => {
-        assert.strictEqual(shouldSecureCookies(fakeRequest({ origin: "https://kuma.example.com" })), true);
+        assert.strictEqual(shouldSecureCookies(fakeRequest({ origin: "https://uptimex.example.com" })), true);
     });
 
     await t.test("returns false for an http origin", () => {
@@ -145,7 +145,7 @@ test("shouldSecureCookies reads the browser and proxy hints", async (t) => {
     });
 
     await t.test("returns true for an https referer of the same host", () => {
-        assert.strictEqual(shouldSecureCookies(fakeRequest({ referer: "https://kuma.example.com/dashboard" })), true);
+        assert.strictEqual(shouldSecureCookies(fakeRequest({ referer: "https://uptimex.example.com/dashboard" })), true);
     });
 
     await t.test("returns false for an http referer", () => {
@@ -162,7 +162,7 @@ test("shouldSecureCookies reads the browser and proxy hints", async (t) => {
     });
 
     await t.test("returns false for a referer that is not a URL", () => {
-        assert.strictEqual(shouldSecureCookies(fakeRequest({ referer: "kuma.example.com/dashboard" })), false);
+        assert.strictEqual(shouldSecureCookies(fakeRequest({ referer: "uptimex.example.com/dashboard" })), false);
     });
 
     await t.test("returns false for a null origin", () => {
@@ -174,7 +174,7 @@ test("shouldSecureCookies reads the browser and proxy hints", async (t) => {
             shouldSecureCookies(
                 fakeRequest({
                     origin: "http://192.168.1.2:3000",
-                    referer: "https://kuma.example.com/dashboard",
+                    referer: "https://uptimex.example.com/dashboard",
                 })
             ),
             false

@@ -163,6 +163,14 @@ export default {
          */
         loadSettings() {
             this.$root.getSocket().emit("getSettings", (res) => {
+                if (!res.ok || !res.data) {
+                    this.settingsLoaded = false;
+                    if (res.msg) {
+                        this.$root.toastError(res.msg);
+                    }
+                    return;
+                }
+
                 this.settings = res.data;
 
                 if (this.settings.checkUpdate === undefined) {

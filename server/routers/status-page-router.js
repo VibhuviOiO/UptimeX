@@ -1,6 +1,6 @@
 let express = require("express");
 const apicache = require("../utils/response-cache");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const StatusPage = require("../model/status_page");
 const { allowDevOrigin, sendHttpError } = require("../util");
 const { R } = require("redbean-node");
@@ -13,6 +13,7 @@ const {
     normalizeStatusPageShowHistory,
 } = require("../../src/status-page-heartbeat");
 const { getSessionFromHeaders } = require("../better-auth");
+const { can } = require("../../src/permissions-model");
 const { canAccessStatusPage, isInternalStatusPage } = require("../status-page-access");
 const {
     getStatusPageHeartbeatBeats,
@@ -21,7 +22,7 @@ const {
 let router = express.Router();
 
 let cache = apicache.middleware;
-const server = UptimeKumaServer.getInstance();
+const server = UptimeXServer.getInstance();
 
 /**
  * Load the status page and enforce internal-page access before a cached
@@ -156,7 +157,8 @@ router.get(
         // The editor may preview an unsaved range even while history is
         // currently hidden. Only an authenticated session may do that.
         if (!showHistory && previewRequested) {
-            allowHistory = !!(await getSessionFromHeaders(request.headers.cookie));
+            const session = await getSessionFromHeaders(request.headers.cookie);
+            allowHistory = can(session?.user?.role, "monitoring.write");
         }
 
         const heartbeatBarDays = allowHistory

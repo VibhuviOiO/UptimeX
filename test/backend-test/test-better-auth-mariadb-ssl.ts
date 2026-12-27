@@ -38,7 +38,7 @@ test(
             .withEnvironment({
                 MYSQL_ROOT_PASSWORD: "root",
                 MYSQL_ROOT_HOST: "%",
-                MYSQL_DATABASE: "kuma",
+                MYSQL_DATABASE: "uptimex",
             })
             .withExposedPorts(3306)
             .withWaitStrategy(Wait.forLogMessage(/ready for connections.*port: 3306/))
@@ -63,7 +63,7 @@ test(
                 type: "mariadb",
                 hostname: connectionOptions.host,
                 port: String(connectionOptions.port),
-                dbName: "kuma",
+                dbName: "uptimex",
                 username: "root",
                 password: "root",
                 ssl: true,
@@ -78,7 +78,7 @@ test(
             auth(true);
 
             // better-auth uses its own connection pool, which failed here in the issue
-            await createFirstAdmin("admin", "Kuma-Test-8f4Q2xR9p");
+            await createFirstAdmin("admin", "UptimeX-Test-8f4Q2xR9p");
 
             const [rows] = await Database.authMariaDB.query("SHOW SESSION STATUS LIKE 'Ssl_cipher'");
             assert.notStrictEqual(rows[0].Value, "", "the better-auth connection must use TLS");

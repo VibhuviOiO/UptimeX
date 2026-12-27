@@ -258,7 +258,7 @@ class EmbeddedMariaDB {
     }
 
     /**
-     * Initialise the "kuma" database in mariadb if it does not exist
+     * Initialise the "uptimex" database in mariadb if it does not exist
      * @returns {Promise<void>}
      */
     async initDBAfterStarted() {
@@ -269,7 +269,7 @@ class EmbeddedMariaDB {
         });
 
         try {
-            let result = await connection.execute("CREATE DATABASE IF NOT EXISTS `kuma`");
+            let result = await connection.execute("CREATE DATABASE IF NOT EXISTS `uptimex`");
             log.debug("mariadb", "CREATE DATABASE: " + JSON.stringify(result));
         } finally {
             await connection.end();

@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot, screenshot } from "../util-test";
 
 /**
  * Selects the monitor type from the dropdown.
@@ -53,7 +53,7 @@ test.describe("Monitor Form", () => {
 
         const friendlyName = "Example DNS NS";
         await page.getByTestId("friendly-name-input").fill(friendlyName);
-        await page.getByTestId("hostname-input").fill("kuma.pet");
+        await page.getByTestId("hostname-input").fill("example.com");
 
         const resolveTypeSelect = page.getByTestId("resolve-type-select");
         await resolveTypeSelect.click();
@@ -65,13 +65,13 @@ test.describe("Monitor Form", () => {
         await page.getByTestId("add-condition-button").click();
         expect(await page.getByTestId("condition").count()).toEqual(2); // 2 explicitly added
 
-        await page.getByTestId("condition-value").nth(0).fill("carl.ns.cloudflare.com");
+        await page.getByTestId("condition-value").nth(0).fill("hera.ns.cloudflare.com");
         await page.getByTestId("condition-and-or").nth(0).selectOption("or");
-        await page.getByTestId("condition-value").nth(1).fill("jean.ns.cloudflare.com");
+        await page.getByTestId("condition-value").nth(1).fill("elliott.ns.cloudflare.com");
 
         await screenshot(testInfo, page);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await expect(page.getByTestId("monitor-status")).toHaveText("up", { ignoreCase: true });
 
@@ -86,7 +86,7 @@ test.describe("Monitor Form", () => {
 
         const friendlyName = "Example DNS NS";
         await page.getByTestId("friendly-name-input").fill(friendlyName);
-        await page.getByTestId("hostname-input").fill("kuma.pet");
+        await page.getByTestId("hostname-input").fill("example.com");
 
         const resolveTypeSelect = page.getByTestId("resolve-type-select");
         await resolveTypeSelect.click();
@@ -99,7 +99,7 @@ test.describe("Monitor Form", () => {
 
         await screenshot(testInfo, page);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await expect(page.getByTestId("monitor-status")).toHaveText("down", { ignoreCase: true });
 
@@ -124,7 +124,7 @@ test.describe("Monitor Form", () => {
 
         await screenshot(testInfo, page);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.getByRole("link", { name: "Edit" }).click();
         await page.waitForURL("/edit/*");

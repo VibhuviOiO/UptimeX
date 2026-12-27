@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const serverUrl = require("../../playwright.config.js").url;
 
-const dbPath = "./../../data/playwright-test/kuma.db";
+const dbPath = "./../../data/playwright-test/uptimex.db";
 
 /**
  * @param {TestInfo} testInfo Test info
@@ -26,10 +26,30 @@ export async function login(page) {
     await page.getByPlaceholder("Username").click();
     await page.getByPlaceholder("Username").fill("admin");
     await page.getByPlaceholder("Username").press("Tab");
-    await page.getByPlaceholder("Password").fill("Kuma-E2E-8f4Q2xR9p");
+    await page.getByPlaceholder("Password").fill("UptimeX-E2E-8f4Q2xR9p");
     await page.getByLabel("Remember me").check();
     await page.getByRole("button", { name: "Log in" }).click();
     await page.locator(".dropdown-profile-pic").waitFor({ timeout: 15000 });
+}
+
+/**
+ * Wait for the new monitor to land on the honeycomb home, then open its
+ * traditional details page for tests that still exercise that route.
+ * @param {Page} page Page
+ * @returns {Promise<string>} Newly-created monitor ID
+ */
+export async function openCreatedMonitorDetails(page) {
+    await page.waitForURL(/\/$/);
+    const drawer = page.getByTestId("honeycomb-stats-drawer");
+    await drawer.waitFor();
+    const monitorID = await drawer.getAttribute("data-monitor-id");
+
+    if (!monitorID) {
+        throw new Error("The new monitor's stats drawer did not identify a monitor ID.");
+    }
+
+    await page.goto(`./dashboard/${monitorID}`);
+    return monitorID;
 }
 
 /**

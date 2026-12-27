@@ -52,7 +52,7 @@ describe("Monitor timeout fallback", () => {
         await R.knex("better_auth_user").insert({
             id: userID,
             name: "monitor-timeout-test",
-            email: "monitor-timeout-test@noreply.uptime-kuma.internal",
+            email: "monitor-timeout-test@noreply.uptimex.internal",
             emailVerified: 1,
             username: "monitor-timeout-test",
             displayUsername: "monitor-timeout-test",

@@ -10,7 +10,7 @@ const packageJson = require(path.join(root, "package.json"));
 describe("ecosystem.config.js", () => {
     test("defines one PM2 app for UptimeX in the repository root", () => {
         assert.strictEqual(apps.length, 1);
-        assert.strictEqual(apps[0].name, "uptime-kuma");
+        assert.strictEqual(apps[0].name, "uptimex");
         assert.strictEqual(apps[0].cwd, root);
     });
 

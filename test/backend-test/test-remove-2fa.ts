@@ -16,7 +16,7 @@ import Database from "../../server/database.js";
 import { Settings } from "../../server/settings.js";
 
 const dataDir = "./data/test-remove-2fa";
-const dbPath = path.join(dataDir, "kuma.db");
+const dbPath = path.join(dataDir, "uptimex.db");
 
 test("remove-2fa removes the 2FA settings of every user", { timeout: 60000 }, async () => {
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
@@ -29,7 +29,7 @@ test("remove-2fa removes the 2FA settings of every user", { timeout: 60000 }, as
         id: userID,
         name: "admin",
         username: "admin",
-        email: "admin@noreply.uptime-kuma.internal",
+        email: "admin@noreply.uptimex.internal",
         emailVerified: 0,
         twoFactorEnabled: 1,
         createdAt: new Date(),
@@ -88,7 +88,7 @@ test("remove-2fa does nothing when 2FA is not enabled", { timeout: 60000 }, asyn
         id: "remove-2fa-user",
         name: "admin",
         username: "admin",
-        email: "admin@noreply.uptime-kuma.internal",
+        email: "admin@noreply.uptimex.internal",
         emailVerified: 0,
         createdAt: new Date(),
         updatedAt: new Date(),

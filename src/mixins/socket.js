@@ -10,6 +10,7 @@ import { getHoneycombStatus } from "../honeycomb-model";
 import { BeatVersionThrottle } from "../beat-version-throttle";
 import { applyBeat, applyLatestBeats, beatStatusEntry } from "../beat-state";
 import { logout as betterAuthLogout } from "../auth-client";
+import { can, canEditMonitoring, isAdminRole } from "../permissions-model";
 const toast = useToast();
 
 let socket;
@@ -35,6 +36,7 @@ export default {
                 initedSocketIO: false,
             },
             username: null,
+            userRole: null,
             remember: localStorage.remember !== "0",
             allowLoginDialog: false, // Allowed to show login dialog, but "loggedIn" have to be true too. This exists because prevent the login dialog show 0.1s in first before the socket server auth-ed.
             loggedIn: false,
@@ -173,9 +175,18 @@ export default {
                 }
             });
 
+            socket.on("userRole", (role) => {
+                this.userRole = role;
+            });
+
+            socket.on("permissionDenied", (payload) => {
+                toast.error(payload?.msg || "You do not have permission to perform this action.");
+            });
+
             socket.on("loginRequired", () => {
                 this.allowLoginDialog = true;
                 this.$root.loginRequired = true;
+                this.userRole = null;
                 this.$root.dashboardLoadProgress = 0;
             });
 
@@ -463,6 +474,7 @@ export default {
                 console.log("Logged out");
                 this.loggedIn = false;
                 this.username = null;
+                this.userRole = null;
                 this.allowLoginDialog = false;
                 this.clearData();
                 reconnectSocket();
@@ -494,7 +506,7 @@ export default {
         },
 
         /**
-         * Send list of API keys (callback receives Better Auth keys and legacy keys)
+         * Send list of API keys (callback receives Better Auth keys)
          * @param {socketCB} callback Callback for socket response
          * @returns {void}
          */
@@ -690,6 +702,22 @@ export default {
     },
 
     computed: {
+        isAdmin() {
+            return isAdminRole(this.userRole);
+        },
+
+        canEditMonitoring() {
+            return canEditMonitoring(this.userRole);
+        },
+
+        canReadMonitoring() {
+            return can(this.userRole, "monitoring.read");
+        },
+
+        canManageNotifications() {
+            return can(this.userRole, "notifications.write");
+        },
+
         usernameFirstChar() {
             if (typeof this.username == "string" && this.username.length >= 1) {
                 return this.username.charAt(0).toUpperCase();

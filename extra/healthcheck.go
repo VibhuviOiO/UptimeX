@@ -16,10 +16,7 @@ import (
 )
 
 func getEnv(name string) string {
-	if value := os.Getenv("UPTIMEX_" + name); value != "" {
-		return value
-	}
-	return os.Getenv("UPTIME_KUMA_" + name)
+	return os.Getenv("UPTIMEX_" + name)
 }
 
 func main() {

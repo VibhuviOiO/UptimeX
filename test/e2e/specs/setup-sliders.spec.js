@@ -1,5 +1,8 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
+import { readFileSync } from "node:fs";
+
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -92,7 +95,7 @@ test.describe("Setup and settings sliders", () => {
         await page.getByTestId("monitor-type-select").selectOption("push");
         await page.getByTestId("friendly-name-input").fill("Slider Details Monitor");
         await page.getByTestId("save-button").click();
-        await page.waitForURL(/\/dashboard\/\d+$/);
+        await openCreatedMonitorDetails(page);
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');
 
@@ -156,15 +159,14 @@ test.describe("Setup and settings sliders", () => {
         await expect(page).toHaveURL(/\/$/);
     });
 
-    test("About shows version 1.2.0 and keeps upstream attribution", async ({ page }) => {
+    test("About shows the package version", async ({ page }) => {
         await page.goto("./monitors");
         await login(page);
         await page.goto("./settings/about");
 
         await expect(page.getByTestId("form-slider")).toBeVisible();
-        await expect(page.getByText("Version: 1.2.0", { exact: true })).toBeVisible();
-        await expect(page.getByText("Frontend Version: 1.2.0", { exact: true })).toBeVisible();
-        await expect(page.locator('a[href="https://github.com/louislam/uptime-kuma"]')).toBeVisible();
+        await expect(page.getByText(`Version: ${version}`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`Frontend Version: ${version}`, { exact: true })).toBeVisible();
         await expect(page.getByText("Font Twemoji by Twitter licensed under")).toHaveCount(0);
     });
 });

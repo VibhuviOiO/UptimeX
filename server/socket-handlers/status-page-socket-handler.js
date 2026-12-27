@@ -6,7 +6,7 @@ const ImageDataURI = require("../image-data-uri");
 const Database = require("../database");
 const apicache = require("../utils/response-cache");
 const StatusPage = require("../model/status_page");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const { Settings } = require("../settings");
 const { quoteIdentifier } = require("../database-sql");
 const {
@@ -15,6 +15,7 @@ const {
     normalizeStatusPageShowHistory,
 } = require("../../src/status-page-heartbeat");
 const { normalizeStatusPageVisibility } = require("../../src/status-page-access");
+const { can } = require("../../src/permissions-model");
 
 /**
  * Validates incident data
@@ -112,6 +113,14 @@ module.exports.statusPageSocketHandler = (socket) => {
             let statusPageID = await StatusPage.slugToID(slug);
             if (!statusPageID) {
                 throw new Error("slug is not found");
+            }
+
+            const statusPage = await R.findOne("status_page", " id = ? ", [statusPageID]);
+            if (
+                normalizeStatusPageVisibility(statusPage?.visibility) === "internal" &&
+                !can(socket.role, "monitoring.read")
+            ) {
+                throw new Error("You are not allowed to read this status page.");
             }
 
             const isPublic = !socket.userID;
@@ -422,7 +431,7 @@ module.exports.statusPageSocketHandler = (socket) => {
                 );
             }
 
-            const server = UptimeKumaServer.getInstance();
+            const server = UptimeXServer.getInstance();
 
             // Also change entry page to new slug if it is the default one, and slug is changed.
             if (server.entryPage === "statusPage-" + slug && statusPage.slug !== slug) {
@@ -497,7 +506,7 @@ module.exports.statusPageSocketHandler = (socket) => {
 
     // Delete a status page
     socket.on("deleteStatusPage", async (slug, callback) => {
-        const server = UptimeKumaServer.getInstance();
+        const server = UptimeXServer.getInstance();
 
         try {
             checkLogin(socket);

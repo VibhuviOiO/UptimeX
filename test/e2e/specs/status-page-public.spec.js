@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -18,7 +18,7 @@ async function addHttpMonitor(page, name) {
     await page.getByTestId("friendly-name-input").fill(name);
     await page.getByTestId("url-input").fill("https://example.com");
     await page.getByTestId("save-button").click();
-    await page.waitForURL(/\/dashboard\/\d+/);
+    await openCreatedMonitorDetails(page);
     return page.url().split("/").pop();
 }
 
@@ -34,7 +34,7 @@ async function addPushMonitor(page, name) {
     await page.getByTestId("monitor-type-select").selectOption("push");
     await page.getByTestId("friendly-name-input").fill(name);
     await page.getByTestId("save-button").click();
-    await page.waitForURL(/\/dashboard\/\d+/);
+    await openCreatedMonitorDetails(page);
     return await page.locator('a[href*="/api/push/"]').first().getAttribute("href");
 }
 

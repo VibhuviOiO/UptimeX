@@ -8,7 +8,7 @@
             autocomplete="new-password"
         ></HiddenInput>
         <i18n-t tag="div" keypath="360messengerWayToGetUrlAndToken" class="form-text">
-            <a href="https://360messenger.com/en/uptime-kuma" target="_blank">
+            <a href="https://360messenger.com/" target="_blank">
                 360messenger docs
             </a>
         </i18n-t>

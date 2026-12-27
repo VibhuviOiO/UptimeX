@@ -21,7 +21,7 @@
 
                 <div class="filters-group">
                     <input
-                        v-if="!selectMode"
+                        v-if="$root.canEditMonitoring && !selectMode"
                         v-model="selectMode"
                         class="form-check-input"
                         data-testid="select-mode-toggle"
@@ -30,7 +30,7 @@
                         @change="selectAll = selectMode"
                     />
                     <input
-                        v-else
+                        v-else-if="$root.canEditMonitoring"
                         v-model="selectAll"
                         class="form-check-input"
                         data-testid="select-all-toggle"
@@ -51,7 +51,10 @@
             </div>
 
             <!-- Line 2: Cancel + Actions (shown when selection mode is active) -->
-            <div v-if="selectMode && selectedMonitorCount > 0" class="selection-row">
+            <div
+                v-if="$root.canEditMonitoring && selectMode && selectedMonitorCount > 0"
+                class="selection-row"
+            >
                 <button class="btn btn-outline-normal" @click="cancelSelectMode">
                     {{ $t("Cancel") }}
                 </button>
@@ -106,7 +109,7 @@
             </div>
         </div>
         <div v-if="hideHeader && !showTable" class="mobile-selection-bar">
-            <label class="monitor-select-field">
+            <label v-if="$root.canEditMonitoring" class="monitor-select-field">
                 <input
                     class="form-check-input monitor-select-checkbox"
                     type="checkbox"
@@ -129,7 +132,7 @@
             </button>
         </div>
         <div
-            v-if="hideHeader && selectMode && selectedMonitorCount > 0"
+            v-if="$root.canEditMonitoring && hideHeader && selectMode && selectedMonitorCount > 0"
             class="selection-row list-selection-row"
         >
             <button class="btn btn-outline-normal" @click="cancelSelectMode">
@@ -187,6 +190,7 @@
         <div v-if="showTable" class="monitor-table-header" data-testid="monitor-table-header">
             <div class="monitor-table-name">
                 <input
+                    v-if="$root.canEditMonitoring"
                     class="form-check-input monitor-select-checkbox"
                     type="checkbox"
                     :checked="selectMode"
@@ -215,7 +219,9 @@
             </div>
             <div v-else-if="Object.keys($root.monitorList).length === 0" class="text-center mt-3">
                 {{ $t("No Monitors, please") }}
-                <router-link to="/add">{{ $t("add one") }}</router-link>
+                <router-link v-if="$root.canEditMonitoring" :to="{ path: '/add', query: { from: $route.path } }">
+                    {{ $t("add one") }}
+                </router-link>
             </div>
 
             <div :style="{ height: renderedRows.top + 'px' }"></div>

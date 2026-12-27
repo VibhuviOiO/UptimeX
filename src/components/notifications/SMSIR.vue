@@ -30,9 +30,9 @@
             class="form-control"
             required
         />
-        <i18n-t tag="div" class="form-text" keypath="wayToGetClickSMSIRTemplateID">
-            <template #uptkumaalert>
-                <code>#uptkumaalert#</code>
+        <i18n-t tag="div" class="form-text" keypath="wayToGetClickSMSIRTemplateIDUptimeX">
+            <template #uptimexalert>
+                <code>#uptimexalert#</code>
             </template>
             <template #here>
                 <a href="https://app.sms.ir/fast-send/template" target="_blank">{{ $t("here") }}</a>

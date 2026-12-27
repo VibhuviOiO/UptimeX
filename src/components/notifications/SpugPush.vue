@@ -9,7 +9,7 @@
         ></HiddenInput>
     </div>
     <i18n-t tag="p" keypath="More info on:" style="margin-top: 8px">
-        <a href="https://push.spug.cc/guide/plugin/kuma" rel="noopener noreferrer" target="_blank">
+        <a href="https://push.spug.cc/" rel="noopener noreferrer" target="_blank">
             https://push.spug.cc
         </a>
     </i18n-t>

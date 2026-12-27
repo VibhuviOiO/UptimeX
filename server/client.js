@@ -3,8 +3,10 @@
  */
 const { TimeLogger } = require("../src/util");
 const { R } = require("redbean-node");
-const { UptimeKumaServer, getInfo } = require("./uptime-kuma-server");
-const server = UptimeKumaServer.getInstance();
+const { UptimeXServer, getInfo } = require("./uptimex-server");
+const { can } = require("../src/permissions-model");
+const { redactNotification } = require("./authorization");
+const server = UptimeXServer.getInstance();
 const io = server.io;
 
 /**
@@ -16,12 +18,20 @@ async function sendNotificationList(socket) {
     const timeLogger = new TimeLogger();
 
     let result = [];
+    const canManageNotifications = can(socket.role, "notifications.write");
     let list = await R.find("notification");
 
     for (let bean of list) {
-        let notificationObject = bean.export();
-        notificationObject.isDefault = Boolean(notificationObject.isDefault);
-        notificationObject.active = Boolean(notificationObject.active);
+        const exported = bean.export();
+        let notificationObject;
+
+        if (canManageNotifications) {
+            notificationObject = exported;
+            notificationObject.isDefault = Boolean(notificationObject.isDefault);
+            notificationObject.active = Boolean(notificationObject.active);
+        } else {
+            notificationObject = redactNotification(exported);
+        }
         result.push(notificationObject);
     }
 
@@ -157,9 +167,27 @@ async function sendProxyList(socket) {
     const timeLogger = new TimeLogger();
 
     const list = await R.find("proxy");
+    const canManageProxies = can(socket.role, "system.manage");
     io.to(socket.userID).emit(
         "proxyList",
-        list.map((bean) => bean.export())
+        list.map((bean) => {
+            const proxy = bean.export();
+            if (canManageProxies) {
+                return proxy;
+            }
+
+            // Editors only need these fields to select an existing proxy while
+            // editing a monitor. Proxy credentials remain administrator-only.
+            return {
+                id: proxy.id,
+                protocol: proxy.protocol,
+                host: proxy.host,
+                port: proxy.port,
+                auth: Boolean(proxy.auth),
+                active: Boolean(proxy.active),
+                default: Boolean(proxy.default),
+            };
+        })
     );
 
     timeLogger.print("Send Proxy List");
@@ -227,7 +255,7 @@ async function sendRemoteBrowserList(socket) {
  * @returns {Promise<void>}
  */
 async function sendMonitorTypeList(socket) {
-    const result = Object.entries(UptimeKumaServer.monitorTypeList).map(([key, type]) => {
+    const result = Object.entries(UptimeXServer.monitorTypeList).map(([key, type]) => {
         return [
             key,
             {

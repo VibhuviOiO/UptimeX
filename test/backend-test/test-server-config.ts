@@ -4,7 +4,7 @@ import { afterEach } from "node:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { UptimeKumaServer } = require("../../server/uptime-kuma-server");
+const { UptimeXServer } = require("../../server/uptimex-server");
 const { R } = require("redbean-node");
 const Monitor = require("../../server/model/monitor");
 
@@ -45,7 +45,7 @@ function stubMonitorList() {
 
 describe("socket.io payload compression", () => {
     test("compresses websocket and polling payloads above 1 KB", () => {
-        const server = UptimeKumaServer.getInstance();
+        const server = UptimeXServer.getInstance();
         const opts = server.io.engine.opts;
 
         assert.strictEqual(opts.perMessageDeflate.threshold, 1024);
@@ -56,7 +56,7 @@ describe("socket.io payload compression", () => {
 describe("getMonitorJSONList()", () => {
     test("returns the compact payload for the dashboard", async () => {
         stubMonitorList();
-        const server = Object.create(UptimeKumaServer.prototype);
+        const server = Object.create(UptimeXServer.prototype);
 
         const list = await server.getMonitorJSONList(null, true);
 
@@ -77,7 +77,7 @@ describe("getMonitorJSONList()", () => {
 
     test("returns the full payload when compact is not requested", async () => {
         stubMonitorList();
-        const server = Object.create(UptimeKumaServer.prototype);
+        const server = Object.create(UptimeXServer.prototype);
 
         const list = await server.getMonitorJSONList(null, false);
 

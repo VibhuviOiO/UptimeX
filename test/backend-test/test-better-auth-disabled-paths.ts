@@ -24,6 +24,11 @@ const disabledPaths = {
     "/admin/revoke-user-session": "POST",
     "/admin/revoke-user-sessions": "POST",
     "/admin/has-permission": "POST",
+    "/api-key/create": "POST",
+    "/api-key/delete": "POST",
+    "/api-key/get": "GET",
+    "/api-key/list": "GET",
+    "/api-key/update": "POST",
 };
 
 test("Better Auth disabled admin paths are not accessible", async (t) => {

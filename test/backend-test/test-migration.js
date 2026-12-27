@@ -171,7 +171,7 @@ describe("Database Migration", () => {
             await R.knex("better_auth_user").insert({
                 id: "two-factor-user",
                 name: "admin",
-                email: "admin@noreply.uptime-kuma.internal",
+                email: "admin@noreply.uptimex.internal",
                 emailVerified: 0,
                 createdAt: new Date(),
                 updatedAt: new Date(),
@@ -209,9 +209,9 @@ describe("Database Migration", () => {
             const mariadbContainer = await new GenericContainer("mariadb:12")
                 .withEnvironment({
                     MYSQL_ROOT_PASSWORD: "root",
-                    MYSQL_DATABASE: "kuma_test",
-                    MYSQL_USER: "kuma",
-                    MYSQL_PASSWORD: "kuma",
+                    MYSQL_DATABASE: "uptimex_test",
+                    MYSQL_USER: "uptimex",
+                    MYSQL_PASSWORD: "uptimex",
                 })
                 .withExposedPorts(3306)
                 .withWaitStrategy(Wait.forLogMessage("ready for connections", 2))
@@ -227,9 +227,9 @@ describe("Database Migration", () => {
                 connection: {
                     host: mariadbContainer.getHost(),
                     port: mariadbContainer.getMappedPort(3306),
-                    user: "kuma",
-                    password: "kuma",
-                    database: "kuma_test",
+                    user: "uptimex",
+                    password: "uptimex",
+                    database: "uptimex_test",
                     connectTimeout: 60000,
                 },
                 pool: {

@@ -3,14 +3,13 @@ import assert from "node:assert";
 import fs from "node:fs";
 import { auth, checkPassword } from "../../server/better-auth";
 import { initAdminFromEnv } from "../../server/initial-admin";
-import { createFirstAdmin, hasUser } from "../../server/routers/better-auth-router";
-import { R } from "redbean-node";
+import { createFirstAdmin } from "../../server/routers/better-auth-router";
 
 // @ts-ignore
 import TestDB from "../mock-testdb";
 
 const username = "envadmin";
-const password = "Kuma-Test-8f4Q2xR9p";
+const password = "UptimeX-Test-8f4Q2xR9p";
 
 /**
  * Set or clear the initial admin environment variables.
@@ -30,31 +29,6 @@ function setEnv(user?: string, pass?: string) {
         process.env.UK_INITIAL_ADMIN_PASSWORD = pass;
     }
 }
-
-test("does not create an admin when a legacy user exists", async (t) => {
-    const dataDir = "./data/test-initial-admin-legacy";
-    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-
-    const testDb = new TestDB(dataDir);
-    t.after(async () => {
-        setEnv();
-        await testDb.destroy();
-    });
-
-    await testDb.create();
-    await auth(true);
-    await R.knex("user").insert({ username: "legacy", password: "legacy" });
-
-    // The sign-in hook must not see the legacy user, otherwise it never migrates it
-    assert.strictEqual(await hasUser(), false);
-    assert.strictEqual(await hasUser(true), true);
-
-    setEnv(username, password);
-    assert.strictEqual(await initAdminFromEnv(), false);
-
-    const { count } = await R.knex("better_auth_user").count("id as count").first();
-    assert.strictEqual(Number(count), 0);
-});
 
 test("creates the initial admin from env and ignores it afterwards", async (t) => {
     const dataDir = "./data/test-initial-admin";

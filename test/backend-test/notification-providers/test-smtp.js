@@ -44,7 +44,7 @@ describe("SMTP notification provider", () => {
             smtpPort: port,
             smtpSecure: false,
             smtpIgnoreSTARTTLS: true,
-            smtpFrom: "uptime-kuma@example.com",
+            smtpFrom: "uptimex@example.com",
             smtpTo: "user@example.com",
             smtpUsername: "",
             smtpPassword: "",
@@ -61,7 +61,7 @@ describe("SMTP notification provider", () => {
         assert.strictEqual(received.length, 1);
         assert.match(received[0], /^Subject: Test Message$/m);
         assert.match(received[0], /^To: user@example\.com$/m);
-        assert.match(received[0], /^From: uptime-kuma@example\.com$/m);
+        assert.match(received[0], /^From: uptimex@example\.com$/m);
     });
 
     test("send() rejects invalid additional headers", async () => {

@@ -115,7 +115,7 @@
                 </span>
             </p>
 
-            <div class="functions">
+            <div v-if="$root.canEditMonitoring" class="functions">
                 <div class="btn-group" role="group">
                     <button v-if="monitor.active" class="btn btn-normal" @click="pauseDialog">
                         <font-awesome-icon icon="pause" />
@@ -326,7 +326,7 @@
             </div>
 
             <div class="shadow-box table-shadow-box">
-                <div class="dropdown dropdown-clear-data">
+                <div v-if="$root.isAdmin" class="dropdown dropdown-clear-data">
                     <button
                         class="btn btn-sm btn-outline-danger dropdown-toggle"
                         type="button"
@@ -373,7 +373,7 @@
                     </tbody>
                 </table>
 
-                <div class="d-flex justify-content-center kuma_pagination">
+                <div class="d-flex justify-content-center uptimex_pagination">
                     <pagination
                         v-model="page"
                         :records="importantHeartBeatListLength"

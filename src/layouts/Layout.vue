@@ -103,8 +103,18 @@
                                     {{ $t("Maintenance") }}
                                 </router-link>
                             </li>
-
                             <li>
+                                <router-link
+                                    :to="{ path: '/notification-channels', query: { from: $route.path } }"
+                                    class="dropdown-item"
+                                    :class="{ active: $route.path.includes('notification-channels') }"
+                                >
+                                    <font-awesome-icon icon="bell" />
+                                    {{ $t("Notifications") }}
+                                </router-link>
+                            </li>
+
+                            <li v-if="$root.isAdmin">
                                 <router-link
                                     :to="{ path: '/settings/general', query: { from: $route.path } }"
                                     class="dropdown-item"
@@ -173,12 +183,29 @@
                 {{ $t("List") }}
             </router-link>
 
-            <router-link :to="{ path: '/add', query: { from: $route.path } }" class="nav-link">
+            <router-link
+                v-if="$root.canEditMonitoring"
+                :to="{ path: '/add', query: { from: $route.path } }"
+                class="nav-link"
+            >
                 <div><font-awesome-icon icon="plus" /></div>
                 {{ $t("Add") }}
             </router-link>
 
-            <router-link :to="{ path: '/settings', query: { from: $route.path } }" class="nav-link">
+            <router-link
+                v-if="!$root.isAdmin"
+                to="/notification-channels"
+                class="nav-link"
+            >
+                <div><font-awesome-icon icon="bell" /></div>
+                {{ $t("Notifications") }}
+            </router-link>
+
+            <router-link
+                v-if="$root.isAdmin"
+                :to="{ path: '/settings', query: { from: $route.path } }"
+                class="nav-link"
+            >
                 <div><font-awesome-icon icon="cog" /></div>
                 {{ $t("Settings") }}
             </router-link>

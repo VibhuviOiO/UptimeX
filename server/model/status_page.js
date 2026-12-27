@@ -1,7 +1,7 @@
 const { BeanModel } = require("redbean-node/dist/bean-model");
 const { R } = require("redbean-node");
 const cheerio = require("cheerio");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const jsesc = require("jsesc");
 const analytics = require("../analytics/analytics");
 const { marked } = require("marked");
@@ -29,7 +29,7 @@ const { canAccessStatusPage, isInternalStatusPage } = require("../status-page-ac
 
 class StatusPage extends BeanModel {
     /**
-     * Like this: { "test-uptime.kuma.pet": "default" }
+     * Like this: { "test-uptime.example.com": "default" }
      * @type {{}}
      */
     static domainMappingList = {};
@@ -47,7 +47,7 @@ class StatusPage extends BeanModel {
         if (statusPage) {
             if (!(await canAccessStatusPage(statusPage, request))) {
                 response.setHeader("Cache-Control", "private, no-store");
-                response.status(404).send(UptimeKumaServer.getInstance().indexHTML);
+                response.status(404).send(UptimeXServer.getInstance().indexHTML);
                 return;
             }
             if (isInternalStatusPage(statusPage)) {
@@ -57,7 +57,7 @@ class StatusPage extends BeanModel {
             response.type("application/rss+xml");
             response.send(await StatusPage.renderRSS(statusPage, feedUrl));
         } else {
-            response.status(404).send(UptimeKumaServer.getInstance().indexHTML);
+            response.status(404).send(UptimeXServer.getInstance().indexHTML);
         }
     }
 
@@ -89,7 +89,7 @@ class StatusPage extends BeanModel {
             }
             response.send(await StatusPage.renderHTML(indexHTML, statusPage));
         } else {
-            response.status(404).send(UptimeKumaServer.getInstance().indexHTML);
+            response.status(404).send(UptimeXServer.getInstance().indexHTML);
         }
     }
 
@@ -222,7 +222,7 @@ class StatusPage extends BeanModel {
         head.append(ogType);
 
         // Preload data
-        // Add jsesc, fix https://github.com/louislam/uptime-kuma/issues/2186
+        // Add jsesc for safe script-context JSON.
         const escapedJSONObject = jsesc(await StatusPage.getStatusPageData(statusPage), {
             isScriptContext: true,
         });
@@ -376,7 +376,7 @@ class StatusPage extends BeanModel {
 
     /**
      * Loads domain mapping from DB
-     * Return object like this: { "test-uptime.kuma.pet": "default" }
+     * Return object like this: { "test-uptime.example.com": "default" }
      * @returns {Promise<void>}
      */
     static async loadDomainMappingList() {
@@ -612,7 +612,7 @@ class StatusPage extends BeanModel {
             );
 
             for (const maintenanceID of maintenanceIDList) {
-                let maintenance = UptimeKumaServer.getInstance().getMaintenance(maintenanceID);
+                let maintenance = UptimeXServer.getInstance().getMaintenance(maintenanceID);
                 if (maintenance && (await maintenance.isUnderMaintenance())) {
                     publicMaintenanceList.push(await maintenance.toPublicJSON());
                 }

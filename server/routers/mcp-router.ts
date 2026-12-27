@@ -40,7 +40,7 @@ function jsonResult(payload: Record<string, unknown>) {
  */
 function createServer() {
     const mcpServer = new McpServer({
-        name: "uptime-kuma",
+        name: "uptimex",
         version: checkVersion.version,
     });
 

@@ -75,12 +75,6 @@ class UptimeCalculator {
      */
     historyLoadingPromise = null;
 
-    /**
-     * For migration purposes.
-     * @type {boolean}
-     */
-    migrationMode = false;
-
     statMinutelyKeepHour = 24;
     statHourlyKeepDay = 30;
 
@@ -228,7 +222,7 @@ class UptimeCalculator {
 
         // Continue the current buckets from their stored values instead of starting at zero,
         // otherwise a restart would overwrite the minute/hour/day counts with only new beats
-        if (!this.migrationMode && isLiveBeat && !this.currentBucketsLoaded && !this.historyLoaded) {
+        if (isLiveBeat && !this.currentBucketsLoaded && !this.historyLoaded) {
             await this.ensureCurrentBuckets(divisionKey, hourlyKey, dailyKey);
         }
 
@@ -281,18 +275,13 @@ class UptimeCalculator {
 
         await this.upsertStat("stat_daily", dailyKey, dailyData);
 
-        if (!this.migrationMode || date.isAfter(currentDate.subtract(this.statHourlyKeepDay, "day"))) {
-            await this.upsertStat("stat_hourly", hourlyKey, hourlyData);
-        }
+        await this.upsertStat("stat_hourly", hourlyKey, hourlyData);
 
-        if (!this.migrationMode || date.isAfter(currentDate.subtract(this.statMinutelyKeepHour, "hour"))) {
-            await this.upsertStat("stat_minutely", divisionKey, minutelyData);
-        }
+        await this.upsertStat("stat_minutely", divisionKey, minutelyData);
 
-        // No need to remove old data in migration mode
         // Prune at most once per hour per monitor; retention is measured in hours/days,
         // so doing it on every beat only adds write transactions at scale
-        if (!this.migrationMode && this.lastPruneHour !== hourlyKey) {
+        if (this.lastPruneHour !== hourlyKey) {
             this.lastPruneHour = hourlyKey;
             log.debug("uptime_calc", "Remove old data");
             await R.exec("DELETE FROM stat_minutely WHERE monitor_id = ? AND timestamp < ?", [
@@ -818,15 +807,6 @@ class UptimeCalculator {
      */
     getCurrentDate() {
         return dayjs.utc();
-    }
-
-    /**
-     * For migration purposes.
-     * @param {boolean} value Migration mode on/off
-     * @returns {void}
-     */
-    setMigrationMode(value) {
-        this.migrationMode = value;
     }
 
     /**

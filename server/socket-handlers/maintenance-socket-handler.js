@@ -2,9 +2,9 @@ const { checkLogin } = require("../util");
 const { log } = require("../../src/util");
 const { R } = require("redbean-node");
 const apicache = require("../utils/response-cache");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const Maintenance = require("../model/maintenance");
-const server = UptimeKumaServer.getInstance();
+const server = UptimeXServer.getInstance();
 
 /**
  * Handlers for Maintenance

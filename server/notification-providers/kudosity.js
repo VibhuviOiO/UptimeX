@@ -29,7 +29,7 @@ class Kudosity extends NotificationProvider {
                     "x-api-key": notification.kudosityApiKey,
                     "Content-Type": "application/json",
                     Accept: "application/json",
-                    "User-Agent": "uptime-kuma-kudosity/1.0 (+https://uptime.kuma.pet)",
+                    "User-Agent": "uptimex-kudosity/1.0 (+https://vibhuvioio.com/uptimex/)",
                 },
                 timeout: 10000,
             };

@@ -1,9 +1,9 @@
 const { checkLogin, setSetting, setting } = require("../util");
 const { CloudflaredTunnel } = require("node-cloudflared-tunnel");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const { log } = require("../../src/util");
 const { doubleCheckPassword } = require("../better-auth");
-const io = UptimeKumaServer.getInstance().io;
+const io = UptimeXServer.getInstance().io;
 
 const prefix = "cloudflared_";
 const cloudflared = new CloudflaredTunnel();

@@ -17,7 +17,7 @@ test.describe("Monitors view", () => {
         await page.getByTestId("friendly-name-input").fill("Honeycomb Service");
         await page.getByTestId("url-input").fill("https://example.com");
         await page.getByTestId("save-button").click();
-        await page.waitForURL(/\/dashboard\/\d+/);
+        await page.waitForURL(/\/$/);
 
         await page.goto("./monitors");
         await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
@@ -34,5 +34,20 @@ test.describe("Monitors view", () => {
         await login(page);
         await expect(page).toHaveURL(/\/$/);
         await expect(page.getByRole("heading", { name: "Monitors" })).toBeVisible();
+    });
+
+    test("returns the first monitor to the honeycomb home", async ({ page }) => {
+        await page.goto("./");
+        await login(page);
+        await page.getByRole("link", { name: /add one/i }).click();
+        await page.waitForURL(/\/add\?from=/);
+
+        await page.getByTestId("monitor-type-select").selectOption("push");
+        await page.getByTestId("friendly-name-input").fill("First Honeycomb Monitor");
+        await page.getByTestId("save-button").click();
+
+        await page.waitForURL(/\/$/);
+        await expect(page.getByTestId("honeycomb-tile")).toContainText("First Honeycomb Monitor");
+        await expect(page.getByTestId("honeycomb-stats-drawer")).toContainText("First Honeycomb Monitor");
     });
 });

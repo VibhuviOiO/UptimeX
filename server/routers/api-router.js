@@ -6,7 +6,7 @@ const Monitor = require("../model/monitor");
 const dayjs = require("dayjs");
 const { UP, MAINTENANCE, DOWN, PENDING, flipStatus, log, badgeConstants } = require("../../src/util");
 const StatusPage = require("../model/status_page");
-const { UptimeKumaServer, getInfo } = require("../uptime-kuma-server");
+const { UptimeXServer, getInfo } = require("../uptimex-server");
 const { emitHeartbeat } = require("../heartbeat-emit");
 const { makeBadge } = require("badge-maker");
 const { Prometheus } = require("../prometheus");
@@ -21,6 +21,7 @@ const { createDocument } = require("zod-openapi");
 const { apiReference } = require("@scalar/express-api-reference");
 const checkVersion = require("../check-version");
 const { quoteIdentifier } = require("../database-sql");
+const { can } = require("../../src/permissions-model");
 
 const apiPaths = {};
 
@@ -109,7 +110,7 @@ let router = express.Router();
 let openAPIRouter = createApiRouter();
 
 let cache = apicache.middleware;
-const server = UptimeKumaServer.getInstance();
+const server = UptimeXServer.getInstance();
 let io = server.io;
 
 /*
@@ -273,13 +274,15 @@ function getOpenApiDocument() {
  */
 async function hasApiAccess(request) {
     // A dashboard session (cookie) can open the docs in a browser
-    if (await getSessionFromHeaders(request.headers.cookie)) {
+    const cookieSession = await getSessionFromHeaders(request.headers.cookie);
+    if (cookieSession && can(cookieSession.user.role, "apiKeys.manage")) {
         return true;
     }
 
     const apiKey = readApiKey(request.headers.authorization);
+    const keySession = apiKey ? await getSessionFromHeaders(undefined, apiKey) : null;
 
-    return !!(apiKey && (await getSessionFromHeaders(undefined, apiKey)));
+    return !!(keySession && can(keySession.user.role, "apiKeys.manage"));
 }
 
 /**

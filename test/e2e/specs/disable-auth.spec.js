@@ -2,7 +2,7 @@ import { test, expect } from "../fixtures";
 import { login, restoreSqliteSnapshot } from "../util-test";
 
 const serverUrl = require("../../../playwright.config.js").url;
-const PASSWORD = "Kuma-E2E-8f4Q2xR9p";
+const PASSWORD = "UptimeX-E2E-8f4Q2xR9p";
 
 /**
  * Open the security settings page, logging in first if needed.

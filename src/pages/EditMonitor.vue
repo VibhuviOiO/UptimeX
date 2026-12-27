@@ -1857,7 +1857,7 @@
                                         class="form-check-label"
                                         for="cache-bust"
                                     >
-                                        <code>uptime_kuma_cachebuster</code>
+                                        <code>uptimex_cachebuster</code>
                                     </i18n-t>
                                 </label>
                                 <div class="form-text">
@@ -2489,7 +2489,13 @@
 
                                     <label class="form-check-label" :for="`proxy-${proxy.id}`">
                                         {{ proxy.host }}:{{ proxy.port }} ({{ proxy.protocol }})
-                                        <a href="#" @click="$refs.proxyDialog.show(proxy.id)">{{ $t("Edit") }}</a>
+                                        <a
+                                            v-if="$root.isAdmin"
+                                            href="#"
+                                            @click="$refs.proxyDialog.show(proxy.id)"
+                                        >
+                                            {{ $t("Edit") }}
+                                        </a>
                                     </label>
 
                                     <span v-if="proxy.default === true" class="badge bg-primary ms-2">
@@ -2497,7 +2503,12 @@
                                     </span>
                                 </div>
 
-                                <button class="btn btn-primary me-2" type="button" @click="$refs.proxyDialog.show()">
+                                <button
+                                    v-if="$root.isAdmin"
+                                    class="btn btn-primary me-2"
+                                    type="button"
+                                    @click="$refs.proxyDialog.show()"
+                                >
                                     {{ $t("Setup Proxy") }}
                                 </button>
                             </div>
@@ -4427,7 +4438,9 @@ message HealthCheckResponse {
                             await this.startParentGroupMonitor();
                         }
                         this.processing = false;
-                        this.$router.push("/dashboard/" + res.monitorID);
+
+                        // Return to the honeycomb home and open the new monitor's stats drawer.
+                        this.$router.push({ path: "/", query: { monitor: res.monitorID } });
                     } else {
                         this.processing = false;
                     }

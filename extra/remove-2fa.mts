@@ -1,4 +1,4 @@
-console.log("== Uptime Kuma Remove 2FA Tool ==");
+console.log("== UptimeX Remove 2FA Tool ==");
 
 import { loadEnvFile } from "node:process";
 import { R } from "redbean-node";

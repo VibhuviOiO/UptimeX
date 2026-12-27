@@ -39,7 +39,7 @@
             </div>
 
             <div class="shadow-box table-shadow-box table-wrapper">
-                <div class="mb-3 text-end">
+                <div v-if="$root.isAdmin" class="mb-3 text-end">
                     <button
                         class="btn btn-sm btn-outline-danger"
                         :disabled="clearingAllEvents"
@@ -91,7 +91,7 @@
                     </tbody>
                 </table>
 
-                <div class="d-flex justify-content-center kuma_pagination">
+                <div class="d-flex justify-content-center uptimex_pagination">
                     <pagination
                         v-model="page"
                         :records="importantHeartBeatListLength"

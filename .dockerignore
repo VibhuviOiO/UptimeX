@@ -33,15 +33,13 @@ tsconfig.json
 /extra/healthcheck.exe
 /extra/healthcheck
 /extra/exe-builder
-/extra/uptime-kuma-push
+/extra/uptimex-push
 
 # Dev-only
 /development
 /todo
-/AGENTS.md
-/CLAUDE.md
+/.agent
 /PLAN.md
-/.ws-context
 /docker-compose.yml
 /index.html
 /vite.config.mjs

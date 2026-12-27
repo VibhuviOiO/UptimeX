@@ -63,10 +63,11 @@ test("MCP", async (t) => {
         await R.knex("better_auth_user").insert({
             id: userID,
             name: "admin",
-            email: "admin@noreply.uptime-kuma.internal",
+            email: "admin@noreply.uptimex.internal",
             emailVerified: 1,
             username: "admin",
             displayUsername: "admin",
+            role: "admin",
             createdAt: new Date(),
             updatedAt: new Date(),
         });

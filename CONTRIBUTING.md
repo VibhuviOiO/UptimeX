@@ -1,12 +1,12 @@
 # Contributing to UptimeX
 
-UptimeX is an independent, MIT-licensed fork of Uptime Kuma. Contributions are welcome.
+UptimeX is an open-source, MIT-licensed project. Contributions are welcome.
 
 Before changing code:
 
-1. Read [AGENTS.md](./AGENTS.md) and [docs/ENGINEERING.md](./docs/ENGINEERING.md).
+1. Read [.agent/AGENTS.md](./.agent/AGENTS.md) and [docs/ENGINEERING.md](./docs/ENGINEERING.md).
 2. Open an issue for larger features or refactors so the approach can be agreed first.
-3. Keep the upstream copyright and license notices intact.
+3. Keep the copyright and license notices intact.
 
 ## Pull requests
 
@@ -14,6 +14,6 @@ Before changing code:
 - Add or update tests for behavior changes.
 - Run `npm run lint`, `npm run build` and the relevant tests.
 - Include screenshots for UI changes.
-- Do not remove attribution to the Uptime Kuma project.
+- Do not remove copyright or license notices.
 
 The local checks and Playwright commands are listed in the README.

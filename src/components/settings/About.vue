@@ -17,11 +17,6 @@
                 </a>
             </div>
 
-            <div class="small text-secondary">
-                Based on
-                <a :href="brand.upstreamUrl" target="_blank" rel="noopener">{{ brand.upstreamName }}</a>
-            </div>
-
             <div class="mt-1">
                 <div class="form-check">
                     <label>

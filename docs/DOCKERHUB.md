@@ -8,10 +8,6 @@
 **Open-source, self-hosted uptime monitoring with a live service board, status
 pages, heartbeat history, alerts and maintenance windows.**
 
-UptimeX is an independent MIT-licensed fork of
-[Uptime Kuma](https://github.com/louislam/uptime-kuma). It is not affiliated with
-or endorsed by the Uptime Kuma project. Upstream attribution is retained.
-
 [Product page](https://vibhuvioio.com/uptimex/) · [GitHub](https://github.com/VibhuviOiO/UptimeX) · [Releases](https://github.com/VibhuviOiO/UptimeX/releases)
 
 ![UptimeX dashboard](https://raw.githubusercontent.com/VibhuviOiO/UptimeX/main/docs/assets/uptimex-all-ui.jpg)
@@ -27,8 +23,8 @@ Open [http://localhost:3001](http://localhost:3001) and complete the first-run
 setup. The `/app/data` directory holds the application data and configuration;
 keep it on a named volume or a bind mount.
 
-Legacy `UPTIME_KUMA_*` environment variable names are still accepted for
-existing deployments.
+Use the `UPTIMEX_*` environment variable names. The old upstream-prefixed
+aliases are not accepted.
 
 ### Run with Docker directly
 
@@ -155,5 +151,5 @@ Keep the `/app/data` volume between upgrades. For production, pin an immutable
 
 ## License
 
-MIT. UptimeX is based on Uptime Kuma, Copyright (c) 2021 Louis Lam. See
-[LICENSE](https://github.com/VibhuviOiO/UptimeX/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/VibhuviOiO/UptimeX/blob/main/LICENSE) for
+the copyright and permission notices.

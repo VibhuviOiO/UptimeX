@@ -24,9 +24,9 @@ class Alerta extends NotificationProvider {
                 correlate: [],
                 service: ["UptimeX"],
                 value: "Timeout",
-                tags: ["uptimekuma"],
+                tags: ["uptimex"],
                 attributes: {},
-                origin: "uptimekuma",
+                origin: "uptimex",
                 type: "exceptionAlert",
             };
 
@@ -37,7 +37,7 @@ class Alerta extends NotificationProvider {
                     {
                         event: "msg",
                         text: msg,
-                        group: "uptimekuma-msg",
+                        group: "uptimex-msg",
                         resource: "Message",
                     },
                     data
@@ -49,7 +49,7 @@ class Alerta extends NotificationProvider {
                     {
                         correlate: ["service_up", "service_down"],
                         event: monitorJSON["type"],
-                        group: "uptimekuma-" + monitorJSON["type"],
+                        group: "uptimex-" + monitorJSON["type"],
                         resource: monitorJSON["name"],
                     },
                     data

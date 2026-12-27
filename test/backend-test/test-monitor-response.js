@@ -5,6 +5,21 @@ const Heartbeat = require("../../server/model/heartbeat");
 const { RESPONSE_BODY_LENGTH_DEFAULT } = require("../../src/util");
 
 describe("Monitor response saving", () => {
+    test("serialized heartbeats never expose the saved response", () => {
+        const beat = Object.create(Heartbeat.prototype);
+        beat._monitorId = 1;
+        beat._status = 1;
+        beat._time = "2026-01-01 00:00:00";
+        beat._msg = "OK";
+        beat._ping = 10;
+        beat._important = true;
+        beat._duration = 100;
+        beat._retries = 0;
+        beat._response = "encoded-response-body";
+
+        assert.strictEqual("response" in beat.toJSON(), false);
+    });
+
     test("getSaveResponse and getSaveErrorResponse parse booleans", () => {
         const monitor = Object.create(Monitor.prototype);
         monitor.save_response = 1;

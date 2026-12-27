@@ -5,7 +5,7 @@
                 {{ $t("Status Pages") }}
             </h1>
 
-            <div>
+            <div v-if="$root.canEditMonitoring">
                 <router-link :to="{ path: '/add-status-page', query: $route.query }" class="btn btn-primary mb-3">
                     <font-awesome-icon icon="plus" />
                     {{ $t("New Status Page") }}
@@ -41,7 +41,7 @@
                             </div>
                             <div class="slug">/status/{{ statusPage.slug }}</div>
                         </div>
-                        <div class="actions">
+                        <div v-if="$root.canEditMonitoring" class="actions">
                             <button
                                 class="btn btn-primary edit-status-page me-2"
                                 @click.stop.prevent="editStatusPage(statusPage.slug)"

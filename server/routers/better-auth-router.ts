@@ -1,9 +1,10 @@
 import express from "express";
 import { toNodeHandler } from "better-auth/node";
-import { auth, genInternalEmail } from "../better-auth";
+import { auth } from "../better-auth";
 import { Settings } from "../settings";
 import { R } from "redbean-node";
 import { log } from "../../src/util";
+import { createUserAccount } from "../user-accounts";
 
 // @ts-ignore
 import { allowDevOrigin, generalErrorResponse, shouldSecureCookies, secureResponseCookies } from "../util";
@@ -81,10 +82,9 @@ export async function createBetterAuthRouter() {
 
 /**
  * Whether Better Auth has a user.
- * @param {boolean} checkLegacyUser Also check the old `user` table
  * @returns {Promise<boolean>} Whether a user exists
  */
-export async function hasUser(checkLegacyUser = false) {
+export async function hasUser() {
     if (_hasUser) {
         return true;
     }
@@ -94,13 +94,7 @@ export async function hasUser(checkLegacyUser = false) {
         return true;
     }
 
-    if (!checkLegacyUser) {
-        return false;
-    }
-
-    // The user may be in the old user table, check that as well
-    const oldUserCountRow = await R.knex("user").count("id as count").first();
-    return Number(oldUserCountRow.count) !== 0;
+    return false;
 }
 
 /**
@@ -134,26 +128,15 @@ async function removePartialFirstAdmin(username: string) {
  * @throws {Error} If UptimeX already has a user, or Better Auth rejects the user
  */
 export async function createFirstAdmin(username: string, password: string) {
-    if (await hasUser(true)) {
+    if (await hasUser()) {
         throw new Error(
             "UptimeX has been initialized. If you want to run setup again, please delete the database."
         );
     }
 
-    const body = {
-        name: username,
-        // Unique per user; the email is never used
-        email: genInternalEmail(),
-        password,
-        role: "admin",
-        data: {
-            username,
-        },
-    };
-
     let user;
     try {
-        user = await auth().api.createUser({ body });
+        user = await createUserAccount(username, password, "admin");
     } catch (createError) {
         // HIBP rejected after admin user creation, we need to clean up the partially created user
         // very stupid.... https://github.com/better-auth/better-auth/issues/11706
@@ -185,5 +168,5 @@ export async function needSetup() {
         return false;
     }
 
-    return !(await hasUser(true));
+    return !(await hasUser());
 }

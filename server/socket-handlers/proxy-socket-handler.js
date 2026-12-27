@@ -1,8 +1,8 @@
 const { checkLogin } = require("../util");
 const { Proxy } = require("../proxy");
 const { sendProxyList } = require("../client");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
-const server = UptimeKumaServer.getInstance();
+const { UptimeXServer } = require("../uptimex-server");
+const server = UptimeXServer.getInstance();
 
 /**
  * Handlers for proxy

@@ -3,11 +3,9 @@
 ## Identity
 
 - **Product:** UptimeX, an open-source, self-hosted uptime monitoring tool.
-- **Origin:** independent MIT-licensed fork of
-  [Uptime Kuma](https://github.com/louislam/uptime-kuma), owned by
-  `VibhuviOiO/UptimeX`.
-- **Attribution:** keep the upstream copyright and permission notice in
-  `LICENSE`. UptimeX is not affiliated with or endorsed by Uptime Kuma.
+- **Origin:** independent MIT-licensed fork, owned by `VibhuviOiO/UptimeX`.
+- **License notices:** keep the copyright and permission notice in `LICENSE`.
+  UptimeX is not affiliated with or endorsed by any upstream project.
 - **Version:** `package.json` is the source of truth (`1.2.0`). The server and
   the About page's frontend/backend version both derive from it.
 - **Product page:** `https://vibhuvioio.com/uptimex/` holds the OiO website
@@ -188,11 +186,12 @@ call them.
   migrations, Better Auth pool, dialect-portable SQL and a Testcontainers
   integration test. An app-level smoke (setup page, admin creation, HTTP
   monitor, heartbeat and Monitors view) also passed on PostgreSQL.
-- Existing Uptime Kuma features must remain available: monitor types,
+- Existing features must remain available: monitor types,
   notifications, status pages, maintenance, incidents, tags, badges, metrics,
   2FA/API keys.
 - Docker publishing is tag-triggered only (`v*.*.*`) and never on main. One
-  build pushes to Docker Hub and GHCR. Other GitHub Actions workflows remain
+  build pushes to Docker Hub and GHCR. Pull requests run a lightweight Ubuntu
+  lint/build/test workflow; the larger test matrix and other workflows remain
   manual-only unless the operator asks for automatic runs.
 - Heartbeat alert toasts are intentionally replaced by the navbar bell,
   persistent down-service count and recent-alerts dropdown; the Events drawer
@@ -277,4 +276,4 @@ is called complete.
 
 ## Environment naming
 
-Runtime environment variables use `UPTIMEX_*` canonical names. Legacy `UPTIME_KUMA_*` names remain accepted by `server/env.js`, the Docker healthcheck and the logger fallback. Keep attribution and intentional internal upstream identifiers separate from user-facing configuration names.
+Runtime environment variables use `UPTIMEX_*` canonical names. Legacy upstream-prefixed aliases are not accepted. Keep attribution and intentional internal upstream identifiers separate from user-facing configuration names.

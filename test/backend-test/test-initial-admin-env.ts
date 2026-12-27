@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const dataDir = path.join(__dirname, "../../data/test-initial-admin-env");
 const username = "envadmin";
-const password = "Kuma-Test-8f4Q2xR9p";
+const password = "UptimeX-Test-8f4Q2xR9p";
 
 /**
  * Get a free TCP port from the OS.

@@ -74,7 +74,7 @@ class NotificationProvider {
      */
     async renderTemplate(template, msg, monitorJSON, heartbeatJSON) {
         const engine = new Liquid({
-            root: "./no-such-directory-uptime-kuma",
+            root: "./no-such-directory-uptimex",
             relativeReference: false,
             dynamicPartials: false,
         });
@@ -95,12 +95,6 @@ class NotificationProvider {
         }
 
         const context = {
-            // for v1 compatibility, to be removed in v3
-            STATUS: serviceStatus,
-            NAME: monitorName,
-            HOSTNAME_OR_URL: monitorHostnameOrURL,
-
-            // variables which are officially supported
             status: serviceStatus,
             name: monitorName,
             hostnameOrURL: monitorHostnameOrURL,

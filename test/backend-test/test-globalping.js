@@ -767,7 +767,7 @@ describe("GlobalpingMonitorType", () => {
 
             assert.strictEqual(redbeanMock.exec.mock.calls.length, 1);
             assert.deepStrictEqual(redbeanMock.exec.mock.calls[0].arguments, [
-                "UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ",
+                "UPDATE monitor SET dns_last_result = ? WHERE id = ? ",
                 ["93.184.216.34", "1"],
             ]);
         });
@@ -927,7 +927,7 @@ describe("GlobalpingMonitorType", () => {
             });
 
             assert.deepStrictEqual(redbeanMock.exec.mock.calls[0].arguments, [
-                "UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ",
+                "UPDATE monitor SET dns_last_result = ? WHERE id = ? ",
                 ["93.184.216.34", "1"],
             ]);
         });
@@ -971,7 +971,7 @@ describe("GlobalpingMonitorType", () => {
             });
 
             assert.deepStrictEqual(redbeanMock.exec.mock.calls[0].arguments, [
-                "UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ",
+                "UPDATE monitor SET dns_last_result = ? WHERE id = ? ",
                 ["93.184.216.34", "1"],
             ]);
         });
@@ -1038,7 +1038,7 @@ describe("GlobalpingMonitorType", () => {
 
             assert.strictEqual(redbeanMock.exec.mock.calls.length, 1);
             assert.deepStrictEqual(redbeanMock.exec.mock.calls[0].arguments, [
-                "UPDATE `monitor` SET dns_last_result = ? WHERE id = ? ",
+                "UPDATE monitor SET dns_last_result = ? WHERE id = ? ",
                 ["93.184.216.34", "1"],
             ]);
         });

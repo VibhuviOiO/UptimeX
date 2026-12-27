@@ -11,8 +11,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "../..");
 
 const username = "offlineadmin";
-const password = "Kuma-Test-8f4Q2xR9p";
-const newPassword = "Kuma-Test-7h2Lm4Wq8";
+const password = "UptimeX-Test-8f4Q2xR9p";
+const newPassword = "UptimeX-Test-7h2Lm4Wq8";
 
 // Every outbound request fails, as on a pod without egress
 const offlineEnv = {

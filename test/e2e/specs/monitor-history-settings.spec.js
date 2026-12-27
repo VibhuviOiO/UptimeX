@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -47,7 +47,7 @@ test.describe("Monitor history settings", () => {
         await page.getByTestId("monitor-type-select").selectOption("push");
         await page.getByTestId("friendly-name-input").fill("Stats Monitor");
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
         const detailsURL = page.url();
         const monitorID = detailsURL.split("/").pop();
         const pushUrl = await page.locator('a[href*="/api/push/"]').first().getAttribute("href");

@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot, screenshot } from "../util-test";
 
 /**
  * Wait until the status page has finished loading its config after the socket logs in.
@@ -86,7 +86,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("add-tags-final-button").click();
 
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*"); // wait for the monitor to be created
+        await openCreatedMonitorDetails(page); // wait for the monitor to be created
 
         // Create a new status page
         await page.goto("./add-status-page");
@@ -246,7 +246,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("friendly-name-input").fill(maliciousMonitorName1);
         await page.getByTestId("url-input").fill("https://malicious1.example.com");
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Create second monitor with title breakout payload
         await page.goto("./add");
@@ -254,7 +254,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("friendly-name-input").fill(maliciousMonitorName2);
         await page.getByTestId("url-input").fill("https://malicious2.example.com");
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Create third monitor with normal name
         await page.goto("./add");
@@ -262,7 +262,7 @@ test.describe("Status Page", () => {
         await page.getByTestId("friendly-name-input").fill(normalMonitorName);
         await page.getByTestId("url-input").fill("https://normal.example.com");
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Create a status page
         await page.goto("./add-status-page");

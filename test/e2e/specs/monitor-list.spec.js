@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -24,7 +24,7 @@ async function addMonitor(page, options, loginFirst = false) {
         await page.getByTestId("url-input").fill(url);
     }
     await page.getByTestId("save-button").click();
-    await page.waitForURL("/dashboard/*");
+    await openCreatedMonitorDetails(page);
 }
 
 /**

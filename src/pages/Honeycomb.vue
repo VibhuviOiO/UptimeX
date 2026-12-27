@@ -25,7 +25,9 @@
 
             <div v-else-if="tileMonitors.length === 0" class="honeycomb-state">
                 {{ $t("No Monitors, please") }}
-                <router-link to="/add">{{ $t("add one") }}</router-link>
+                <router-link v-if="$root.canEditMonitoring" :to="{ path: '/add', query: { from: $route.path } }">
+                    {{ $t("add one") }}
+                </router-link>
             </div>
 
             <div v-else-if="visibleMonitors.length === 0" class="honeycomb-state">
@@ -199,6 +201,7 @@ export default {
     mounted() {
         window.addEventListener("resize", this.handleResize);
         this.$nextTick(() => this.scheduleMeasure());
+        this.openMonitorFromQuery();
     },
     beforeUnmount() {
         window.removeEventListener("resize", this.handleResize);
@@ -238,6 +241,30 @@ export default {
         openStatsDrawer({ monitor }) {
             this.closeStatsCard();
             this.drawerMonitor = monitor;
+        },
+        /**
+         * Open the stats drawer requested by a just-created monitor.
+         * The query is removed after opening so closing the drawer leaves the
+         * canonical application URL.
+         * @returns {void}
+         */
+        openMonitorFromQuery() {
+            const monitorID = this.$route.query.monitor;
+
+            if (typeof monitorID !== "string" || !monitorID) {
+                return;
+            }
+
+            const monitor = this.$root.monitorList[monitorID];
+
+            if (!monitor) {
+                return;
+            }
+
+            this.openStatsDrawer({ monitor });
+            const query = { ...this.$route.query };
+            delete query.monitor;
+            this.$router.replace({ path: this.$route.path, query });
         },
         openImportDialog() {
             this.$refs.importDialog?.show();

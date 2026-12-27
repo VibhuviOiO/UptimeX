@@ -3,7 +3,7 @@ import { login, restoreSqliteSnapshot } from "../util-test";
 import { createOTP } from "@better-auth/utils/otp";
 import { base32 } from "@better-auth/utils/base32";
 
-const password = "Kuma-E2E-8f4Q2xR9p";
+const password = "UptimeX-E2E-8f4Q2xR9p";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);

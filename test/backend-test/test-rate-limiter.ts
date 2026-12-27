@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { loginRateLimiter, apiRateLimiter } = require("../../server/rate-limiter");
 const perfHooks = require("perf_hooks");
 
-describe("KumaRateLimiter", () => {
+describe("UptimeXRateLimiter", () => {
     test("pass() allows a request while tokens remain", async () => {
         assert.strictEqual(await apiRateLimiter.pass(), true);
     });

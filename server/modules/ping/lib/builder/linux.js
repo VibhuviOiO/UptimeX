@@ -38,7 +38,7 @@ var defaultConfig = {
     v6: false,
     sourceAddr: '',
     packetSize: 56,
-    // Kuma patch: iputils accepts replies from another address, so verify them by default
+    // UptimeX patch: iputils accepts replies from another address, so verify them by default
     ignoreDifferentAddressReply: true,
     extra: [],
 };

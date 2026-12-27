@@ -8,15 +8,10 @@ const path = require("path");
 const { EmbeddedMariaDB } = require("./embedded-mariadb");
 const mysql = require("mysql2/promise");
 const { Pool: PgPool } = require("pg");
-const { Settings } = require("./settings");
-const { UptimeCalculator } = require("./uptime-calculator");
-const dayjs = require("dayjs");
-const { SimpleMigrationServer } = require("./utils/simple-migration-server");
 const BetterSqlite3Database = require("better-sqlite3");
-const KumaColumnCompiler = require("./utils/knex/lib/dialects/mysql2/schema/mysql2-columncompiler");
+const UptimeXColumnCompiler = require("./utils/knex/lib/dialects/mysql2/schema/mysql2-columncompiler");
 const SqlString = require("sqlstring");
 const { auth } = require("./better-auth");
-const { quoteIdentifier } = require("./database-sql");
 const { createPostgresTypeParsers } = require("./postgres-types");
 const { patchRedbeanForPostgres: installPostgresRedbeanShims } = require("./redbean-postgres");
 
@@ -24,12 +19,6 @@ const { patchRedbeanForPostgres: installPostgresRedbeanShims } = require("./redb
  * Database & App Data Folder
  */
 class Database {
-    /**
-     * Bootstrap database for SQLite
-     * @type {string}
-     */
-    static templatePath = "./db/kuma.db";
-
     /**
      * Data Dir (Default: ./data)
      * @type {string}
@@ -49,7 +38,7 @@ class Database {
     static screenshotDir;
 
     /**
-     * SQLite file path (Default: ./data/kuma.db)
+     * SQLite file path (Default: ./data/uptimex.db)
      * @type {string}
      */
     static sqlitePath;
@@ -59,11 +48,6 @@ class Database {
      * @type {string}
      */
     static dockerTLSDir;
-
-    /**
-     * @type {boolean}
-     */
-    static patched = false;
 
     /**
      * @type {BetterSqlite3Database.Database}
@@ -79,68 +63,6 @@ class Database {
      * @type {import("pg").Pool}
      */
     static authPostgres = null;
-
-    /**
-     * SQLite only
-     * Add patch filename in key
-     * Values:
-     *      true: Add it regardless of order
-     *      false: Do nothing
-     *      { parents: []}: Need parents before add it
-     *  @deprecated
-     */
-    static patchList = {
-        "patch-setting-value-type.sql": true,
-        "patch-improve-performance.sql": true,
-        "patch-2fa.sql": true,
-        "patch-add-retry-interval-monitor.sql": true,
-        "patch-incident-table.sql": true,
-        "patch-group-table.sql": true,
-        "patch-monitor-push_token.sql": true,
-        "patch-http-monitor-method-body-and-headers.sql": true,
-        "patch-2fa-invalidate-used-token.sql": true,
-        "patch-notification_sent_history.sql": true,
-        "patch-monitor-basic-auth.sql": true,
-        "patch-add-docker-columns.sql": true,
-        "patch-status-page.sql": true,
-        "patch-proxy.sql": true,
-        "patch-monitor-expiry-notification.sql": true,
-        "patch-status-page-footer-css.sql": true,
-        "patch-added-mqtt-monitor.sql": true,
-        "patch-add-clickable-status-page-link.sql": true,
-        "patch-add-sqlserver-monitor.sql": true,
-        "patch-add-other-auth.sql": { parents: ["patch-monitor-basic-auth.sql"] },
-        "patch-grpc-monitor.sql": true,
-        "patch-add-radius-monitor.sql": true,
-        "patch-monitor-add-resend-interval.sql": true,
-        "patch-ping-packet-size.sql": true,
-        "patch-maintenance-table2.sql": true,
-        "patch-add-gamedig-monitor.sql": true,
-        "patch-add-google-analytics-status-page-tag.sql": true,
-        "patch-http-body-encoding.sql": true,
-        "patch-add-description-monitor.sql": true,
-        "patch-api-key-table.sql": true,
-        "patch-monitor-tls.sql": true,
-        "patch-maintenance-cron.sql": true,
-        "patch-add-parent-monitor.sql": true,
-        "patch-add-invert-keyword.sql": true,
-        "patch-added-json-query.sql": true,
-        "patch-added-kafka-producer.sql": true,
-        "patch-add-certificate-expiry-status-page.sql": true,
-        "patch-monitor-oauth-cc.sql": true,
-        "patch-add-timeout-monitor.sql": true,
-        "patch-add-gamedig-given-port.sql": true,
-        "patch-notification-config.sql": true,
-        "patch-fix-kafka-producer-booleans.sql": true,
-        "patch-timeout.sql": true,
-        "patch-monitor-tls-info-add-fk.sql": true, // The last file so far converted to a knex migration file
-    };
-
-    /**
-     * The final version should be 10 after merged tag feature
-     * @deprecated Use patchList for any new feature
-     */
-    static latestVersion = 10;
 
     static noReject = true;
 
@@ -160,7 +82,7 @@ class Database {
         // Data Directory (must be end with "/")
         Database.dataDir = process.env.DATA_DIR || args["data-dir"] || Database.getDevDataDir() || "./data/";
 
-        Database.sqlitePath = path.join(Database.dataDir, "kuma.db");
+        Database.sqlitePath = path.join(Database.dataDir, "uptimex.db");
         if (!fs.existsSync(Database.dataDir)) {
             fs.mkdirSync(Database.dataDir, { recursive: true });
         }
@@ -264,7 +186,7 @@ class Database {
         const { getDialectByNameOrAlias } = require("knex/lib/dialects");
         const mysql2 = getDialectByNameOrAlias("mysql2");
         mysql2.prototype.columnCompiler = function () {
-            return new KumaColumnCompiler(this, ...arguments);
+            return new UptimeXColumnCompiler(this, ...arguments);
         };
 
         const acquireConnectionTimeout = 120 * 1000;
@@ -318,11 +240,6 @@ class Database {
         log.info("db", `Database Type: ${dbConfig.type}`);
 
         if (dbConfig.type === "sqlite") {
-            if (!fs.existsSync(Database.sqlitePath)) {
-                log.info("server", "Copying Database");
-                fs.copyFileSync(Database.templatePath, Database.sqlitePath);
-            }
-
             // SQLite is actually multiple connections for WAL mode, so we can set it to a higher number.
             // See: https://github.com/knex/knex/issues/3176#issuecomment-3389054899
             let poolConfig = {
@@ -370,7 +287,7 @@ class Database {
                 ...Database.getMariaDBSSLConfig(dbConfig),
             });
 
-            // Set to true, so for example "uptime.kuma", becomes `uptime.kuma`, not `uptime`.`kuma`
+            // Set to true, so for example "uptimex.test", becomes `uptimex.test`, not `uptimex`.`test`
             // Doc: https://github.com/mysqljs/sqlstring?tab=readme-ov-file#escaping-query-identifiers
             const escapedDBName = SqlString.escapeId(dbConfig.dbName, true);
 
@@ -416,7 +333,7 @@ class Database {
                 connection: {
                     socketPath: embeddedMariaDB.socketPath,
                     user: embeddedMariaDB.username,
-                    database: "kuma",
+                    database: "uptimex",
                     timezone: "Z",
                     typeCast: function (field, next) {
                         if (field.type === "DATETIME") {
@@ -475,11 +392,9 @@ class Database {
                 log.debug("db", await R.getAll("PRAGMA cache_size"));
                 log.debug("db", "SQLite Version: " + (await R.getCell("SELECT sqlite_version()")));
             }
-        } else if (dbConfig.type.endsWith("mariadb")) {
-            await this.initMariaDB();
-        } else if (dbConfig.type === "postgres") {
-            await this.initPostgres();
         }
+
+        await this.initBaseTables();
     }
 
     /**
@@ -489,9 +404,6 @@ class Database {
      * @returns {void}
      */
     static initSQLite(rawConn, testMode) {
-        // Required for legacy SQL patch files that use unsafe PRAGMAs (e.g. PRAGMA writable_schema)
-        rawConn.unsafeMode(true);
-
         if (testMode) {
             // Change to MEMORY
             rawConn.exec("PRAGMA journal_mode = MEMORY");
@@ -524,50 +436,27 @@ class Database {
     }
 
     /**
-     * Initialize MariaDB
+     * Create the base tables when the database is empty. The remaining schema is
+     * applied by the Knex migrations.
      * @returns {Promise<void>}
      */
-    static async initMariaDB() {
-        await this.initExternalDatabaseTables();
-    }
-
-    /**
-     * Create the base tables on a fresh PostgreSQL database.
-     * @returns {Promise<void>}
-     */
-    static async initPostgres() {
-        await this.initExternalDatabaseTables();
-    }
-
-    /**
-     * Create the v2 base tables when the external database is empty. The
-     * remaining schema is applied by the Knex migrations.
-     * @returns {Promise<void>}
-     */
-    static async initExternalDatabaseTables() {
-        log.debug("db", "Checking if external database tables exist...");
+    static async initBaseTables() {
+        log.debug("db", "Checking if database tables exist...");
 
         let hasTable = await R.hasTable("docker_host");
         if (!hasTable) {
             const { createTables } = require("../db/knex_init_db");
             await createTables();
         } else {
-            log.debug("db", "External database already exists");
+            log.debug("db", "Database tables already exist");
         }
     }
 
     /**
      * Patch the database
-     * @param {number} port Start the migration server for aggregate tables on this port if provided
-     * @param {string} hostname Start the migration server for aggregate tables on this hostname if provided
      * @returns {Promise<void>}
      */
-    static async patch(port = undefined, hostname = undefined) {
-        // Still need to keep this for old versions of UptimeX
-        if (Database.dbConfig.type === "sqlite") {
-            await this.patchSqlite();
-        }
-
+    static async patch() {
         // Using knex migrations
         // https://knexjs.org/guide/migrations.html
         // https://gist.github.com/NigelEarle/70db130cc040cc2868555b29a0278261
@@ -587,7 +476,6 @@ class Database {
                 await R.exec("PRAGMA foreign_keys = ON");
             }
 
-            await this.migrateAggregateTable(port, hostname);
         } catch (e) {
             // Allow missing patch files for downgrade or testing pr.
             if (e.message.includes("the following files are missing:")) {
@@ -655,7 +543,7 @@ class Database {
             database = mysql.createPool({
                 socketPath: embeddedMariaDB.socketPath,
                 user: embeddedMariaDB.username,
-                database: "kuma",
+                database: "uptimex",
                 timezone: "Z",
             });
             Database.authMariaDB = database;
@@ -665,242 +553,6 @@ class Database {
             Database.authSQLite = database;
         }
         return database;
-    }
-
-    /**
-     * TODO
-     * @returns {Promise<void>}
-     */
-    static async rollbackLatestPatch() {}
-
-    /**
-     * Patch the database for SQLite
-     * @returns {Promise<void>}
-     * @deprecated
-     */
-    static async patchSqlite() {
-        let version = parseInt(await Settings.get("database_version"));
-
-        if (!version) {
-            version = 0;
-        }
-
-        if (version !== this.latestVersion) {
-            log.info("db", "Your database version: " + version);
-            log.info("db", "Latest database version: " + this.latestVersion);
-        }
-
-        if (version === this.latestVersion) {
-            log.debug("db", "Database patch not needed");
-        } else if (version > this.latestVersion) {
-            log.warn("db", "Warning: Database version is newer than expected");
-        } else {
-            log.info("db", "Database patch is needed");
-
-            // Try catch anything here
-            try {
-                for (let i = version + 1; i <= this.latestVersion; i++) {
-                    const sqlFile = `./db/old_migrations/patch${i}.sql`;
-                    log.info("db", `Patching ${sqlFile}`);
-                    await Database.importSQLFile(sqlFile);
-                    log.info("db", `Patched ${sqlFile}`);
-                    await Settings.set("database_version", i);
-                }
-            } catch (ex) {
-                await Database.close();
-
-                log.error("db", ex);
-                log.error("db", "Start UptimeX failed due to issue patching the database");
-                log.error(
-                    "db",
-                    "Please submit a bug report if you still encounter the problem after restart: https://github.com/VibhuviOiO/UptimeX/issues"
-                );
-
-                process.exit(1);
-            }
-        }
-
-        await this.patchSqlite2();
-        await this.migrateNewStatusPage();
-    }
-
-    /**
-     * Patch DB using new process
-     * Call it from patch() only
-     * @deprecated
-     * @private
-     * @returns {Promise<void>}
-     */
-    static async patchSqlite2() {
-        log.debug("db", "Database Patch 2.0 Process");
-        let databasePatchedFiles = await Settings.get("databasePatchedFiles");
-
-        if (!databasePatchedFiles) {
-            databasePatchedFiles = {};
-        }
-
-        log.debug("db", "Patched files:");
-        log.debug("db", databasePatchedFiles);
-
-        try {
-            for (let sqlFilename in this.patchList) {
-                await this.patch2Recursion(sqlFilename, databasePatchedFiles);
-            }
-
-            if (this.patched) {
-                log.info("db", "Database Patched Successfully");
-            }
-        } catch (ex) {
-            await Database.close();
-
-            log.error("db", ex);
-            log.error("db", "Start UptimeX failed due to issue patching the database");
-            log.error(
-                "db",
-                "Please submit the bug report if you still encounter the problem after restart: https://github.com/VibhuviOiO/UptimeX/issues"
-            );
-
-            process.exit(1);
-        }
-
-        await Settings.set("databasePatchedFiles", databasePatchedFiles);
-    }
-
-    /**
-     * SQlite only
-     * Migrate status page value in setting to "status_page" table
-     * @returns {Promise<void>}
-     */
-    static async migrateNewStatusPage() {
-        // Fix 1.13.0 empty slug bug
-        await R.exec("UPDATE status_page SET slug = 'empty-slug-recover' WHERE TRIM(slug) = ''");
-
-        let title = await Settings.get("title");
-
-        if (title) {
-            log.info("database", "Migrating Status Page");
-
-            let statusPageCheck = await R.findOne("status_page", " slug = 'default' ");
-
-            if (statusPageCheck !== null) {
-                log.info("database", "Migrating Status Page - Skip, default slug record is already existing");
-                return;
-            }
-
-            let statusPage = R.dispense("status_page");
-            statusPage.slug = "default";
-            statusPage.title = title;
-            statusPage.description = await Settings.get("description");
-            statusPage.icon = await Settings.get("icon");
-            statusPage.theme = await Settings.get("statusPageTheme");
-            statusPage.published = !!(await Settings.get("statusPagePublished"));
-            statusPage.search_engine_index = !!(await Settings.get("searchEngineIndex"));
-            statusPage.show_tags = !!(await Settings.get("statusPageTags"));
-            statusPage.password = null;
-
-            if (!statusPage.title) {
-                statusPage.title = "My Status Page";
-            }
-
-            if (!statusPage.icon) {
-                statusPage.icon = "";
-            }
-
-            if (!statusPage.theme) {
-                statusPage.theme = "light";
-            }
-
-            let id = await R.store(statusPage);
-
-            await R.exec("UPDATE incident SET status_page_id = ? WHERE status_page_id IS NULL", [id]);
-
-            await R.exec(`UPDATE ${quoteIdentifier("group")} SET status_page_id = ? WHERE status_page_id IS NULL`, [
-                id,
-            ]);
-
-            await R.exec("DELETE FROM setting WHERE type = 'statusPage'");
-
-            // Migrate Entry Page if it is status page
-            let entryPage = await Settings.get("entryPage");
-
-            if (entryPage === "statusPage") {
-                await Settings.set("entryPage", "statusPage-default", "general");
-            }
-
-            log.info("database", "Migrating Status Page - Done");
-        }
-    }
-
-    /**
-     * Patch database using new patching process
-     * Used it patch2() only
-     * @private
-     * @param {string} sqlFilename Name of SQL file to load
-     * @param {object} databasePatchedFiles Patch status of database files
-     * @returns {Promise<void>}
-     */
-    static async patch2Recursion(sqlFilename, databasePatchedFiles) {
-        let value = this.patchList[sqlFilename];
-
-        if (!value) {
-            log.info("db", sqlFilename + " skip");
-            return;
-        }
-
-        // Check if patched
-        if (!databasePatchedFiles[sqlFilename]) {
-            log.info("db", sqlFilename + " is not patched");
-
-            if (value.parents) {
-                log.info("db", sqlFilename + " need parents");
-                for (let parentSQLFilename of value.parents) {
-                    await this.patch2Recursion(parentSQLFilename, databasePatchedFiles);
-                }
-            }
-
-            log.info("db", sqlFilename + " is patching");
-            this.patched = true;
-            await this.importSQLFile("./db/old_migrations/" + sqlFilename);
-            databasePatchedFiles[sqlFilename] = true;
-            log.info("db", sqlFilename + " was patched successfully");
-        } else {
-            log.debug("db", sqlFilename + " is already patched, skip");
-        }
-    }
-
-    /**
-     * Load an SQL file and execute it
-     * @param {string} filename Filename of SQL file to import
-     * @returns {Promise<void>}
-     */
-    static async importSQLFile(filename) {
-        // Sadly, multi sql statements is not supported by many sqlite libraries, I have to implement it myself
-        await R.getCell("SELECT 1");
-
-        let text = fs.readFileSync(filename).toString();
-
-        // Remove all comments (--)
-        let lines = text.split("\n");
-        lines = lines.filter((line) => {
-            return !line.startsWith("--");
-        });
-
-        // Split statements by semicolon
-        // Filter out empty line
-        text = lines.join("\n");
-
-        let statements = text
-            .split(";")
-            .map((statement) => {
-                return statement.trim();
-            })
-            .filter((statement) => {
-                return statement !== "";
-            });
-
-        for (let statement of statements) {
-            await R.exec(statement);
-        }
     }
 
     /**
@@ -993,146 +645,6 @@ class Database {
             return "CURRENT_TIMESTAMP + (?::int * INTERVAL '1 hour')";
         } else {
             return "DATE_ADD(UTC_TIMESTAMP(), INTERVAL ? HOUR)";
-        }
-    }
-
-    /**
-     * Migrate the old data in the heartbeat table to the new format (stat_daily, stat_hourly, stat_minutely)
-     * It should be run once while upgrading V1 to V2
-     *
-     * Normally, it should be in transaction, but UptimeCalculator wasn't designed to be in transaction before that.
-     * I don't want to heavily modify the UptimeCalculator, so it is not in transaction.
-     * Run `npm run reset-migrate-aggregate-table-state` to reset, in case the migration is interrupted.
-     * @param {number} port Start the migration server on this port if provided
-     * @param {string} hostname Start the migration server on this hostname if provided
-     * @returns {Promise<void>}
-     */
-    static async migrateAggregateTable(port, hostname = undefined) {
-        log.debug("db", "Enter Migrate Aggregate Table function");
-
-        // Add a setting for 2.0.0-dev users to skip this migration
-        if (process.env.SET_MIGRATE_AGGREGATE_TABLE_TO_TRUE === "1") {
-            log.warn(
-                "db",
-                "SET_MIGRATE_AGGREGATE_TABLE_TO_TRUE is set to 1, skipping aggregate table migration forever (for 2.0.0-dev users)"
-            );
-            await Settings.set("migrateAggregateTableState", "migrated");
-        }
-
-        let migrateState = await Settings.get("migrateAggregateTableState");
-
-        // Skip if already migrated
-        // If it is migrating, it possibly means the migration was interrupted, or the migration is in progress
-        if (migrateState === "migrated") {
-            log.debug("db", "Migrated aggregate table already, skip");
-            return;
-        } else if (migrateState === "migrating") {
-            log.warn("db", "Aggregate table migration is already in progress, or it was interrupted");
-            throw new Error("Aggregate table migration is already in progress");
-        }
-
-        /**
-         * Start migration server for displaying the migration status
-         * @type {SimpleMigrationServer}
-         */
-        let migrationServer;
-        let msg;
-
-        if (port) {
-            migrationServer = new SimpleMigrationServer();
-            await migrationServer.start(port, hostname);
-        }
-
-        log.info("db", "Migrating Aggregate Table");
-
-        log.info("db", "Getting list of unique monitors");
-
-        // Get a list of unique monitors from the heartbeat table, using raw sql
-        let monitors = await R.getAll(`
-            SELECT DISTINCT monitor_id
-            FROM heartbeat
-            ORDER BY monitor_id ASC
-        `);
-
-        // Stop if stat_* tables are not empty
-        for (let table of ["stat_minutely", "stat_hourly", "stat_daily"]) {
-            let countResult = await R.getRow(`SELECT COUNT(*) AS count FROM ${table}`);
-            let count = countResult.count;
-            if (count > 0) {
-                log.warn(
-                    "db",
-                    `Aggregate table ${table} is not empty, migration will not be started (Maybe you were using 2.0.0-dev?)`
-                );
-                await migrationServer?.stop();
-                return;
-            }
-        }
-
-        await Settings.set("migrateAggregateTableState", "migrating");
-
-        let progressPercent = 0;
-        for (const [i, monitor] of monitors.entries()) {
-            // Get a list of unique dates from the heartbeat table, using raw sql
-            let dates = await R.getAll(
-                `
-                SELECT DISTINCT DATE(time) AS date
-                FROM heartbeat
-                WHERE monitor_id = ?
-                ORDER BY date ASC
-            `,
-                [monitor.monitor_id]
-            );
-
-            for (const [dateIndex, date] of dates.entries()) {
-                // New Uptime Calculator
-                let calculator = new UptimeCalculator();
-                calculator.monitorID = monitor.monitor_id;
-                calculator.setMigrationMode(true);
-
-                // Get all the heartbeats for this monitor and date
-                let heartbeats = await R.getAll(
-                    `
-                    SELECT status, ping, time
-                    FROM heartbeat
-                    WHERE monitor_id = ?
-                    AND DATE(time) = ?
-                    ORDER BY time ASC
-                `,
-                    [monitor.monitor_id, date.date]
-                );
-
-                if (heartbeats.length > 0) {
-                    msg = `[DON'T STOP] Migrating monitor ${monitor.monitor_id}s' (${i + 1} of ${monitors.length} total) data - ${date.date} - total migration progress ${progressPercent.toFixed(2)}%`;
-                    log.info("db", msg);
-                    migrationServer?.update(msg);
-                }
-
-                for (let heartbeat of heartbeats) {
-                    await calculator.update(heartbeat.status, parseFloat(heartbeat.ping), dayjs(heartbeat.time));
-                }
-
-                // Calculate progress: (current_monitor_index + relative_date_progress) / total_monitors
-                progressPercent = ((i + (dateIndex + 1) / dates.length) / monitors.length) * 100;
-
-                // Lazy to fix the floating point issue, it is acceptable since it is just a progress bar
-                if (progressPercent > 100) {
-                    progressPercent = 100;
-                }
-            }
-        }
-
-        msg = "Clearing non-important heartbeats";
-        log.info("db", msg);
-        migrationServer?.update(msg);
-
-        await Database.clearHeartbeatData(true);
-        await Settings.set("migrateAggregateTableState", "migrated");
-        await migrationServer?.stop();
-
-        if (monitors.length > 0) {
-            log.info("db", "Aggregate Table Migration Completed");
-        } else {
-            log.info("db", "No data to migrate");
         }
     }
 

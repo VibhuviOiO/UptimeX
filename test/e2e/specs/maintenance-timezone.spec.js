@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot, screenshot } from "../util-test";
 
 // Every maintenance window is configured in UTC while the browser is not
 test.use({ timezoneId: "America/Chicago" });
@@ -23,7 +23,7 @@ test.describe("Maintenance timeslot timezone", () => {
         await page.getByTestId("friendly-name-input").fill(monitorName);
         await page.getByTestId("url-input").fill("https://www.example.com/");
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
     }
 
     /**

@@ -5,20 +5,20 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const Monitor = require("../../server/model/monitor");
 const { R } = require("redbean-node");
-const { UptimeKumaServer } = require("../../server/uptime-kuma-server");
+const { UptimeXServer } = require("../../server/uptimex-server");
 
 const originals = {
     getAll: R.getAll,
     getMonitorNotification: Monitor.getMonitorNotification,
     getMonitorTag: Monitor.getMonitorTag,
-    getInstance: UptimeKumaServer.getInstance,
+    getInstance: UptimeXServer.getInstance,
 };
 
 afterEach(() => {
     R.getAll = originals.getAll;
     Monitor.getMonitorNotification = originals.getMonitorNotification;
     Monitor.getMonitorTag = originals.getMonitorTag;
-    UptimeKumaServer.getInstance = originals.getInstance;
+    UptimeXServer.getInstance = originals.getInstance;
 });
 
 /**
@@ -34,7 +34,7 @@ function stubPreload(monitors, maintenanceRows, maintenanceById, { tags = [], no
     Monitor.getMonitorNotification = async () => notifications;
     Monitor.getMonitorTag = async () => tags;
     R.getAll = async (sql) => (sql.includes("monitor_maintenance") ? maintenanceRows : monitors);
-    UptimeKumaServer.getInstance = () => ({
+    UptimeXServer.getInstance = () => ({
         getMaintenance: (id) => maintenanceById.get(id),
     });
 }

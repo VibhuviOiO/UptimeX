@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot, screenshot } from "../util-test";
 
 test.describe("Friendly Name Tests", () => {
     test.beforeEach(async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("Friendly Name Tests", () => {
         await screenshot(testInfo, page);
 
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./dashboard");
         expect(page.getByTestId("monitor-list")).toContainText("example.com");
@@ -35,7 +35,7 @@ test.describe("Friendly Name Tests", () => {
         await screenshot(testInfo, page);
 
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./dashboard");
         expect(page.getByTestId("monitor-list")).toContainText("www.example.com");
@@ -61,7 +61,7 @@ test.describe("Friendly Name Tests", () => {
         await screenshot(testInfo, page);
 
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./dashboard");
         expect(page.getByTestId("monitor-list")).toContainText(customName);
@@ -78,7 +78,7 @@ test.describe("Friendly Name Tests", () => {
         await screenshot(testInfo, page);
 
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');

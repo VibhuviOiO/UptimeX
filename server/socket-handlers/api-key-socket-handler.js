@@ -1,5 +1,4 @@
 const { log } = require("../../src/util");
-const { R } = require("redbean-node");
 const dayjs = require("dayjs");
 const apicache = require("../utils/response-cache");
 const { Settings } = require("../settings");
@@ -66,19 +65,9 @@ module.exports.apiKeySocketHandler = (socket) => {
                 headers: socket.headers,
             });
 
-            // Legacy API keys stay in the old table, prefix their ID so it cannot clash with a Better Auth ID
-            const legacyBeans = await R.find("api_key");
-            const legacyKeys = legacyBeans.map((bean) => ({
-                id: "legacy-" + bean.id,
-                name: bean.name,
-                enabled: !!bean.active,
-                expiresAt: bean.expires,
-                createdAt: bean.created_date,
-            }));
-
             callback({
                 ok: true,
-                apiKeyList: [...result.apiKeys, ...legacyKeys],
+                apiKeyList: result.apiKeys,
             });
         } catch (e) {
             log.error("apikeys", e);
@@ -93,17 +82,12 @@ module.exports.apiKeySocketHandler = (socket) => {
         try {
             checkLogin(socket);
 
-            if (typeof keyID === "string" && keyID.startsWith("legacy-")) {
-                log.debug("apikeys", `Deleted Legacy API Key: ${keyID} User ID: ${socket.userID}`);
-                await R.exec("DELETE FROM api_key WHERE id = ?", [keyID.substring("legacy-".length)]);
-            } else {
-                await auth().api.deleteApiKey({
-                    body: {
-                        keyId: keyID,
-                    },
-                    headers: createHeaders(socket.request.headers.cookie),
-                });
-            }
+            await auth().api.deleteApiKey({
+                body: {
+                    keyId: keyID,
+                },
+                headers: createHeaders(socket.request.headers.cookie),
+            });
 
             apicache.clear();
 

@@ -3,7 +3,7 @@ import { login, restoreSqliteSnapshot } from "../util-test";
 
 const serverUrl = require("../../../playwright.config.js").url;
 
-const adminPassword = "Kuma-E2E-8f4Q2xR9p";
+const adminPassword = "UptimeX-E2E-8f4Q2xR9p";
 
 /**
  * Open the general settings page, logging in first if needed.

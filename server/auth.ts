@@ -1,15 +1,11 @@
 import expressBasicAuth from "express-basic-auth";
-import dayjs from "dayjs";
 import { R } from "redbean-node";
-import type { Bean } from "redbean-node";
 import type express from "express";
 import { log } from "../src/util";
 import { loginRateLimiter, apiRateLimiter } from "./rate-limiter";
 import { Settings } from "./settings";
 import { checkPassword, verifyApiKey as verifyBetterAuthAPIKey, getSessionFromHeaders } from "./better-auth";
-import { quoteIdentifier } from "./database-sql";
-// @ts-ignore
-import passwordHash from "./password-hash";
+import { can, normalizeRole, type Role } from "../src/permissions-model";
 
 /**
  * Callback for basic auth authorizers
@@ -19,35 +15,7 @@ import passwordHash from "./password-hash";
 type AuthCallback = (err: Error | null, authorized: boolean) => void;
 
 /**
- * @deprecated DO NOT CALL IT. Use Better Auth instead.
- * Old Login function, keep it for migration purposes.
- * @param username Username to login with
- * @param password Password to login with
- * @returns User or null if login failed
- */
-export async function login(username: string, password: string) {
-    if (typeof username !== "string" || typeof password !== "string") {
-        return null;
-    }
-
-    const user: Bean | null = await R.findOne("user", "TRIM(username) = ? AND active = true ", [username.trim()]);
-
-    if (user && passwordHash.verify(password, user.password)) {
-        // Upgrade the hash to bcrypt
-        if (passwordHash.needRehash(user.password)) {
-            await R.exec(`UPDATE ${quoteIdentifier("user")} SET password = ? WHERE id = ? `, [
-                await passwordHash.generate(password),
-                user.id,
-            ]);
-        }
-        return user;
-    }
-
-    return null;
-}
-
-/**
- * Validate a provided API key
+ * Validate a provided Better Auth API key
  * @param key API key to verify
  * @returns API is ok?
  */
@@ -56,42 +24,22 @@ async function verifyAPIKey(key: string) {
         return false;
     }
 
-    // Better Auth API keys
-    if (await verifyBetterAuthAPIKey(key)) {
-        return true;
-    }
-
-    // Legacy API keys, kept in the old `api_key` table
-    return await verifyLegacyAPIKey(key);
+    return await verifyBetterAuthAPIKey(key);
 }
 
 /**
- * Verify a legacy API key (uk<id>_<clear>, bcrypt hash in the old `api_key` table)
- * @param key API key to verify
- * @returns API is ok?
+ * Resolve the current role behind an API key.
+ * @param key API key
+ * @returns Owner role or null
  */
-async function verifyLegacyAPIKey(key: string) {
-    // uk prefix + key ID is before _
-    const index = key.substring(2, key.indexOf("_"));
-    const clear = key.substring(key.indexOf("_") + 1, key.length);
+async function getAPIKeyRole(key: string): Promise<Role | null> {
+    const session = await getSessionFromHeaders(undefined, key);
 
-    if (!index || !clear) {
-        return false;
+    if (session) {
+        return normalizeRole(session.user.role);
     }
 
-    const hash: Bean | null = await R.findOne("api_key", " id=? ", [index]);
-
-    if (hash === null) {
-        return false;
-    }
-
-    const current = dayjs();
-    const expiry = dayjs(hash.expires);
-    if (expiry.diff(current) < 0 || !hash.active) {
-        return false;
-    }
-
-    return passwordHash.verify(clear, hash.key);
+    return null;
 }
 
 /**
@@ -108,7 +56,20 @@ function apiAuthorizer(username: string, password: string, callback: AuthCallbac
                 if (!valid) {
                     log.warn("api-auth", "Failed API auth attempt: invalid API Key");
                 }
-                callback(null, valid);
+                if (!valid) {
+                    callback(null, false);
+                    return;
+                }
+                getAPIKeyRole(password).then((role) => {
+                    const allowed = can(role, "settings.manage");
+                    if (!allowed) {
+                        log.warn("api-auth", "API key owner is not allowed to access the monitored metrics");
+                    }
+                    callback(null, allowed);
+                }).catch((e: Error) => {
+                    log.error("api-auth", "Auth error:", e);
+                    callback(null, false);
+                });
                 // Only allow a set number of api requests per minute
                 // (currently set to 60)
                 apiRateLimiter.removeTokens(1);
@@ -132,12 +93,25 @@ function userAuthorizer(username: string, password: string, callback: AuthCallba
         if (pass) {
             checkPassword(username, password)
                 .then((valid: boolean) => {
-                    callback(null, valid);
-
                     if (!valid) {
                         log.warn("basic-auth", "Failed basic auth attempt: invalid username/password");
                         loginRateLimiter.removeTokens(1);
+                        callback(null, false);
+                        return;
                     }
+
+                    R.getRow(
+                        "SELECT role FROM better_auth_user WHERE TRIM(username) = ?",
+                        [username.trim()]
+                    )
+                        .then((user) => {
+                            const allowed = can(normalizeRole(user?.role), "settings.manage");
+                            callback(null, allowed);
+                        })
+                        .catch((e: Error) => {
+                            log.error("basic-auth", "Auth error:", e);
+                            callback(null, false);
+                        });
                 })
                 .catch((e: Error) => {
                     log.error("basic-auth", "Auth error:", e);
@@ -203,9 +177,6 @@ export async function apiAuth(req: express.Request, res: express.Response, next:
     }
 }
 
-// Exported for tests
-export { verifyAPIKey };
-
 /**
  * Read an API key from the `Authorization` header, the last word of it
  * @param authorization Value of the `Authorization` header
@@ -265,6 +236,14 @@ export async function requireApiKey(req: express.Request, res: express.Response,
         res.status(401).json({
             ok: false,
             msg: "Invalid API key",
+        });
+        return;
+    }
+
+    if (!can(session.user.role, "apiKeys.manage")) {
+        res.status(403).json({
+            ok: false,
+            msg: "Only an administrator's API key can use the API.",
         });
         return;
     }

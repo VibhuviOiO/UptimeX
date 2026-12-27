@@ -47,7 +47,7 @@ const { Proxy } = require("../proxy");
 const { demoMode } = require("../config");
 const version = require("../../package.json").version;
 const apicache = require("../utils/response-cache");
-const { UptimeKumaServer } = require("../uptime-kuma-server");
+const { UptimeXServer } = require("../uptimex-server");
 const { DockerHost } = require("../docker");
 const crypto = require("crypto");
 const { UptimeCalculator } = require("../uptime-calculator");
@@ -535,7 +535,6 @@ class Monitor extends BeanModel {
             }
 
             // Runtime patch timeout if it is 0
-            // See https://github.com/louislam/uptime-kuma/pull/3961#issuecomment-1804149144
             if (!this.timeout || this.timeout <= 0) {
                 this.timeout = this.interval * 0.8;
             }
@@ -656,7 +655,7 @@ class Monitor extends BeanModel {
                         const randomFloatString = Math.random().toString(36);
                         const cacheBust = randomFloatString.substring(2);
                         options.params = {
-                            uptime_kuma_cachebuster: cacheBust,
+                            uptimex_cachebuster: cacheBust,
                         };
                     }
 
@@ -945,10 +944,10 @@ class Monitor extends BeanModel {
                     bean.msg = resp.code;
                     bean.status = UP;
                     bean.ping = dayjs().valueOf() - startTime;
-                } else if (this.type in UptimeKumaServer.monitorTypeList) {
+                } else if (this.type in UptimeXServer.monitorTypeList) {
                     let startTime = dayjs().valueOf();
-                    const monitorType = UptimeKumaServer.monitorTypeList[this.type];
-                    await monitorType.check(this, bean, UptimeKumaServer.getInstance());
+                    const monitorType = UptimeXServer.monitorTypeList[this.type];
+                    await monitorType.check(this, bean, UptimeXServer.getInstance());
 
                     if (!monitorType.allowCustomStatus && bean.status !== UP) {
                         throw new Error(
@@ -1065,7 +1064,7 @@ class Monitor extends BeanModel {
                 log.debug("monitor", `[${this.name}] apicache clear`);
                 apicache.clear();
 
-                await UptimeKumaServer.getInstance().sendMaintenanceListToDashboard();
+                await UptimeXServer.getInstance().sendMaintenanceListToDashboard();
             } else {
                 bean.important = false;
 
@@ -1194,7 +1193,7 @@ class Monitor extends BeanModel {
                     return;
                 }
                 console.trace(e);
-                UptimeKumaServer.errorLog(e, false);
+                UptimeXServer.errorLog(e, false);
                 log.error("monitor", "Please report to https://github.com/VibhuviOiO/UptimeX/issues");
 
                 if (!this.isStop) {
@@ -1439,7 +1438,7 @@ class Monitor extends BeanModel {
         const hasClients = getTotalClientInRoom(io, socketRoom) > 0;
 
         if (hasClients) {
-            const server = UptimeKumaServer.getInstance();
+            const server = UptimeXServer.getInstance();
             MonitorStats.maybeRefresh(io, Object.keys(server.monitorList));
 
             // Cert and domain info are slow (DB + DNS). At one beat per monitor per minute
@@ -1586,8 +1585,8 @@ class Monitor extends BeanModel {
             }
 
             // Also provide the time in server timezone
-            heartbeatJSON["timezone"] = await UptimeKumaServer.getInstance().getTimezone();
-            heartbeatJSON["timezoneOffset"] = UptimeKumaServer.getInstance().getTimezoneOffset();
+            heartbeatJSON["timezone"] = await UptimeXServer.getInstance().getTimezone();
+            heartbeatJSON["timezoneOffset"] = UptimeXServer.getInstance().getTimezoneOffset();
             heartbeatJSON["localDateTime"] = dayjs
                 .utc(heartbeatJSON["time"])
                 .tz(heartbeatJSON["timezone"])
@@ -1743,7 +1742,7 @@ class Monitor extends BeanModel {
         );
 
         for (const maintenanceID of maintenanceIDList) {
-            const maintenance = await UptimeKumaServer.getInstance().getMaintenance(maintenanceID);
+            const maintenance = await UptimeXServer.getInstance().getMaintenance(maintenanceID);
             if (maintenance && (await maintenance.isUnderMaintenance())) {
                 return true;
             }
@@ -2033,7 +2032,7 @@ class Monitor extends BeanModel {
             };
 
             const maintenanceActive = new Map();
-            const server = UptimeKumaServer.getInstance();
+            const server = UptimeXServer.getInstance();
             for (const row of maintenanceRows) {
                 if (!maintenanceActive.has(row.maintenance_id)) {
                     const maintenance = server.getMaintenance(row.maintenance_id);
@@ -2193,7 +2192,7 @@ class Monitor extends BeanModel {
      * @returns {Promise<void>}
      */
     static async deleteMonitor(monitorID) {
-        const server = UptimeKumaServer.getInstance();
+        const server = UptimeXServer.getInstance();
 
         // Stop the monitor if it's running
         if (monitorID in server.monitorList) {

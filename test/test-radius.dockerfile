@@ -1,5 +1,5 @@
 # Container running a test radius server
-# More instructions in https://github.com/louislam/uptime-kuma/pull/1635
+# More instructions are in the upstream pull request #1635.
 
 FROM freeradius/freeradius-server:latest
 

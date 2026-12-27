@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot } from "../util-test";
 
 test.beforeEach(async ({ page }) => {
     await restoreSqliteSnapshot(page);
@@ -27,7 +27,7 @@ async function addMonitor(page, options, loginFirst = false) {
         await page.locator("#monitorGroupSelector").selectOption({ label: parent });
     }
     await page.getByTestId("save-button").click();
-    await page.waitForURL("/dashboard/*");
+    await openCreatedMonitorDetails(page);
 }
 
 /**
@@ -88,7 +88,7 @@ test.describe("Monitor list actions", () => {
         await page.waitForURL("/clone/*");
         await page.getByTestId("friendly-name-input").fill("Cloned Monitor");
         await page.getByTestId("save-button").click();
-        await page.waitForURL(/\/dashboard\/\d+/);
+        await openCreatedMonitorDetails(page);
 
         const list = await openDashboard(page);
         await expect(list).toContainText("Original Monitor");
@@ -161,7 +161,7 @@ test.describe("Monitor list actions", () => {
         await page.getByTestId("url-input").fill("https://example.com");
         await page.locator("#monitorGroupSelector").selectOption({ label: "Draft Group" });
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         const list = await openDashboard(page);
         await expect(list).toContainText("Draft Group");

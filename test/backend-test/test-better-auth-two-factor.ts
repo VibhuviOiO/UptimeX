@@ -11,7 +11,7 @@ import TestDB from "../mock-testdb";
 
 const dataDir = "./data/test-better-auth-two-factor";
 const username = "two-factor-admin";
-const password = "Kuma-Test-8f4Q2xR9p";
+const password = "UptimeX-Test-8f4Q2xR9p";
 
 /**
  * Read the cookies of a better-auth response as a request Cookie header
@@ -77,7 +77,7 @@ test("Two-factor authentication", async (t) => {
         await auth(true).api.createUser({
             body: {
                 name: "admin",
-                email: "admin@noreply.uptime-kuma.internal",
+                email: "admin@noreply.uptimex.internal",
                 password,
                 role: "admin",
                 data: { username },
@@ -116,7 +116,7 @@ test("Two-factor authentication", async (t) => {
 
         assert.strictEqual(enabled.method, "totp");
         assert.ok(
-            enabled.totpURI.startsWith("otpauth://totp/Uptime%20Kuma:"),
+            enabled.totpURI.startsWith("otpauth://totp/UptimeX:"),
             `unexpected TOTP URI: ${enabled.totpURI}`
         );
         assert.strictEqual(enabled.backupCodes.length, 10);

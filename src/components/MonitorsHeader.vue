@@ -30,6 +30,7 @@
                 </label>
 
                 <button
+                    v-if="$root.canEditMonitoring"
                     type="button"
                     class="btn btn-normal import-button"
                     data-testid="honeycomb-bulk-import-button"
@@ -40,6 +41,7 @@
                 </button>
 
                 <router-link
+                    v-if="$root.canEditMonitoring"
                     :to="{ path: '/add', query: { from: $route.path } }"
                     class="btn btn-primary add-button"
                 >

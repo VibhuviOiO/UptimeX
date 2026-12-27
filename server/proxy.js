@@ -4,7 +4,7 @@ const { HttpProxyAgent } = require("http-proxy-agent");
 const { HttpsProxyAgent } = require("https-proxy-agent");
 const { SocksProxyAgent } = require("socks-proxy-agent");
 const { debug } = require("../src/util");
-const { UptimeKumaServer } = require("./uptime-kuma-server");
+const { UptimeXServer } = require("./uptimex-server");
 const { CookieJar } = require("tough-cookie");
 const { createCookieAgent } = require("http-cookie-agent/http");
 const { quoteIdentifier } = require("./database-sql");
@@ -169,7 +169,7 @@ class Proxy {
      * @returns {Promise<void>}
      */
     static async reloadProxy() {
-        const server = UptimeKumaServer.getInstance();
+        const server = UptimeXServer.getInstance();
 
         let updatedList = await R.getAssoc("SELECT id, proxy_id FROM monitor");
 

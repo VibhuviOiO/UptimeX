@@ -6,7 +6,7 @@ import utc from "dayjs/plugin/utc.js";
 import { R } from "redbean-node";
 import { UP } from "../../../src/util";
 import Monitor from "../../../server/model/monitor";
-import { UptimeKumaServer } from "../../../server/uptime-kuma-server";
+import { UptimeXServer } from "../../../server/uptimex-server";
 
 dayjs.extend(utc);
 
@@ -41,7 +41,7 @@ test("Push monitor uptime", async (t) => {
             status: UP,
             downCount: 0,
         };
-        const server = UptimeKumaServer.getInstance();
+        const server = UptimeXServer.getInstance();
         const previousMonitorList = server.monitorList;
         let storeCalls = 0;
         R.findOne = async () => monitor;

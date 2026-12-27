@@ -10,12 +10,12 @@ const dataDir = "./data/test-mariadb-pre-provisioned-database";
 const servers = [
     {
         image: "mariadb:12",
-        env: { MARIADB_ROOT_PASSWORD: "root", MARIADB_ROOT_HOST: "%", MARIADB_DATABASE: "kuma" },
+        env: { MARIADB_ROOT_PASSWORD: "root", MARIADB_ROOT_HOST: "%", MARIADB_DATABASE: "uptimex" },
         wait: Wait.forLogMessage("ready for connections", 2),
     },
     {
         image: "mysql:8.4",
-        env: { MYSQL_ROOT_PASSWORD: "root", MYSQL_ROOT_HOST: "%", MYSQL_DATABASE: "kuma" },
+        env: { MYSQL_ROOT_PASSWORD: "root", MYSQL_ROOT_HOST: "%", MYSQL_DATABASE: "uptimex" },
         wait: Wait.forLogMessage(/ready for connections.*port: 3306/),
     },
 ];
@@ -66,22 +66,22 @@ for (const server of servers) {
                     CREATE USER 'creator'@'%' IDENTIFIED BY 'password';
                     GRANT ALL ON *.* TO 'creator'@'%';
                     CREATE USER 'restricted'@'%' IDENTIFIED BY 'password';
-                    GRANT SELECT, INSERT, UPDATE, DELETE, DROP, REFERENCES, INDEX, ALTER ON kuma.* TO 'restricted'@'%';
+                    GRANT SELECT, INSERT, UPDATE, DELETE, DROP, REFERENCES, INDEX, ALTER ON uptimex.* TO 'restricted'@'%';
                     CREATE USER 'outsider'@'%' IDENTIFIED BY 'password';
                 `);
 
-                await connectAs("creator", "kuma");
+                await connectAs("creator", "uptimex");
                 await Database.close();
 
-                await connectAs("restricted", "kuma");
+                await connectAs("restricted", "uptimex");
                 await Database.close();
 
-                await connectAs("creator", "kuma_new");
+                await connectAs("creator", "uptimex_new");
                 await Database.close();
-                const [rows] = await admin.query("SHOW DATABASES LIKE 'kuma_new'");
+                const [rows] = await admin.query("SHOW DATABASES LIKE 'uptimex_new'");
                 assert.strictEqual((rows as unknown[]).length, 1);
 
-                await assert.rejects(connectAs("outsider", "kuma"), /Access denied for user 'outsider'/);
+                await assert.rejects(connectAs("outsider", "uptimex"), /Access denied for user 'outsider'/);
 
                 await admin.end();
             } finally {

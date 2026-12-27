@@ -65,14 +65,14 @@ describe("Response cache", () => {
         const primed = await request(port, { Host: "canonical-evil.example" });
         assert.match(primed.body, /canonical-evil\.example/);
 
-        const victim = await request(port, { Host: "kuma.local" });
+        const victim = await request(port, { Host: "uptimex.local" });
         assert.strictEqual(victim.headers["x-cache"], "miss");
-        assert.match(victim.body, /kuma\.local/);
+        assert.match(victim.body, /uptimex\.local/);
     });
 
     test("serves repeats from cache and always tells clients not to store", async () => {
-        const first = await request(port, { Host: "kuma.local" });
-        const second = await request(port, { Host: "kuma.local" });
+        const first = await request(port, { Host: "uptimex.local" });
+        const second = await request(port, { Host: "uptimex.local" });
 
         assert.strictEqual(first.headers["x-cache"], "miss");
         assert.strictEqual(second.headers["x-cache"], "hit");
@@ -82,31 +82,31 @@ describe("Response cache", () => {
     });
 
     test("keys proxy headers by default, so a poached header cannot leak", async () => {
-        const poached = await request(port, { Host: "kuma.local", "X-Forwarded-Host": "evil.example" });
+        const poached = await request(port, { Host: "uptimex.local", "X-Forwarded-Host": "evil.example" });
         assert.match(poached.body, /evil\.example/);
 
-        const clean = await request(port, { Host: "kuma.local" });
+        const clean = await request(port, { Host: "uptimex.local" });
         assert.strictEqual(clean.headers["x-cache"], "miss");
-        assert.match(clean.body, /kuma\.local/);
+        assert.match(clean.body, /uptimex\.local/);
     });
 
     test("keeps an explicit vary list apart", async () => {
         const varyServer = await startServer("5 minutes", { vary: ["x-forwarded-host"] });
         const varyPort = varyServer.address().port;
 
-        const poisoned = await request(varyPort, { Host: "kuma-vary.local", "X-Forwarded-Host": "evil.example" });
-        const clean = await request(varyPort, { Host: "kuma-vary.local" });
+        const poisoned = await request(varyPort, { Host: "uptimex-vary.local", "X-Forwarded-Host": "evil.example" });
+        const clean = await request(varyPort, { Host: "uptimex-vary.local" });
 
         assert.strictEqual(clean.headers["x-cache"], "miss");
         assert.match(poisoned.body, /evil\.example/);
-        assert.match(clean.body, /kuma-vary\.local/);
+        assert.match(clean.body, /uptimex-vary\.local/);
 
         await new Promise((resolve) => varyServer.close(resolve));
     });
 
     test("keys X-Forwarded-Proto as well", async () => {
-        await request(port, { Host: "kuma-proto.local", "X-Forwarded-Proto": "https" });
-        const plain = await request(port, { Host: "kuma-proto.local" });
+        await request(port, { Host: "uptimex-proto.local", "X-Forwarded-Proto": "https" });
+        const plain = await request(port, { Host: "uptimex-proto.local" });
 
         assert.strictEqual(plain.headers["x-cache"], "miss");
     });
@@ -122,8 +122,8 @@ describe("Response cache", () => {
         await new Promise((resolve) => notFoundServer.listen(0, resolve));
         const notFoundPort = notFoundServer.address().port;
 
-        const first = await request(notFoundPort, { Host: "kuma-404.local" });
-        const second = await request(notFoundPort, { Host: "kuma-404.local" });
+        const first = await request(notFoundPort, { Host: "uptimex-404.local" });
+        const second = await request(notFoundPort, { Host: "uptimex-404.local" });
 
         assert.strictEqual(first.status, 404);
         assert.strictEqual(second.headers["x-cache"], "miss");
@@ -135,9 +135,9 @@ describe("Response cache", () => {
         const shortServer = await startServer("1 second");
         const shortPort = shortServer.address().port;
 
-        await request(shortPort, { Host: "kuma-ttl.local" });
+        await request(shortPort, { Host: "uptimex-ttl.local" });
         await new Promise((resolve) => setTimeout(resolve, 1100));
-        const expired = await request(shortPort, { Host: "kuma-ttl.local" });
+        const expired = await request(shortPort, { Host: "uptimex-ttl.local" });
 
         assert.strictEqual(expired.headers["x-cache"], "miss");
 
@@ -145,8 +145,8 @@ describe("Response cache", () => {
     });
 
     test("replies 304 for a matching If-None-Match", async () => {
-        const warm = await request(port, { Host: "kuma-etag.local" });
-        const response = await request(port, { Host: "kuma-etag.local", "If-None-Match": warm.headers.etag });
+        const warm = await request(port, { Host: "uptimex-etag.local" });
+        const response = await request(port, { Host: "uptimex-etag.local", "If-None-Match": warm.headers.etag });
 
         assert.strictEqual(response.status, 304);
         assert.strictEqual(response.headers.etag, warm.headers.etag);

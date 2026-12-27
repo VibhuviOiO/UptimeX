@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { login, restoreSqliteSnapshot, screenshot } from "../util-test";
+import { login, openCreatedMonitorDetails, restoreSqliteSnapshot, screenshot } from "../util-test";
 
 test.describe("Monitor Group", () => {
     test.beforeEach(async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("Monitor Group", () => {
         await page.getByTestId("monitor-type-select").selectOption("group");
         await page.getByTestId("friendly-name-input").fill(groupName);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Create a monitor inside the group
         await page.goto("./add");
@@ -26,7 +26,7 @@ test.describe("Monitor Group", () => {
         await page.getByTestId("url-input").fill("https://example.com");
         await page.locator("#monitorGroupSelector").selectOption({ label: groupName });
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Saving navigates to the new monitor's details page; go back to the list
         await page.goto("./dashboard");
@@ -59,7 +59,7 @@ test.describe("Monitor Group", () => {
         await page.getByTestId("monitor-type-select").selectOption("group");
         await page.getByTestId("friendly-name-input").fill(groupA);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./add");
         await page.getByTestId("monitor-type-select").selectOption("http");
@@ -67,14 +67,14 @@ test.describe("Monitor Group", () => {
         await page.getByTestId("url-input").fill("https://example.com");
         await page.locator("#monitorGroupSelector").selectOption({ label: groupA });
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         // Group B
         await page.goto("./add");
         await page.getByTestId("monitor-type-select").selectOption("group");
         await page.getByTestId("friendly-name-input").fill(groupB);
         await page.getByTestId("save-button").click();
-        await page.waitForURL("/dashboard/*");
+        await openCreatedMonitorDetails(page);
 
         await page.goto("./dashboard");
         await page.waitForSelector('[data-testid="monitor-list"] .draggable-item');

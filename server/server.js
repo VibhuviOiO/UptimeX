@@ -20,6 +20,13 @@ import { createBetterAuthRouter, needSetup } from "./routers/better-auth-router"
 import { readApiKey } from "./auth";
 import { initAdminFromEnv } from "./initial-admin";
 import { betterAuthSocketHandler } from "./socket-handlers/better-auth-socket-handler";
+import {
+    getSocketRole,
+    installSocketAuthorization,
+    redactMonitorUrlsForViewer,
+} from "./authorization";
+import { can } from "../src/permissions-model";
+import { getBootstrapFilePath, initBootstrapFromEnv } from "./bootstrap-runner";
 import { loadEnvFile } from "node:process";
 
 console.log("Welcome to UptimeX");
@@ -65,7 +72,7 @@ if (!semver.satisfies(nodeVersion, requiredNodeVersions)) {
 const args = require("args-parser")(process.argv);
 const config = require("./config");
 
-process.title = "uptime-kuma";
+process.title = "uptimex";
 
 log.debug("server", "Arguments");
 log.debug("server", args);
@@ -116,8 +123,8 @@ const { R } = require("redbean-node");
 log.debug("server", "Importing http-graceful-shutdown");
 const gracefulShutdown = require("http-graceful-shutdown");
 
-const { UptimeKumaServer } = require("./uptime-kuma-server");
-const server = UptimeKumaServer.getInstance();
+const { UptimeXServer } = require("./uptimex-server");
+const server = UptimeXServer.getInstance();
 const io = (module.exports.io = server.io);
 const app = server.app;
 
@@ -235,16 +242,44 @@ app.use(function (req, res, next) {
     // Init Better Auth
     auth();
 
-    // Create the initial admin user from env, only when the database has no user yet
-    try {
-        await initAdminFromEnv();
-    } catch (e) {
-        log.error("auth", "Failed to create the initial admin user: " + e.message);
+    // A bootstrap file supplies both the accounts and the monitoring configuration.
+    // It cannot be combined with the legacy environment-only first-admin shortcut.
+    const bootstrapFile = getBootstrapFilePath();
+    const hasInitialAdminEnv =
+        !!process.env.UK_INITIAL_ADMIN_USERNAME || !!process.env.UK_INITIAL_ADMIN_PASSWORD;
+
+    if (bootstrapFile && hasInitialAdminEnv) {
+        log.error(
+            "bootstrap",
+            "UPTIMEX_BOOTSTRAP_FILE cannot be combined with UK_INITIAL_ADMIN_USERNAME/UK_INITIAL_ADMIN_PASSWORD."
+        );
         process.exit(1);
+    }
+
+    // Create the initial admin user from env, only when the database has no user yet
+    if (!bootstrapFile) {
+        try {
+            await initAdminFromEnv();
+        } catch (e) {
+            log.error("auth", "Failed to create the initial admin user: " + e.message);
+            process.exit(1);
+        }
     }
 
     // Database should be ready now
     await server.initAfterDatabaseReady();
+
+    if (bootstrapFile) {
+        try {
+            await initBootstrapFromEnv({
+                addMonitor: (monitor, ownerId) => addMonitorFromPayload(monitor, { userID: ownerId }),
+            });
+        } catch (e) {
+            log.error("bootstrap", "Failed to apply the bootstrap file: " + e.message);
+            process.exit(1);
+        }
+    }
+
     server.entryPage = await Settings.get("entryPage");
     await StatusPage.loadDomainMappingList();
 
@@ -269,14 +304,14 @@ app.use(function (req, res, next) {
 
         log.debug("entry", `Request Domain: ${hostname}`);
 
-        const uptimeKumaEntryPage = server.entryPage;
+        const uptimexEntryPage = server.entryPage;
         if (hostname in StatusPage.domainMappingList) {
             log.debug("entry", "This is a status page domain");
 
             let slug = StatusPage.domainMappingList[hostname];
             await StatusPage.handleStatusPageResponse(response, server.indexHTML, slug, request);
-        } else if (uptimeKumaEntryPage && uptimeKumaEntryPage.startsWith("statusPage-")) {
-            response.redirect("/status/" + uptimeKumaEntryPage.replace("statusPage-", ""));
+        } else if (uptimexEntryPage && uptimexEntryPage.startsWith("statusPage-")) {
+            response.redirect("/status/" + uptimexEntryPage.replace("statusPage-", ""));
         } else {
             response.send(server.indexHTML);
         }
@@ -394,6 +429,7 @@ app.use(function (req, res, next) {
         }
 
         let session;
+        let authDisabled = false;
 
         if (!(await Settings.get("disableAuth"))) {
             let apiKey;
@@ -405,16 +441,22 @@ app.use(function (req, res, next) {
 
             session = await getSessionFromHeaders(socket.request.headers.cookie, apiKey);
         } else {
+            authDisabled = true;
             session = await getDisableAuthSession();
         }
 
         if (session) {
             socket.userID = session.user.id;
             socket.session = session;
+            socket.authDisabled = authDisabled;
             socket.headers = createHeaders(socket.request.headers.cookie);
+            socket.role = (await getSocketRole(socket)) ?? undefined;
             socket.emit("session", session.user.username);
+            socket.emit("userRole", socket.role ?? null);
             log.debug("auth", `Session active:`, session.session.ipAddress, session.user.username);
         }
+
+        installSocketAuthorization(socket);
 
         // ***************************
         // Auth Only API
@@ -650,9 +692,14 @@ app.use(function (req, res, next) {
                 let monitor = await R.findOne("monitor", " id = ? ", [monitorID]);
                 const monitorData = [{ id: monitor.id, active: monitor.active }];
                 const preloadData = await Monitor.preparePreloadData(monitorData);
+                const canEdit = can(socket.role, "monitoring.write");
+                const monitorJSON = monitor.toJSON(preloadData, canEdit);
+                if (!canEdit) {
+                    redactMonitorUrlsForViewer(monitorJSON);
+                }
                 callback({
                     ok: true,
-                    monitor: monitor.toJSON(preloadData),
+                    monitor: monitorJSON,
                 });
             } catch (e) {
                 callback({
@@ -723,6 +770,14 @@ app.use(function (req, res, next) {
                 `,
                     [monitorID, -period]
                 );
+
+                if (!can(socket.role, "monitoring.write")) {
+                    // Saved response bodies can contain credentials or private
+                    // application data and are not part of the viewer dashboard.
+                    for (const beat of list) {
+                        delete beat.response;
+                    }
+                }
 
                 callback({
                     ok: true,
@@ -1125,14 +1180,9 @@ app.use(function (req, res, next) {
                 // Enabled Auth + Want to Disable Auth => Check!!
                 // Enabled Auth + Want to Enable Auth => No Check
                 const currentDisabledAuth = await setting("disableAuth");
+                const enablingAuth = currentDisabledAuth && !data.disableAuth;
                 if (!currentDisabledAuth && data.disableAuth) {
                     await doubleCheckPassword(socket.request.headers.cookie, currentPassword);
-                }
-
-                // Log out all clients if enabling auth
-                // GHSA-23q2-5gf8-gjpp
-                if (currentDisabledAuth && !data.disableAuth) {
-                    server.disconnectAllSocketClients(socket.userID, socket.id);
                 }
 
                 const previousChromeExecutable = await Settings.get("chromeExecutable");
@@ -1179,6 +1229,14 @@ app.use(function (req, res, next) {
 
                 await sendInfo(socket);
                 await server.sendMaintenanceList(socket);
+
+                // Log out every client, including this one, when enabling auth.
+                // The current socket must re-authenticate: it was connected under
+                // the synthetic Disable Auth principal, not a real session.
+                // GHSA-23q2-5gf8-gjpp
+                if (enablingAuth) {
+                    server.disconnectAllSocketClients(socket.userID);
+                }
             } catch (e) {
                 callback({
                     ok: false,
@@ -1453,6 +1511,16 @@ async function updateMonitorNotification(monitorID, notificationIDList) {
  * @returns {Promise<void>}
  */
 async function afterLogin(socket, user) {
+    if (!can(socket.role, "monitoring.read")) {
+        log.warn("auth", `User ${user.id} has no readable role; not sending monitoring data.`);
+        socket.emit("permissionDenied", {
+            ok: false,
+            code: "FORBIDDEN",
+            msg: "Your account has no role with monitoring read access.",
+        });
+        return;
+    }
+
     socket.userID = user.id;
     socket.join(user.id);
     socket.join(socketRoom);
@@ -1461,15 +1529,20 @@ async function afterLogin(socket, user) {
     let monitorList = await server.sendMonitorList(socket);
     log.debug("perf", `[login] sendMonitorList ${Date.now() - tPerf}ms`);
     tPerf = Date.now();
-    await Promise.allSettled([
+    const lists = [
         sendInfo(socket),
         server.sendMaintenanceList(socket),
         sendNotificationList(socket),
-        sendProxyList(socket),
-        sendDockerHostList(socket),
-        sendRemoteBrowserList(socket),
         sendMonitorTypeList(socket),
-    ]);
+    ];
+
+    // Infrastructure configuration (proxies, Docker hosts, remote browsers)
+    // is editor-level monitoring data. Viewers do not receive it at all.
+    if (can(socket.role, "monitoring.write")) {
+        lists.push(sendProxyList(socket), sendDockerHostList(socket), sendRemoteBrowserList(socket));
+    }
+
+    await Promise.allSettled(lists);
 
     await StatusPage.sendStatusPageList(io, socket);
     log.debug("perf", `[login] misc lists ${Date.now() - tPerf}ms`);
@@ -1505,7 +1578,7 @@ async function afterLogin(socket, user) {
 
     // Set server timezone from client browser if not set
     // It should be run once only
-    if (!(await Settings.get("initServerTimezone"))) {
+    if (can(socket.role, "settings.manage") && !(await Settings.get("initServerTimezone"))) {
         log.debug("server", "emit initServerTimezone");
         socket.emit("initServerTimezone");
     }
@@ -1523,7 +1596,7 @@ async function initDatabase(testMode = false) {
     log.info("server", "Connected to the database");
 
     // Patch the database
-    await Database.patch(port, hostname);
+    await Database.patch();
 }
 
 /**
@@ -1720,7 +1793,7 @@ gracefulShutdown(server.httpServer, {
 // Catch unexpected errors here
 let unexpectedErrorHandler = (error, promise) => {
     console.trace(error);
-    UptimeKumaServer.errorLog(error, false);
+    UptimeXServer.errorLog(error, false);
     console.error("If you keep encountering errors, please report to https://github.com/VibhuviOiO/UptimeX/issues");
 };
 process.addListener("unhandledRejection", unexpectedErrorHandler);

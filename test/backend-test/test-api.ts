@@ -72,10 +72,11 @@ test("API", async (t) => {
         await R.knex("better_auth_user").insert({
             id: userID,
             name: "admin",
-            email: "admin@noreply.uptime-kuma.internal",
+            email: "admin@noreply.uptimex.internal",
             emailVerified: 1,
             username: "admin",
             displayUsername: "admin",
+            role: "admin",
             createdAt: new Date(),
             updatedAt: new Date(),
         });
@@ -327,5 +328,34 @@ test("API", async (t) => {
         } finally {
             await new Promise((resolve) => httpServer.close(resolve));
         }
+    });
+
+    await t.test("requireApiKey refuses a key owned by a viewer", async () => {
+        const viewerID = "api-test-viewer";
+        await R.knex("better_auth_user").insert({
+            id: viewerID,
+            name: "viewer",
+            email: "viewer@noreply.uptimex.internal",
+            emailVerified: 1,
+            username: "viewer",
+            displayUsername: "viewer",
+            role: "viewer",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        });
+        const viewerKey = await auth().api.createApiKey({
+            body: {
+                name: "viewer key",
+                userId: viewerID,
+            },
+        });
+        const res = fakeResponse();
+
+        await requireApiKey(fakeRequest({ authorization: `Bearer ${viewerKey.key}` }), res, () =>
+            assert.fail("viewer API key must not pass")
+        );
+
+        assert.strictEqual(res.statusCode, 403);
+        assert.match(res.body.msg, /administrator's API key/);
     });
 });
